@@ -532,6 +532,7 @@
     else if (path === '/how-it-works') { nav = 'how'; html = how(); }
     else html = `<div class="wrap"><div class="empty" style="margin-top:30px">Page not found. <a href="/" data-link style="color:var(--accent);font-weight:700">Go home</a></div></div>`;
     app.innerHTML = html;
+    document.body.classList.toggle('pg-stock', path === '/stock');
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
     document.getElementById('nav').classList.remove('open');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
@@ -571,7 +572,7 @@
   const onScroll = () => {
     if (topEl) topEl.classList.toggle('scrolled', window.scrollY > 8);
     const cs = document.getElementById('catStick');
-    if (cs && topEl) { const stuck = cs.getBoundingClientRect().top <= topEl.offsetHeight + 1; cs.classList.toggle('stuck', stuck); topEl.classList.toggle('flat', stuck); }
+    if (cs && topEl) { const stuck = cs.getBoundingClientRect().top <= (document.body.classList.contains('pg-stock') ? 0 : topEl.offsetHeight) + 1; cs.classList.toggle('stuck', stuck); topEl.classList.toggle('flat', stuck); }
   };
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
