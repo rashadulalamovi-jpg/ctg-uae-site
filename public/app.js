@@ -318,8 +318,10 @@
       ramssd: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>' };
     const picOf = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pic[k] || pic.top}</svg>`;
     const keyOf = (k) => /top/i.test(k) ? 'top' : /c.?panel|palm/i.test(k) ? 'cpanel' : /back|bottom/i.test(k) ? 'back' : 'ramssd';
-    const list = `<div class="cl">${COND.map(([k, l]) => { const t = g[k] || ''; return `<div class="cl-r"><span class="cl-ic">${picOf(keyOf(k))}</span><span class="cl-n">${l}</span><span class="cl-p ${tone(t)}">${esc(t) || 'Ask for details'}</span></div>`; }).join('')}</div>`;
-    document.getElementById('condBox').innerHTML = `${PP.cmp ? table : list}
+    const list = `<div class="cl">${COND.map(([k, l]) => { const t = g[k] || ''; return `<div class="cl-r"><span class="cl-ic">${picOf(keyOf(k))}</span><span class="cl-tx"><span class="cl-n">${l}</span><span class="cl-p ${tone(t)}"><i class="cdot ${tone(t)}"></i>${esc(t) || 'Ask for details'}</span></span></div>`; }).join('')}</div>`;
+    // phone layout for the comparison: one small card per part, grades stacked inside (no squeezed columns)
+    const tableM = `<div class="cmpm">${COND.map(([k, l]) => `<div class="cmpm-c"><div class="cmpm-h"><span class="cl-ic">${picOf(keyOf(k))}</span>${l}</div>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<button class="cmpm-r ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}"><span class="cmpm-g">${x.letter}</span><span class="cmpm-t"><i class="cdot ${tone(t)}"></i>${esc(t) || 'Ask'}</span></button>`; }).join('')}</div>`).join('')}</div>`;
+    document.getElementById('condBox').innerHTML = `${PP.cmp ? table + tableM : list}
       <button class="cmp-toggle" data-cmp>${PP.cmp ? `‹ Show Grade ${gi.letter} only` : `Compare all grades <span>A · B · C</span> ›`}</button>`;
     ppBuy();
   }
