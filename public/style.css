@@ -532,3 +532,16 @@ footer a:hover { color: var(--accent); }
   .hbw-card p { margin-top: 8px; font-size: 13px; }
 }
 .hbw-key { justify-self: start; }
+.buybtn.wabtn { display: flex; align-items: center; gap: 12px; justify-content: flex-start; text-align: left; padding: 10px 14px 10px 10px; background: #25D366; color: #fff; box-shadow: 0 10px 22px -10px rgba(37,211,102,.8); text-decoration: none; transition: background .15s, transform .15s; }
+.buybtn.wabtn:hover { background: #1ebe5a; transform: translateY(-1px); }
+.wa-badge { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #25D366; display: grid; place-items: center; }
+.wa-badge .wa-ic { width: 24px; height: 24px; }
+.wa-txt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; flex: 1; }
+.wa-txt b { font-size: 16px; font-weight: 800; color: #fff; }
+.wa-txt small { font-size: 12px; font-weight: 600; color: rgba(255,255,255,.88); margin-top: 3px; }
+.wa-go { flex: none; font-size: 26px; font-weight: 700; line-height: 1; opacity: .9; }
+@media (max-width: 380px) { .wa-txt b { font-size: 15px; } }
+.pd-sticky .ps-wa { display: inline-flex; align-items: center; gap: 7px; background: #25D366; color: #fff; font-weight: 800; border-radius: 12px; white-space: nowrap; }
+.pd-sticky .ps-wa:hover { background: #1ebe5a; }
+.pd-sticky .ps-wa svg { width: 20px; height: 20px; }
+
