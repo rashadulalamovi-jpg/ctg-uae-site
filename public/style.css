@@ -72,7 +72,7 @@ section.block { padding: 22px 0 6px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
 .chip.on, .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 12px; }
 .cat { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; background: #fff; border: 1px solid #eceef2; border-radius: 16px;
   box-shadow: 0 1px 2px rgba(17,18,22,.04); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .cat:hover { transform: translateY(-2px); border-color: rgba(236,27,36,.35); box-shadow: 0 10px 24px -12px rgba(236,27,36,.35), 0 2px 6px rgba(17,18,22,.05); }
