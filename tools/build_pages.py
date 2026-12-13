@@ -35,6 +35,8 @@ def build():
         shutil.copy2(PUB / f, DOCS / f)
     shutil.copy2(PAGES / "gh-backend.js", DOCS / "gh-backend.js")
     (DOCS / ".nojekyll").write_text("")
+    # custom domain for GitHub Pages (DNS: CNAME uae -> rashadulalamovi-jpg.github.io at Namecheap)
+    (DOCS / "CNAME").write_text("uae.ctgclickshop.com\n")
 
     # ---- index.html ----
     h = (PUB / "index.html").read_text(encoding="utf-8")
