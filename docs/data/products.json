@@ -6,7 +6,7 @@
     "series": "HP EliteBook",
     "model": "EliteBook 840 G8",
     "processor": "Intel Core i5 11th Gen",
-    "ram": "16GB",
+    "ram": "8GB",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
@@ -20,7 +20,7 @@
         "stock": 0,
         "moq": 5,
         "topCover": "Original factory finish",
-        "cPanel": "Original factory finish",
+        "cPanel": "Original actory finish",
         "backCover": "Original factory finish",
         "ramSsd": "Original pulled RAM and SSD"
       },
@@ -49,7 +49,7 @@
     "active": true,
     "sample": true,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-13T11:02:50.266Z"
+    "updatedAt": "2026-12-13T15:00:25.193Z"
   },
   {
     "id": "s00000000002",
