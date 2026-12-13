@@ -24,6 +24,30 @@
     const m = /^(Intel\s+(?:Core\s+i[3579]|Core\s+Ultra\s+[579]|Celeron|Pentium)|AMD\s+Ryzen\s+[3579](?:\s+PRO)?)\s+(.+)$/i.exec((s || '').trim());
     return m ? [m[1], m[2]] : [s].filter(Boolean);
   };
+  // ---------- category icons (line style, 24px grid) ----------
+  const ICON = {
+    all: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+    laptop: '<rect x="4.5" y="5" width="15" height="10" rx="1.6"/><path d="M2.5 18.5h19"/><path d="M10 18.5l.6-1.2h2.8l.6 1.2"/>',
+    business: '<rect x="4.5" y="5" width="15" height="10" rx="1.6"/><path d="M2.5 18.5h19"/><path d="M8 9.5h5M8 12h8"/>',
+    workstation: '<rect x="4.5" y="5" width="15" height="10" rx="1.6"/><path d="M2.5 18.5h19"/><rect x="9.5" y="7.8" width="5" height="4.4" rx=".8"/><path d="M11 6.6v1.2M13 6.6v1.2M11 12.2v1.2M13 12.2v1.2"/>',
+    thin: '<path d="M5 6.5h14a1 1 0 0 1 1 1V15H4V7.5a1 1 0 0 1 1-1z"/><path d="M2 17.2h20l-1 1.3H3z"/>',
+    tablet: '<rect x="4" y="4" width="13" height="16" rx="2"/><path d="M20 6.5v10.5l-1 2-1-2V6.5z"/><circle cx="10.5" cy="17.2" r=".5"/>',
+    mini: '<rect x="4" y="8" width="16" height="9" rx="2.5"/><circle cx="8" cy="12.5" r="1"/><path d="M12 12.5h5"/><path d="M7 19.5h10"/>',
+    tower: '<rect x="7" y="2.8" width="10" height="18.4" rx="1.8"/><circle cx="12" cy="7" r="1.6"/><path d="M9.5 11.5h5M9.5 14h5M9.5 16.5h5"/>',
+    desktop: '<rect x="3" y="4" width="18" height="12" rx="1.8"/><path d="M9.5 20h5M12 16v4"/>',
+    ram: '<path d="M3 7.5h18v8H3z"/><path d="M6 10h2v3H6zM10 10h2v3h-2zM14 10h2v3h-2z"/><path d="M5 15.5v2M8 15.5v2M11 15.5v2M14 15.5v2M17 15.5v2M19 15.5v2"/>',
+    ssd: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 13.5h4"/><circle cx="17" cy="12" r="1.6"/>',
+    charger: '<rect x="6" y="9" width="12" height="9" rx="2.2"/><path d="M9.5 9V5.5M14.5 9V5.5"/><path d="M12 18v3"/><path d="M12.6 11.5l-1.8 2.4h2.4l-1.8 2.4"/>',
+  };
+  const catIcon = (name) => {
+    const n = (name || '').toLowerCase();
+    const k = !n ? 'all' : /surface/.test(n) ? 'tablet' : /macbook/.test(n) ? 'thin' : /zbook|precision|workstation/.test(n) ? 'workstation'
+      : /elitebook|latitude|thinkpad/.test(n) ? 'business' : /mini/.test(n) ? 'mini' : /brand pc|tower/.test(n) ? 'tower' : /desktop|monitor|all.in.one/.test(n) ? 'desktop'
+      : /\bram\b|memory/.test(n) ? 'ram' : /ssd|storage|hdd/.test(n) ? 'ssd' : /charger|adapter/.test(n) ? 'charger' : 'laptop';
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  };
+  const catSub = (name) => /\b(ram|ssd|charger)\b/i.test(name) ? 'Parts & accessories' : /mini pc|brand pc|desktop/i.test(name) ? 'Desktop computers' : 'Laptops';
+
   const ssdText = (s) => (s || '').replace(/\s*(NVMe|SSD|M\.2|SATA)\b/gi, '').trim();
   const specLine = (p) => [p.processor, [p.ram, ssdText(p.ssd)].filter(Boolean).join(' / '), p.screen].filter(Boolean).join(' · ');
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
@@ -101,7 +125,7 @@
     <div class="wrap">
       <section class="block">
         <div class="head"><h2>Browse by series</h2><a href="/stock" data-link>All stock →</a></div>
-        <div class="chips scroll">${seriesList().map((x) => `<a class="chip" href="/stock?series=${encodeURIComponent(x.name)}" data-link>${esc(x.name)}${x.n ? `<span class="n">${x.n}</span>` : ''}</a>`).join('')}</div>
+        <div class="cats">${seriesList().map((x) => `<a class="cat" href="/stock?series=${encodeURIComponent(x.name)}" data-link><span class="cat-ic">${catIcon(x.name)}</span><span class="cat-tx"><b>${esc(x.name)}</b><small>${x.n ? `${x.n} lot${x.n > 1 ? 's' : ''} ready` : catSub(x.name)}</small></span>${x.n ? `<span class="cat-n">${x.n}</span>` : ''}</a>`).join('')}</div>
       </section>
       ${s.spotlight && s.spotlight.enabled && s.spotlight.title ? `<section class="block"><div class="spot"><div><div class="tag">✦ Spotlight</div><b>${esc(s.spotlight.title)}</b><div class="muted">${esc(s.spotlight.text)}</div></div></div></section>` : ''}
       ${featured.length ? `<section class="block"><div class="head"><h2>Featured stock</h2><a href="/stock" data-link>See all →</a></div>${grid(featured.slice(0, 8))}</section>` : ''}
@@ -138,7 +162,7 @@
         <select name="grade"><option value="">Any grade</option>${GRADES.map((g) => `<option value="${g.key}" ${g.key === grade ? 'selected' : ''}>${g.label}</option>`).join('')}</select>
         <select name="sort"><option value="new">Latest</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
       </form>
-      <div class="chips scroll" style="margin-bottom:14px"><a class="chip ${!series ? 'on' : ''}" href="/stock" data-link>All</a>${sl.map((x) => `<a class="chip ${x.name === series ? 'on' : ''}" href="/stock?series=${encodeURIComponent(x.name)}" data-link>${esc(x.name)}</a>`).join('')}</div>
+      <div class="pills scroll" style="margin-bottom:16px"><a class="pill ${!series ? 'on' : ''}" href="/stock" data-link><span class="pill-ic">${catIcon('')}</span>All</a>${sl.map((x) => `<a class="pill ${x.name === series ? 'on' : ''}" href="/stock?series=${encodeURIComponent(x.name)}" data-link><span class="pill-ic">${catIcon(x.name)}</span>${esc(x.name)}${x.n ? `<span class="pill-n">${x.n}</span>` : ''}</a>`).join('')}</div>
       ${grid(list)}
     </div>`;
   }
