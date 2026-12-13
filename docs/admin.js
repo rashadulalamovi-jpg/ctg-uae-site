@@ -96,7 +96,7 @@
       <div class="cpu-row" style="margin-top:12px">${cpuPicker(p.processor)}</div>
       <div class="r3" style="margin-top:12px">
         ${inp('ram', 'RAM', p.ram, 'placeholder="16GB"')}
-        ${inp('ssd', 'SSD', p.ssd, 'placeholder="256GB NVMe"')}
+        ${inp('ssd', 'SSD', p.ssd, 'placeholder="256GB"')}
         ${inp('screen', 'Screen', p.screen, 'placeholder="14&quot; FHD"')}
       </div>
       <div class="r3" style="margin-top:12px">

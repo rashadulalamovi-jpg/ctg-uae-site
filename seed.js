@@ -32,7 +32,7 @@ const p = (id, brand, series, model, processor, ram, ssd, screen) => ({
   featured: true, active: true, sample: true, createdAt: now, updatedAt: now,
 });
 module.exports = [
-  p('s00000000001', 'HP', 'HP EliteBook', 'EliteBook 840 G8', 'Intel Core i5 11th Gen', '16GB', '256GB NVMe', '14" FHD'),
-  p('s00000000002', 'Dell', 'Dell Latitude', 'Latitude 5420', 'Intel Core i7 11th Gen', '16GB', '256GB NVMe', '14" FHD'),
-  p('s00000000003', 'Lenovo', 'Lenovo ThinkPad', 'ThinkPad T14 Gen 2', 'Intel Core i5 11th Gen', '16GB', '512GB NVMe', '14" FHD'),
+  p('s00000000001', 'HP', 'HP EliteBook', 'EliteBook 840 G8', 'Intel Core i5 11th Gen', '16GB', '256GB', '14" FHD'),
+  p('s00000000002', 'Dell', 'Dell Latitude', 'Latitude 5420', 'Intel Core i7 11th Gen', '16GB', '256GB', '14" FHD'),
+  p('s00000000003', 'Lenovo', 'Lenovo ThinkPad', 'ThinkPad T14 Gen 2', 'Intel Core i5 11th Gen', '16GB', '512GB', '14" FHD'),
 ];

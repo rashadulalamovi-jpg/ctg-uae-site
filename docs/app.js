@@ -24,7 +24,8 @@
     const m = /^(Intel\s+(?:Core\s+i[3579]|Core\s+Ultra\s+[579]|Celeron|Pentium)|AMD\s+Ryzen\s+[3579](?:\s+PRO)?)\s+(.+)$/i.exec((s || '').trim());
     return m ? [m[1], m[2]] : [s].filter(Boolean);
   };
-  const specLine = (p) => [p.processor, [p.ram, p.ssd].filter(Boolean).join(' / '), p.screen].filter(Boolean).join(' · ');
+  const ssdText = (s) => (s || '').replace(/\s*(NVMe|SSD|M\.2|SATA)\b/gi, '').trim();
+  const specLine = (p) => [p.processor, [p.ram, ssdText(p.ssd)].filter(Boolean).join(' / '), p.screen].filter(Boolean).join(' · ');
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
   const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
@@ -45,7 +46,7 @@
     const yt = (p.videos || []).map(ytId).find(Boolean);
     const img = (p.images && p.images[0]) || '';
     const href = `#/p/${esc(p.slug)}`;
-    const chips = [...cpuParts(p.processor), p.ram, p.ssd].filter(Boolean);
+    const chips = [...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean);
     const gs = enabledGrades(p);
     const best = gs.filter((g) => p.grades[g.key].price > 0).sort((a, b) => p.grades[a.key].price - p.grades[b.key].price)[0] || gs[0];
     const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `Model: ${title(p)}`, chips.length ? `Specs: ${chips.join(' / ')}` : '', best ? `Grade: ${best.label}` : '', mp ? `Listed: ${cur()} ${fmt(mp)} per unit` : 'Please share the wholesale price.', 'Quantity: ', `Link: ${pageURL(p.slug)}`].filter(Boolean).join('\n');
@@ -118,7 +119,7 @@
     const sort = params.get('sort') || 'new';
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     let list = S.products.filter((p) => {
-      const hay = [p.brand, p.series, p.model, p.processor, p.ram, p.ssd, p.screen].join(' ').toLowerCase();
+      const hay = [p.brand, p.series, p.model, p.processor, p.ram, ssdText(p.ssd), p.screen].join(' ').toLowerCase();
       if (terms.some((t) => !hay.includes(t))) return false;
       if (series && p.series !== series) return false;
       if (grade && !(p.grades[grade] && p.grades[grade].enabled)) return false;
@@ -153,9 +154,9 @@
     PP = { p, grade: gs[0] ? gs[0].key : null, qty: 0, media, mi: 0 };
     PP.qty = PP.grade ? p.grades[PP.grade].moq || 1 : 1;
     document.title = `${title(p)} — ${S.settings.companyName || 'CTG Click Shop UAE'}`;
-    const quick = [...cpuParts(p.processor), p.ram, p.ssd].filter(Boolean);
+    const quick = [...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean);
     const cp = cpuParts(p.processor);
-    const specs = [['Processor', cp[0]], [/Series/i.test(cp[1] || '') ? 'Series' : 'Generation', cp[1]], ['Display', p.screen], ['Memory', p.ram], ['Storage', p.ssd], ['Keyboard', p.keyboard], ['Series', p.series]].filter((x) => x[1]);
+    const specs = [['Processor', cp[0]], [/Series/i.test(cp[1] || '') ? 'Series' : 'Generation', cp[1]], ['Display', p.screen], ['Memory', p.ram], ['Storage', ssdText(p.ssd)], ['Keyboard', p.keyboard], ['Series', p.series]].filter((x) => x[1]);
     const yt = (p.videos || []).map(ytId).find(Boolean);
     return `
     <div class="wrap pd">
