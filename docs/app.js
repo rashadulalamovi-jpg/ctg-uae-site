@@ -131,6 +131,7 @@
     <div class="hero"><div class="wrap">
       <h1>Wholesale Business Laptops in Sharjah, UAE</h1>
       <p class="lead">Browse ready stock by model and grade, with ${cur()} unit prices and minimum order. Need a specific model? Send a sourcing request on WhatsApp.</p>
+      <a class="hero-loc" href="${MAP_URL}" target="_blank" rel="noopener">${PIN}<span>Industrial Area 5, Sharjah, UAE</span><em>Open map ↗</em></a>
       <form class="search" id="homeSearch"><input name="q" placeholder="Search model, e.g. EliteBook 840 G8, Latitude 5420, T14" autocomplete="off"><button class="btn accent">Search stock</button></form>
       <div class="quick">
         <a href="#/stock" data-link><span class="ico">▦</span><b>Ready Stock</b><span>Lots available now</span></a>
@@ -151,6 +152,7 @@
       <section class="block">
         <div class="spot" style="border-left-color:var(--g-verygood)"><div style="flex:1"><div class="tag" style="color:var(--g-verygood)">Can't find your model?</div><b>Send a sourcing request — model, specs and quantity.</b><div class="muted">We check our supply and come back with stock and a quotation.</div></div><a class="btn" href="#/sourcing" data-link>Request</a></div>
       </section>
+      ${visitBlock()}
     </div>`;
   }
 
@@ -282,6 +284,16 @@
       `• Ready stock in Sharjah, UAE`,
       pageURL(p.slug),
     ].filter(Boolean).join('\n');
+  }
+
+  const MAP_URL = 'https://maps.app.goo.gl/tn3QRGSHaUCwGWmg6';
+  const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  function visitBlock() {
+    return `<section class="visit">
+      <div class="vs-ic">${PIN}</div>
+      <div class="vs-tx"><span class="vs-k">Visit our UAE office</span><b>Industrial Area 5, Sharjah, UAE</b><span>At Shuaa Al Shams (blue signboard) · Ready stock &amp; lot handover</span></div>
+      <div class="vs-btns"><a class="btn vs-map" href="${MAP_URL}" target="_blank" rel="noopener">${PIN}Open in Google Maps</a><a class="btn vs-wa js-wa" href="#" target="_blank" rel="noopener">Message before visiting</a></div>
+    </section>`;
   }
 
   function hbwBlock() {
@@ -502,7 +514,8 @@
         <div style="height:8px"></div>
         <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">WhatsApp us</a>
       </div>
-    </div>`;
+    </div>
+    <div class="wrap">${visitBlock()}</div>`;
   }
 
   // ---------- router ----------
