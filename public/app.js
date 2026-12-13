@@ -131,7 +131,6 @@
     <div class="hero"><div class="wrap">
       <h1>Wholesale Business Laptops in Sharjah, UAE</h1>
       <p class="lead">Browse ready stock by model and grade, with ${cur()} unit prices and minimum order. Need a specific model? Send a sourcing request on WhatsApp.</p>
-      <a class="hero-loc" href="${MAP_URL}" target="_blank" rel="noopener">${PIN}<span>Industrial Area 5, Sharjah, UAE</span><em>Open map ↗</em></a>
       <form class="search" id="homeSearch"><input name="q" placeholder="Search model, e.g. EliteBook 840 G8, Latitude 5420, T14" autocomplete="off"><button class="btn accent">Search stock</button></form>
       <div class="quick">
         <a href="/stock" data-link><span class="ico">▦</span><b>Ready Stock</b><span>Lots available now</span></a>
