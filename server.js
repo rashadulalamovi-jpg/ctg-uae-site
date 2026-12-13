@@ -36,7 +36,7 @@ const DEFAULT_SETTINGS = {
   email: '',
   address: 'Sharjah, United Arab Emirates',
   currency: 'AED',
-  series: ['HP EliteBook', 'HP ProBook', 'HP ZBook', 'Dell Latitude', 'Dell Precision', 'Lenovo ThinkPad', 'Microsoft Surface', 'Apple MacBook'],
+  series: ['HP EliteBook', 'HP ProBook', 'HP ZBook', 'Dell Latitude', 'Dell Precision', 'Lenovo ThinkPad', 'Microsoft Surface', 'Apple MacBook', 'Mini PC', 'Brand PC', 'Desktop', 'RAM', 'SSD', 'Charger'],
   spotlight: { enabled: true, title: 'Ready stock in Sharjah', text: 'Graded laptops with clear condition details. Choose a lot and enquire on WhatsApp.' },
 };
 if (!fs.existsSync(file('settings.json'))) writeJSON('settings.json', DEFAULT_SETTINGS);

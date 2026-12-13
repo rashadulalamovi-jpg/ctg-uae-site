@@ -13,7 +13,13 @@
     "Dell Precision",
     "Lenovo ThinkPad",
     "Microsoft Surface",
-    "Apple MacBook"
+    "Apple MacBook",
+    "Mini PC",
+    "Brand PC",
+    "Desktop",
+    "RAM",
+    "SSD",
+    "Charger"
   ],
   "spotlight": {
     "enabled": true,
