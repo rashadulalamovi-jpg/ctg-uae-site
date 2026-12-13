@@ -215,7 +215,7 @@
         </div>
       </div>
       <h2 class="pd-h">Specifications</h2>
-      <div class="spec-table">${specs.map(([k, v]) => `<div><b>${k}</b><span>${esc(v)}</span></div>`).join('')}</div>
+      ${specSheet(p)}
       ${p.notes ? `<h2 class="pd-h">Notes</h2><div class="panel" style="white-space:pre-line;color:var(--ink-2)">${esc(p.notes)}</div>` : ''}
       <div class="trust-strip">
         <div><i>${tIcon('video')}</i><p><b>Real lot video</b><span>See the actual stock</span></p></div>
@@ -236,6 +236,33 @@
     const cp = cpuParts(p.processor); const ssd = ssdText(p.ssd);
     const items = [cp[0] ? ['cpu', cp.filter(Boolean).join(' · ')] : null, p.ram ? ['ram', `${p.ram} RAM`] : null, ssd ? ['ssd', `${ssd} SSD`] : null].filter(Boolean);
     return items.length ? `<div class="pd-spec2">${items.map(([k, v]) => `<span>${svg(k)}${esc(v)}</span>`).join('')}</div>` : '';
+  }
+
+  // grouped spec sheet + reseller tools (copy / share)
+  function specSheet(p) {
+    const cp = cpuParts(p.processor); const ssd = ssdText(p.ssd);
+    const groups = [
+      ['Performance', [['Processor', cp.filter(Boolean).join(' · ')], ['Memory', p.ram ? `${p.ram} RAM` : ''], ['Storage', ssd ? `${ssd} SSD` : '']]],
+      ['Display & build', [['Display', p.screen], ['Keyboard', p.keyboard], ['Brand', p.brand], ['Series', p.series]]],
+    ].map(([t, rows]) => [t, rows.filter((r) => r[1])]).filter((g) => g[1].length);
+    return `<div class="ss">
+      <div class="ss-grid">${groups.map(([t, rows]) => `<div class="ss-g"><div class="ss-t">${t}</div>${rows.map(([k, v]) => `<div class="ss-r"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`).join('')}</div>
+      <div class="ss-act"><button class="ss-btn" data-copyspec><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy specs</span></button>
+      <button class="ss-btn" data-sharespec><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></svg><span>Share lot</span></button>
+      <span class="ss-note">For resellers: send this lot to your buyers with one tap.</span></div>
+    </div>`;
+  }
+  function specText(p) {
+    const cp = cpuParts(p.processor); const ssd = ssdText(p.ssd);
+    const gs = enabledGrades(p);
+    return [
+      `${title(p)}`,
+      cp[0] ? `• Processor: ${cp.filter(Boolean).join(' · ')}` : '', p.ram ? `• RAM: ${p.ram}` : '', ssd ? `• Storage: ${ssd} SSD` : '',
+      p.screen ? `• Display: ${p.screen}` : '', p.keyboard ? `• Keyboard: ${p.keyboard}` : '',
+      gs.length ? `• Grades: ${gs.map((x) => `${x.letter}${p.grades[x.key].price ? ` ${cur()} ${fmt(p.grades[x.key].price)}` : ''}`).join(' | ')}` : '',
+      `• Ready stock in Sharjah, UAE`,
+      pageURL(p.slug),
+    ].filter(Boolean).join('\n');
   }
 
   function tIcon(k) {
@@ -467,6 +494,18 @@
     if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
+    if (e.target.closest('[data-copyspec]') && PP) {
+      const b = e.target.closest('[data-copyspec]'); const t = specText(PP.p);
+      const done = () => { const s = b.querySelector('span'); s.textContent = 'Copied ✓'; setTimeout(() => { s.textContent = 'Copy specs'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => window.prompt('Copy:', t)); else window.prompt('Copy:', t);
+      return;
+    }
+    if (e.target.closest('[data-sharespec]') && PP) {
+      const t = specText(PP.p);
+      if (navigator.share) navigator.share({ title: title(PP.p), text: t }).catch(() => {});
+      else window.open(`https://wa.me/?text=${encodeURIComponent(t)}`, '_blank', 'noopener');
+      return;
+    }
     if (e.target.closest('[data-cmp]') && PP) { PP.cmp = !PP.cmp; ppGrade(); return; }
     const yp = e.target.closest('[data-ytplay]');
     if (yp) { const id = yp.dataset.ytplay; yp.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&color=white" title="Lot video" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; const k = document.getElementById('galKind'); if (k) k.textContent = ''; return; }
