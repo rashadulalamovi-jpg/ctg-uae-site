@@ -83,20 +83,25 @@
     let media;
     if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Watch Stock Video</span>`;
     else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy">`;
-    else media = `<span class="ph"><small>${esc(p.brand || '')}</small>${esc(p.model || title(p))}</span>`;
+    else media = `<span class="ph2"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="32" height="21" rx="2.5"/><path d="M3 28h42l-3-4H6z"/></svg><b>${esc(p.brand || '')}</b><small>Lot photos &amp; video soon</small></span>`;
+    const gchips = gs.map((g) => { const s = p.grades[g.key].stock || 0; return `<span class="gch ${g.key}" title="${g.label} — Grade ${g.letter}">${g.letter}${s ? `<em>${fmt(s)} pcs</em>` : ''}</span>`; }).join('');
+    const moqs = gs.map((g) => p.grades[g.key].moq || 0).filter(Boolean);
+    const moq = moqs.length ? Math.min(...moqs) : 0;
+    const WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
     return `<div class="card">
       <a class="thumb ${yt ? 'is-video' : ''} ${!yt && !img ? 'is-name' : ''}" href="${href}" data-link>
         ${media}
-        <span class="avail">● AVAILABLE</span>${p.sample ? '<span class="badge sample samp">Sample</span>' : ''}
+        <span class="avail">● In stock · Sharjah</span>${p.sample ? '<span class="badge sample samp">Sample</span>' : ''}
       </a>
       <div class="body">
         <a href="${href}" data-link><h3>${esc(title(p))}</h3></a>
         ${chips.length ? `<div class="schips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
-        <div><span class="loc">● Sharjah Ready Stock</span></div>
-        <div class="plabel">Wholesale price</div>
-        <div class="pval">${mp ? `${cur()} ${fmt(mp)}` : 'WhatsApp for Price'}</div>
-        ${wa ? `<a class="btn cta" href="${esc(wa)}" target="_blank" rel="noopener">${mp ? 'Order / Stock Confirm' : 'WhatsApp for Price'}</a>`
-             : `<a class="btn cta" href="${href}" data-link>${mp ? 'Order / Stock Confirm' : 'See details'}</a>`}
+        ${gchips ? `<div class="gchips">${gchips}</div>` : ''}
+        <div class="cprice">${mp ? `<span class="cp-from">From</span><b>${cur()} ${fmt(mp)}</b><span class="cp-u">/ unit</span>` : '<span class="cp-ask">Price on WhatsApp</span>'}${moq ? `<span class="cp-moq">MOQ ${fmt(moq)} pcs</span>` : ''}</div>
+        <div class="cbtns">
+          <a class="btn cdet" href="${href}" data-link>Details</a>
+          ${wa ? `<a class="btn cwa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="${mp ? 'Enquire' : 'Get price'} on WhatsApp">${WAI}${mp ? 'Enquire' : 'Get price'}</a>` : ''}
+        </div>
       </div>
     </div>`;
   }
