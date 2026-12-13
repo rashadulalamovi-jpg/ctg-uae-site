@@ -775,3 +775,7 @@ body.pg-stock .cat-stick { top: 0; }
   .hero, .page-head { background: transparent; padding-top: 14px; padding-bottom: 0; }
   .hero > .wrap, .page-head > .wrap { max-width: 1200px; width: calc(100% - 2 * clamp(16px, 5vw, 64px)); padding: 22px 28px 24px; border-radius: 24px; background: var(--peach); border: 1px solid var(--peach-2); }
 }
+/* grid children must be allowed to shrink (fixes 12px sideways scroll on phone product page) */
+.pd-top > *, .two > *, .pp > * { min-width: 0; }
+.pd-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+@media (max-width: 900px) { .pd-top { grid-template-columns: minmax(0, 1fr); } }
