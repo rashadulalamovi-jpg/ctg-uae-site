@@ -191,7 +191,7 @@
       <div class="pd-top">
         <div class="pd-left">
           <h1 class="pd-title">${esc(title(p))}</h1>
-          ${quick.length ? `<div class="pd-spec">${quick.map(esc).join('<i>|</i>')}</div>` : ''}
+          ${specIcons(p)}
           <div class="gal ${media.length > 1 ? 'has-rail' : ''}" id="gal">
             <div class="gal-stage"><div id="mediaMain"></div>
               ${media.length > 1 ? '<button class="gal-nav prev" data-step="-1" aria-label="Previous">‹</button><button class="gal-nav next" data-step="1" aria-label="Next">›</button><span class="gal-count" id="galCount"></span>' : ''}
@@ -225,6 +225,17 @@
       </div>
     </div>
     <div class="pd-sticky" id="pdSticky"></div>`;
+  }
+
+  // one line under the title: small icon + value (CPU · generation, RAM, SSD)
+  function specIcons(p) {
+    const ic = { cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+      ram: '<path d="M3 7.5h18v8H3z"/><path d="M6.5 10h2v3h-2zM11 10h2v3h-2zM15.5 10h2v3h-2z"/><path d="M6 15.5v2M10 15.5v2M14 15.5v2M18 15.5v2"/>',
+      ssd: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 13.5h4"/><circle cx="17" cy="12" r="1.5"/>' };
+    const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+    const cp = cpuParts(p.processor); const ssd = ssdText(p.ssd);
+    const items = [cp[0] ? ['cpu', cp.filter(Boolean).join(' · ')] : null, p.ram ? ['ram', `${p.ram} RAM`] : null, ssd ? ['ssd', `${ssd} SSD`] : null].filter(Boolean);
+    return items.length ? `<div class="pd-spec2">${items.map(([k, v]) => `<span>${svg(k)}${esc(v)}</span>`).join('')}</div>` : '';
   }
 
   function tIcon(k) {
