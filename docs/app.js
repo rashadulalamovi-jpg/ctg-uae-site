@@ -53,7 +53,10 @@
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
   const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
-  const thumbOf = (p) => (p.images && p.images[0]) || ((p.videos || []).map(ytId).find(Boolean) ? `https://i.ytimg.com/vi/${(p.videos || []).map(ytId).find(Boolean)}/hqdefault.jpg` : '');
+  // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
+  const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
+  const imgSrc = (u, w = 1600) => { const id = driveId(u); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${w}` : u; };
+  const thumbOf = (p) => (p.images && p.images[0] && imgSrc(p.images[0], 600)) || ((p.videos || []).map(ytId).find(Boolean) ? `https://i.ytimg.com/vi/${(p.videos || []).map(ytId).find(Boolean)}/hqdefault.jpg` : '');
 
   function setWaLinks() {
     const href = waLink(`Hello ${S.settings.companyName || 'CTG Click Shop UAE'}, I'd like to ask about your laptop stock.`);
@@ -68,7 +71,7 @@
   function card(p) {
     const mp = minPrice(p);
     const yt = (p.videos || []).map(ytId).find(Boolean);
-    const img = (p.images && p.images[0]) || '';
+    const img = (p.images && p.images[0] && imgSrc(p.images[0], 800)) || '';
     const href = `#/p/${esc(p.slug)}`;
     const chips = [...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean);
     const gs = enabledGrades(p);
@@ -189,12 +192,17 @@
         <div class="pd-left">
           <h1 class="pd-title">${esc(title(p))}</h1>
           ${quick.length ? `<div class="pd-spec">${quick.map(esc).join('<i>|</i>')}</div>` : ''}
-          <div id="mediaMain"></div>
-          <div class="thumbs" id="mediaThumbs"></div>
-          ${yt ? `<a class="yt-link" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener"><span class="yt-ico">▶</span>Watch Stock Video on YouTube</a>` : ''}
+          <div class="gal ${media.length > 1 ? 'has-rail' : ''}" id="gal">
+            <div class="gal-stage"><div id="mediaMain"></div>
+              ${media.length > 1 ? '<button class="gal-nav prev" data-step="-1" aria-label="Previous">‹</button><button class="gal-nav next" data-step="1" aria-label="Next">›</button><span class="gal-count" id="galCount"></span>' : ''}
+              <span class="gal-kind" id="galKind"></span>
+            </div>
+            <div class="gal-rail" id="mediaThumbs"></div>
+          </div>
+          ${media.length ? `<div class="gal-tabs">${(p.videos || []).length ? `<button data-mi="0"><span class="gt-ic">▶</span>${(p.videos || []).length > 1 ? `${p.videos.length} videos` : 'Lot video'}</button>` : ''}${(p.images || []).length ? `<button data-mi="${(p.videos || []).length}"><span class="gt-ic">▦</span>${p.images.length} photo${p.images.length > 1 ? 's' : ''}</button>` : ''}${yt ? `<a class="yt-link" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener"><span class="yt-ico">▶</span>Open on YouTube</a>` : ''}</div>` : ''}
         </div>
         <div class="pd-right">
-          ${p.sample ? '<div class="demo-tag">Sample listing · Illustrative prices and quantities</div>' : ''}
+          <div class="pd-badges"><span class="pd-avail"><i></i>Sharjah Ready Stock</span>${p.sample ? '<span class="demo-tag">Sample listing · Illustrative prices</span>' : ''}</div>
           ${gs.length ? `
           <h2 class="pd-h2">Choose Condition</h2>
           <div class="gopts" id="gcards" style="grid-template-columns:repeat(${gs.length},1fr)"></div>
@@ -210,12 +218,19 @@
       <div class="spec-table">${specs.map(([k, v]) => `<div><b>${k}</b><span>${esc(v)}</span></div>`).join('')}</div>
       ${p.notes ? `<h2 class="pd-h">Notes</h2><div class="panel" style="white-space:pre-line;color:var(--ink-2)">${esc(p.notes)}</div>` : ''}
       <div class="trust-strip">
-        <div><b>Real lot video</b><span>See the actual stock</span></div>
-        <div><b>4-point grading</b><span>Top Cover · C-Panel · Back Cover · RAM &amp; SSD</span></div>
-        <div><b>Inspection</b><span>Check before handover</span></div>
-        <div><b>UAE cargo handover</b><span>At your nominated office</span></div>
+        <div><i>${tIcon('video')}</i><p><b>Real lot video</b><span>See the actual stock</span></p></div>
+        <div><i>${tIcon('grade')}</i><p><b>4-point grading</b><span>Top Cover · C-Panel · Back Cover · RAM &amp; SSD</span></p></div>
+        <div><i>${tIcon('check')}</i><p><b>Inspection</b><span>Check before handover</span></p></div>
+        <div><i>${tIcon('truck')}</i><p><b>UAE cargo handover</b><span>At your nominated office</span></p></div>
       </div>
-    </div>`;
+    </div>
+    <div class="pd-sticky" id="pdSticky"></div>`;
+  }
+
+  function tIcon(k) {
+    const d = { video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>', grade: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+      check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/>', truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>' }[k];
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   }
 
   function ppMedia() {
@@ -232,8 +247,12 @@
     box.className = 'media-main';
     const yt = c.kind === 'video' && ytId(c.u);
     box.innerHTML = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Stock video" style="width:100%;height:100%;border:0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-      : c.kind === 'video' ? `<video src="${esc(c.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(c.u)}" alt="${esc(title(PP.p))}">`;
-    th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''}" data-mi="${i}">${x.kind === 'video' ? (ytId(x.u) ? `<img src="https://i.ytimg.com/vi/${ytId(x.u)}/default.jpg" alt=""><span class="play">▶</span>` : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video><span class="play">▶</span>`) : `<img src="${esc(x.u)}" alt="">`}</button>`).join('') : '';
+      : c.kind === 'video' ? `<video src="${esc(c.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(imgSrc(c.u, 1600))}" alt="${esc(title(PP.p))}">`;
+    if (c.kind === 'image') box.innerHTML = `<button class="zoom" data-zoom aria-label="View full size">${box.innerHTML}<span class="zoom-ic">⤢</span></button>`;
+    const k = document.getElementById('galKind'); if (k) k.textContent = yt ? '' : c.kind === 'video' ? '▶ Lot video' : 'Photo';
+    const n = document.getElementById('galCount'); if (n) n.textContent = `${PP.mi + 1} / ${m.length}`;
+    th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''} ${x.kind}" data-mi="${i}" aria-label="${x.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}">${x.kind === 'video' ? (ytId(x.u) ? `<img src="https://i.ytimg.com/vi/${ytId(x.u)}/mqdefault.jpg" alt="">` : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video>`) + '<span class="play">▶</span><span class="tag">VIDEO</span>' : `<img src="${esc(imgSrc(x.u, 300))}" alt="" loading="lazy">`}</button>`).join('') : '';
+    const on = th.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function ppGrade() {
@@ -243,7 +262,7 @@
     document.getElementById('gcards').innerHTML = gs.map((x) => {
       const d = p.grades[x.key];
       return `<button class="gopt ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}" aria-pressed="${x.key === gk}">
-        <span class="radio"></span><span class="star">★</span>
+        <span class="radio"></span><span class="star">${x.letter}</span>
         <span class="gl">${x.label} — Grade ${x.letter}</span>
         <span class="gm">${d.price ? `${cur()} ${fmt(d.price)}` : 'Ask price'}</span>
       </button>`;
@@ -252,7 +271,8 @@
     const top = gs[0]; const base = p.grades[top.key];
     document.getElementById('condBox').innerHTML = `<div class="ctable ${gk}">${COND.map(([k, l]) => {
       const diff = gk !== top.key && (g[k] || '') !== (base[k] || '');
-      return `<div class="crow ${diff ? 'diff' : ''}"><b>${l}</b><span>${esc(g[k]) || '<span class="muted">Ask for details</span>'}${diff ? `<em>differs from Grade ${top.letter}</em>` : ''}</span></div>`;
+      const orig = /original/i.test(g[k] || '');
+      return `<div class="crow ${diff ? 'diff' : ''}"><b>${l}</b><span><i class="cst ${orig ? 'ok' : g[k] ? 'chg' : ''}">${orig ? '✓' : g[k] ? '!' : '?'}</i><span>${esc(g[k]) || '<span class="muted">Ask for details</span>'}${diff ? `<em>differs from Grade ${top.letter}</em>` : ''}</span></span></div>`;
     }).join('')}</div>`;
     ppBuy();
   }
@@ -285,7 +305,32 @@
         ${href ? `<a class="btn accent buybtn" target="_blank" rel="noopener" href="${esc(href)}">Send wholesale enquiry</a>` : '<button class="btn buybtn" disabled>WhatsApp number not set yet</button>'}
       </div>
       <div class="note" style="margin-top:8px">Opens WhatsApp with this model, grade, condition and quantity filled in. Final price is confirmed by quotation.</div>`;
+    const st = document.getElementById('pdSticky');
+    if (st) st.innerHTML = `<div class="ps-info"><span class="ps-g ${PP.grade}">Grade ${gi.letter}</span><b>${g.price ? `${cur()} ${fmt(g.price)}<small> / unit</small>` : 'Ask price'}</b><span class="ps-q">${fmt(PP.qty)} pcs</span></div>${href ? `<a class="btn accent" target="_blank" rel="noopener" href="${esc(href)}">Enquire</a>` : ''}`;
   }
+
+  // ---------- image lightbox (photos only) ----------
+  function lbImages() { return PP.media.map((x, i) => ({ ...x, i })).filter((x) => x.kind === 'image'); }
+  function openLightbox() {
+    closeLightbox();
+    const d = document.createElement('div'); d.className = 'lb'; d.id = 'lb';
+    document.body.appendChild(d); document.body.style.overflow = 'hidden'; drawLightbox();
+  }
+  function drawLightbox() {
+    const d = document.getElementById('lb'); if (!d) return;
+    const imgs = lbImages(); const pos = imgs.findIndex((x) => x.i === PP.mi);
+    d.innerHTML = `<button class="lb-x" data-lbclose aria-label="Close">✕</button>${imgs.length > 1 ? '<button class="lb-nav prev" data-lbstep="-1" aria-label="Previous">‹</button><button class="lb-nav next" data-lbstep="1" aria-label="Next">›</button>' : ''}
+      <img src="${esc(imgSrc(PP.media[PP.mi].u, 2400))}" alt="${esc(title(PP.p))}"><div class="lb-c">${pos + 1} / ${imgs.length}</div>`;
+  }
+  function lbStep(s) {
+    const imgs = lbImages(); const pos = imgs.findIndex((x) => x.i === PP.mi);
+    PP.mi = imgs[(pos + s + imgs.length) % imgs.length].i; drawLightbox(); ppMedia();
+  }
+  function closeLightbox() { const d = document.getElementById('lb'); if (d) d.remove(); document.body.style.overflow = ''; }
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('lb')) return;
+    if (e.key === 'Escape') closeLightbox(); else if (e.key === 'ArrowRight') lbStep(1); else if (e.key === 'ArrowLeft') lbStep(-1);
+  });
 
   function sourcing(params) {
     const model = params.get('model') || '';
@@ -368,6 +413,7 @@
 
   // ---------- router ----------
   function render() {
+    closeLightbox();
     const url = STATIC ? new URL(location.hash.replace(/^#/, '') || '/', 'http://x') : new URL(location.href);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     let nav = 'home'; let html;
@@ -401,6 +447,12 @@
     if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
+    const sb = e.target.closest('[data-step]');
+    if (sb && PP) { const L = PP.media.length; PP.mi = (PP.mi + Number(sb.dataset.step) + L) % L; ppMedia(); return; }
+    if (e.target.closest('[data-zoom]') && PP) { openLightbox(); return; }
+    if (e.target.closest('[data-lbclose]') || e.target.classList.contains('lb')) { closeLightbox(); return; }
+    const lbs = e.target.closest('[data-lbstep]');
+    if (lbs && PP) { lbStep(Number(lbs.dataset.lbstep)); return; }
     const mb = e.target.closest('[data-mi]');
     if (mb && PP) { PP.mi = Number(mb.dataset.mi); ppMedia(); return; }
     const qb = e.target.closest('[data-q]');

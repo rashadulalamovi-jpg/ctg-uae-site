@@ -5,6 +5,9 @@
   const COND = [['topCover', 'Top Cover'], ['cPanel', 'C-Panel'], ['backCover', 'Back Cover'], ['ramSsd', 'RAM & SSD']];
   const root = document.getElementById('admin');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
+  const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
+  const imgSrc = (u, w = 1600) => { const id = driveId(u); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${w}` : u; };
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
   let D = { settings: {}, products: [], requests: [] };
   let tab = 'products';
@@ -110,14 +113,16 @@
 
     <div class="sec">
       <h3>Photos &amp; video <small>প্রথম ছবি card-এ দেখাবে · video আগে দেখাবে</small></h3>
-      <div class="mgrid">${media.map((m) => `<div class="mitem">${m.kind === 'videos' ? (ytId(m.u) ? `<img src="https://i.ytimg.com/vi/${ytId(m.u)}/mqdefault.jpg" alt=""><span class="k">YOUTUBE</span>` : `<video src="${esc(m.u)}#t=0.5" muted preload="metadata"></video><span class="k">VIDEO</span>`) : `<img src="${esc(m.u)}" alt="">`}
+      <div class="mgrid">${media.map((m) => `<div class="mitem">${m.kind === 'videos' ? (ytId(m.u) ? `<img src="https://i.ytimg.com/vi/${ytId(m.u)}/mqdefault.jpg" alt=""><span class="k">YOUTUBE</span>` : `<video src="${esc(m.u)}#t=0.5" muted preload="metadata"></video><span class="k">VIDEO</span>`) : `<img src="${esc(imgSrc(m.u, 400))}" alt="">${driveId(m.u) ? '<span class="k">DRIVE</span>' : ''}`}
         <div class="ctl">${m.i > 0 ? `<button title="Move first" data-mfirst="${m.kind}:${m.i}">★</button>` : ''}<button title="Remove" data-mdel="${m.kind}:${m.i}">✕</button></div></div>`).join('')}</div>
       <label class="drop" id="drop" style="display:block;margin-top:${media.length ? 12 : 0}px">
         <input type="file" id="fileIn" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden>
         <b>Click or drop files here</b><br><span style="font-size:13px">JPG, PNG, WEBP · MP4, WEBM, MOV (max 200 MB)</span>
         <div id="upMsg" style="margin-top:6px;font-weight:700"></div>
       </label>
-      <div style="display:flex;gap:8px;margin-top:10px"><input id="ytIn" placeholder="অথবা YouTube lot video link: https://youtu.be/…" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:0"><button class="btn ghost" id="ytAdd">Add video link</button></div>
+      <div class="linkrow"><span class="lk-ic yt">▶</span><input id="ytIn" placeholder="YouTube lot video link: https://youtu.be/…"><button class="btn ghost" id="ytAdd">Add video link</button></div>
+      <div class="linkrow"><span class="lk-ic dr">▦</span><textarea id="imgIn" rows="2" placeholder="Google Drive image link (একাধিক হলে প্রতি লাইনে একটা): https://drive.google.com/file/d/…/view"></textarea><button class="btn ghost" id="imgAdd">Add image link</button></div>
+      <div class="note" style="margin-top:6px">Drive-এ ছবির Share → General access: <b>Anyone with the link</b> করুন, তারপর <b>Copy link</b>। সাইট Drive থেকে ছোট আকারে ছবি আনবে, তাই সাইট ভারী হবে না।</div>
     </div>
 
     <div class="sec">
@@ -307,6 +312,15 @@
     const pi = t.closest('[data-pid]');
     if (pi) { if (!confirmLeave()) return; editing = clone(D.products.find((x) => x.id === pi.dataset.pid)); dirty = false; render(); return; }
     if (t.id === 'saveBtn') { save(); return; }
+    if (t.id === 'imgAdd') {
+      const links = document.getElementById('imgIn').value.split(/[\s,]+/).filter(Boolean);
+      const ok = []; const bad = [];
+      for (const l of links) { const id = driveId(l); if (id) ok.push(`https://drive.google.com/file/d/${id}/view`); else if (/^https:\/\/\S+\.(jpe?g|png|webp|gif)(\?\S*)?$/i.test(l)) ok.push(l); else bad.push(l); }
+      if (!ok.length) return toast('সঠিক Google Drive ছবির link দিন', true);
+      editing.images.push(...ok.filter((u) => !editing.images.includes(u))); markDirty(); render();
+      if (bad.length) toast(`${bad.length}টা link চেনা যায়নি`, true); else toast(`${ok.length}টা ছবি যোগ হয়েছে — Save product চাপুন`);
+      return;
+    }
     if (t.id === 'ytAdd') { const id = ytId(document.getElementById('ytIn').value); if (!id) return toast('সঠিক YouTube link দিন', true); editing.videos.push(`https://www.youtube.com/watch?v=${id}`); markDirty(); render(); return; }
     if (t.id === 'dupBtn') { if (!confirmLeave()) return; const c = clone(editing); c.id = ''; c.slug = ''; c.model += ' (copy)'; editing = c; dirty = true; render(); return; }
     if (t.id === 'delBtn') {
