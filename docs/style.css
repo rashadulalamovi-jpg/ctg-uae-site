@@ -779,3 +779,25 @@ body.pg-stock .cat-stick { top: 0; }
 .pd-top > *, .two > *, .pp > * { min-width: 0; }
 .pd-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
 @media (max-width: 900px) { .pd-top { grid-template-columns: minmax(0, 1fr); } }
+/* ---- cross-browser safety (older Safari/iPhone, Firefox, Samsung Internet) ---- */
+.gal-kind { -webkit-backdrop-filter: blur(6px); }
+/* browsers without color-mix(): plain fallbacks so prices/borders never lose colour */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .gopt.on { box-shadow: 0 0 0 3px rgba(0,0,0,.08); }
+  .crow.diff span, .cmpm-r.on { background: #fff7ed; }
+  .pbig, .pb-price, .pb-tag, .pb-ask-t, .plot { color: var(--gc, #11151c); }
+  .plot { border-left-color: var(--gc, #11151c); }
+  .pb-tag { border-color: var(--line); }
+  .pb-tot { border-top-color: var(--line); }
+}
+/* iPhone home-bar: keep floating bars above the bottom menu */
+@media (max-width: 760px) {
+  .pd-sticky { bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+/* mobile Safari: stop font auto-zoom when typing in search/forms */
+@media (max-width: 760px) { input, select, textarea { font-size: 16px; } }
+/* smooth momentum scroll for the horizontal filter row on old iOS */
+.pills.scroll { -webkit-overflow-scrolling: touch; }
+@media (max-width: 760px) {
+  .enq-bar { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
