@@ -722,4 +722,12 @@ footer.ft .ft-map svg { width: 14px; height: 14px; }
 .uae-tag small { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: .02em; white-space: nowrap; }
 .logo:hover .uae-tag b { color: var(--accent); }
 @media (max-width: 760px) { .uae-tag { padding-left: 9px; } .uae-tag small { display: none; } .uae-tag b { font-size: 14px; } }
+/* sticky category bar on Ready Stock */
+.cat-stick { position: sticky; top: 70px; z-index: 16; margin: 0 -20px 12px; padding: 10px 20px; background: rgba(244,245,247,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: box-shadow .2s, background .2s; }
+.cat-stick .pills.scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 2px 0; }
+.cat-stick .pills.scroll::-webkit-scrollbar { display: none; }
+.cat-stick .pill { flex: none; }
+.cat-stick.stuck { background: rgba(255,255,255,.95); box-shadow: 0 12px 24px -18px rgba(17,18,22,.45); border-bottom: 1px solid var(--line); }
+.top.flat.scrolled { box-shadow: none; }
+@media (max-width: 760px) { .cat-stick { top: 64px; margin: 0 -16px 10px; padding: 8px 16px; } .cat-stick .pills.scroll { margin: 0; padding: 2px 0; } }
 

@@ -182,13 +182,13 @@
     return `
     <div class="page-head"><div class="wrap"><h1>Ready Stock</h1><p>${list.length} model${list.length === 1 ? '' : 's'}${series ? ` in ${esc(series)}` : ''}. Prices are per unit in ${cur()}. Tick <b>Select</b> on several lots to ask all their prices in one WhatsApp message.</p></div></div>
     <div class="wrap" style="padding-top:16px">
-      <form class="filters sticky-f" id="stockFilters">${vid ? '<input type="hidden" name="video" value="1">' : ''}
+      <form class="filters" id="stockFilters">${vid ? '<input type="hidden" name="video" value="1">' : ''}
         <input name="q" value="${esc(q)}" placeholder="Search model or spec">
         <select name="series"><option value="">All series</option>${sl.map((x) => `<option ${x.name === series ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
         <select name="grade"><option value="">Any grade</option>${GRADES.map((g) => `<option value="${g.key}" ${g.key === grade ? 'selected' : ''}>${g.label}</option>`).join('')}</select>
         <select name="sort"><option value="new">Recommended</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
       </form>
-      <div class="pills scroll" id="seriesPills" style="margin-bottom:10px"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div>
+      <div class="cat-stick" id="catStick"><div class="pills scroll" id="seriesPills"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div></div>
       ${active.length ? `<div class="afilters"><span>${list.length} result${list.length === 1 ? '' : 's'}</span>${active.map(([t, o]) => `<a class="af" href="${qs(o)}" data-link>${esc(t)}<b aria-label="Remove">×</b></a>`).join('')}<a class="af-clear" href="/stock" data-link>Clear all</a></div>` : ''}
       ${grid(list)}
       <div class="src-band"><div><b>Can't find your model?</b><span>Tell us the model, specs and quantity. We source it and send a quotation with a lot video.</span></div><a class="btn" href="/sourcing" data-link>Send sourcing request</a></div>
@@ -535,7 +535,7 @@
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
     document.getElementById('nav').classList.remove('open');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
-    setWaLinks(); enqBar(path === '/' || path === '/stock');
+    setWaLinks(); enqBar(path === '/' || path === '/stock'); if (typeof onScroll === 'function') onScroll();
     const nc = document.getElementById('navCount'); if (nc) { const n = S.products.length; nc.hidden = !n; nc.innerHTML = `<i></i>${n}`; nc.title = `${n} lot${n === 1 ? '' : 's'} in stock`; }
   }
   let enqShow = false;
@@ -568,7 +568,11 @@
 
   // header shadow once the page scrolls
   const topEl = document.querySelector('.top');
-  const onScroll = () => topEl && topEl.classList.toggle('scrolled', window.scrollY > 8);
+  const onScroll = () => {
+    if (topEl) topEl.classList.toggle('scrolled', window.scrollY > 8);
+    const cs = document.getElementById('catStick');
+    if (cs && topEl) { const stuck = cs.getBoundingClientRect().top <= topEl.offsetHeight + 1; cs.classList.toggle('stuck', stuck); topEl.classList.toggle('flat', stuck); }
+  };
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // ---------- events ----------
