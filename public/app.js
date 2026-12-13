@@ -199,7 +199,7 @@
             </div>
             <div class="gal-rail" id="mediaThumbs"></div>
           </div>
-          ${media.length ? `<div class="gal-tabs">${(p.videos || []).length ? `<button data-mi="0"><span class="gt-ic">▶</span>${(p.videos || []).length > 1 ? `${p.videos.length} videos` : 'Lot video'}</button>` : ''}${(p.images || []).length ? `<button data-mi="${(p.videos || []).length}"><span class="gt-ic">▦</span>${p.images.length} photo${p.images.length > 1 ? 's' : ''}</button>` : ''}${yt ? `<a class="yt-link" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener"><span class="yt-ico">▶</span>Open on YouTube</a>` : ''}</div>` : ''}
+          ${media.length ? `<div class="gal-tabs">${(p.videos || []).length ? `<button data-mi="0"><span class="gt-ic">▶</span>${(p.videos || []).length > 1 ? `${p.videos.length} videos` : 'Lot video'}</button>` : ''}${(p.images || []).length ? `<button data-mi="${(p.videos || []).length}"><span class="gt-ic">▦</span>${p.images.length} photo${p.images.length > 1 ? 's' : ''}</button>` : ''}</div>` : ''}
         </div>
         <div class="pd-right">
           <div class="pd-badges"><span class="pd-avail"><i></i>Sharjah Ready Stock</span>${p.sample ? '<span class="demo-tag">Sample listing · Illustrative prices</span>' : ''}</div>
@@ -246,10 +246,11 @@
     const c = m[PP.mi];
     box.className = 'media-main';
     const yt = c.kind === 'video' && ytId(c.u);
-    box.innerHTML = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Stock video" style="width:100%;height:100%;border:0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+    // YouTube: our own poster + play button first (no YouTube title / "Watch on YouTube" bar); the player loads and starts on click
+    box.innerHTML = yt ? `<button class="yt-poster" data-ytplay="${yt}" aria-label="Play lot video"><img src="https://i.ytimg.com/vi/${yt}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${yt}/hqdefault.jpg'" alt=""><span class="yt-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="yt-cap">Watch lot video</span></button>`
       : c.kind === 'video' ? `<video src="${esc(c.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(imgSrc(c.u, 1600))}" alt="${esc(title(PP.p))}">`;
     if (c.kind === 'image') box.innerHTML = `<button class="zoom" data-zoom aria-label="View full size">${box.innerHTML}<span class="zoom-ic">⤢</span></button>`;
-    const k = document.getElementById('galKind'); if (k) k.textContent = yt ? '' : c.kind === 'video' ? '▶ Lot video' : 'Photo';
+    const k = document.getElementById('galKind'); if (k) k.textContent = c.kind === 'video' ? '▶ Lot video' : 'Photo';
     const n = document.getElementById('galCount'); if (n) n.textContent = `${PP.mi + 1} / ${m.length}`;
     th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''} ${x.kind}" data-mi="${i}" aria-label="${x.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}">${x.kind === 'video' ? (ytId(x.u) ? `<img src="https://i.ytimg.com/vi/${ytId(x.u)}/mqdefault.jpg" alt="">` : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video>`) + '<span class="play">▶</span><span class="tag">VIDEO</span>' : `<img src="${esc(imgSrc(x.u, 300))}" alt="" loading="lazy">`}</button>`).join('') : '';
     const on = th.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -447,6 +448,8 @@
     if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
+    const yp = e.target.closest('[data-ytplay]');
+    if (yp) { const id = yp.dataset.ytplay; yp.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&color=white" title="Lot video" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; const k = document.getElementById('galKind'); if (k) k.textContent = ''; return; }
     const sb = e.target.closest('[data-step]');
     if (sb && PP) { const L = PP.media.length; PP.mi = (PP.mi + Number(sb.dataset.step) + L) % L; ppMedia(); return; }
     if (e.target.closest('[data-zoom]') && PP) { openLightbox(); return; }
