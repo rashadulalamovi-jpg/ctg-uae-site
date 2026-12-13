@@ -219,12 +219,18 @@
       <h2 class="pd-h">Specifications</h2>
       ${specSheet(p)}
       ${p.notes ? `<h2 class="pd-h">Notes</h2><div class="panel" style="white-space:pre-line;color:var(--ink-2)">${esc(p.notes)}</div>` : ''}
-      <div class="trust-strip">
-        <div><i>${tIcon('video')}</i><p><b>Real lot video</b><span>See the actual stock</span></p></div>
-        <div><i>${tIcon('grade')}</i><p><b>4-point grading</b><span>Top Cover · C-Panel · Back Cover · RAM &amp; SSD</span></p></div>
-        <div><i>${tIcon('check')}</i><p><b>Inspection</b><span>Check before handover</span></p></div>
-        <div><i>${tIcon('truck')}</i><p><b>UAE cargo handover</b><span>At your nominated office</span></p></div>
-      </div>
+      <section class="hbw">
+        <div class="hbw-head"><span class="hbw-kick">Simple, transparent process</span><h2>How Buying Works</h2></div>
+        <ol class="hbw-steps">
+          ${[
+            ['Choose Your Lot', 'Browse Ready Stock and select your laptop model, preferred condition grade, and quantity.'],
+            ['Watch the Lot Video', 'Watch the video on the product page to see the actual lot before placing your order.'],
+            ['Confirm Your Order', 'Contact us on WhatsApp to confirm your chosen model, grade, quantity, and price.'],
+            ['Review and Approve Unit QC', 'Once your order is confirmed, we send you a separate quality-check video for each laptop. Review the videos and let us know when you approve the lot for handover.'],
+            ['Handover to Your Dubai Cargo Office', 'After you approve the QC videos, we hand over your lot to your nominated cargo office in Dubai.'],
+          ].map(([t, d], i) => `<li><span class="hbw-n">${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}
+        </ol>
+      </section>
     </div>
     <div class="pd-sticky" id="pdSticky"></div>`;
   }
