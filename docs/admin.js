@@ -93,8 +93,8 @@
         <label class="f">Series <span class="bn">হোমপেজের তালিকা</span><input data-f="series" list="seriesList" value="${esc(p.series)}"><datalist id="seriesList">${seriesOpts.map((s) => `<option value="${esc(s)}">`).join('')}</datalist></label>
         ${inp('model', 'Model <span class="req">*</span>', p.model, 'placeholder="EliteBook 840 G8"')}
       </div>
-      <div class="r4" style="margin-top:12px">
-        ${inp('processor', 'Processor', p.processor, 'placeholder="Intel Core i5 11th Gen"')}
+      <div class="cpu-row" style="margin-top:12px">${cpuPicker(p.processor)}</div>
+      <div class="r3" style="margin-top:12px">
         ${inp('ram', 'RAM', p.ram, 'placeholder="16GB"')}
         ${inp('ssd', 'SSD', p.ssd, 'placeholder="256GB NVMe"')}
         ${inp('screen', 'Screen', p.screen, 'placeholder="14&quot; FHD"')}
@@ -148,6 +148,60 @@
       </div>
     </div>`;
   }
+  // ---------- processor picker: Intel -> Core i3..i9 / Ultra + Generation ; AMD -> Ryzen 3..9 + Series ----------
+  const CPU = {
+    intel: { label: 'Intel', tiers: ['Core i3', 'Core i5', 'Core i7', 'Core i9', 'Core Ultra 5', 'Core Ultra 7', 'Core Ultra 9', 'Celeron', 'Pentium'],
+      gens: ['6th Gen', '7th Gen', '8th Gen', '9th Gen', '10th Gen', '11th Gen', '12th Gen', '13th Gen', '14th Gen'],
+      ultraGens: ['Series 1', 'Series 2'], genLabel: 'Generation' },
+    amd: { label: 'AMD Ryzen', tiers: ['Ryzen 3', 'Ryzen 5', 'Ryzen 7', 'Ryzen 9'],
+      gens: ['2000 Series', '3000 Series', '4000 Series', '5000 Series', '6000 Series', '7000 Series', '8000 Series', 'AI 300 Series'], genLabel: 'Series' },
+    other: { label: 'Other (লিখে দিন)' },
+  };
+  function parseCpu(s) {
+    s = (s || '').trim();
+    let m = /^Intel\s+(Core i[3579]|Core Ultra [579]|Celeron|Pentium)\s*(.*)$/i.exec(s);
+    if (m) { const t = CPU.intel.tiers.find((x) => x.toLowerCase() === m[1].toLowerCase()) || m[1]; return { brand: 'intel', tier: t, gen: m[2].trim(), extra: '' }; }
+    m = /^AMD\s+(Ryzen [3579])\s*(PRO)?\s*(.*)$/i.exec(s);
+    if (m) return { brand: 'amd', tier: m[1].replace(/^ryzen/i, 'Ryzen'), pro: !!m[2], gen: m[3].trim(), extra: '' };
+    return { brand: s ? 'other' : 'intel', tier: '', gen: '', extra: s };
+  }
+  function cpuString(c) {
+    if (c.brand === 'other') return c.extra.trim();
+    if (!c.tier) return '';
+    return c.brand === 'intel' ? `Intel ${c.tier}${c.gen ? ` ${c.gen}` : ''}` : `AMD ${c.tier}${c.pro ? ' PRO' : ''}${c.gen ? ` ${c.gen}` : ''}`;
+  }
+  function cpuPicker(value) {
+    const c = typeof value === 'object' ? value : parseCpu(value);
+    const B = CPU[c.brand];
+    const gens = c.brand === 'intel' && /Ultra/.test(c.tier) ? B.ultraGens : (B.gens || []);
+    const opt = (list, cur, ph) => `<option value="">${ph}</option>${list.map((x) => `<option ${x === cur ? 'selected' : ''}>${x}</option>`).join('')}${cur && !list.includes(cur) ? `<option selected>${esc(cur)}</option>` : ''}`;
+    return `<label class="f">Processor <span class="bn">Intel হলে Generation, Ryzen হলে Series বাছুন</span></label>
+      <div class="cpu-grid">
+        <select data-cpu="brand">${Object.entries(CPU).map(([k, v]) => `<option value="${k}" ${k === c.brand ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
+        ${c.brand === 'other' ? `<input data-cpu="extra" value="${esc(c.extra)}" placeholder="যেমন Apple M1, Intel Xeon W-10855M" style="grid-column:span 2">` : `
+        <select data-cpu="tier">${opt(B.tiers, c.tier, c.brand === 'intel' ? 'Core i3 / i5 / i7 …' : 'Ryzen 3 / 5 / 7 / 9')}</select>
+        <select data-cpu="gen">${opt(gens, c.gen, B.genLabel)}</select>`}
+        ${c.brand === 'amd' ? `<label class="switch dark" style="font-size:13px"><input type="checkbox" data-cpu="pro" ${c.pro ? 'checked' : ''}>PRO</label>` : '<span></span>'}
+      </div>
+      <div class="cpu-preview">সাইটে দেখাবে: <b id="cpuOut">${esc(cpuString(c)) || '—'}</b></div>`;
+  }
+  function cpuRead() {
+    const box = document.querySelector('.cpu-row'); const v = (k) => { const el = box.querySelector(`[data-cpu="${k}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value) : ''; };
+    return { brand: v('brand'), tier: v('tier'), gen: v('gen'), pro: v('pro'), extra: v('extra') };
+  }
+  function cpuChanged(target) {
+    const c = cpuRead();
+    if (target.dataset.cpu === 'brand') { c.tier = ''; c.gen = ''; c.extra = ''; c.pro = false; }
+    if (target.dataset.cpu === 'tier' && c.brand === 'intel') {
+      const ultra = /Ultra/.test(c.tier); const list = ultra ? CPU.intel.ultraGens : CPU.intel.gens;
+      if (!list.includes(c.gen)) c.gen = '';
+      if (/Celeron|Pentium/.test(c.tier)) c.gen = '';
+    }
+    editing.processor = cpuString(c); markDirty();
+    if (['brand', 'tier'].includes(target.dataset.cpu)) document.querySelector('.cpu-row').innerHTML = cpuPicker(c);
+    const o = document.getElementById('cpuOut'); if (o) o.textContent = editing.processor || '—';
+  }
+
   function setPath(obj, path, val) {
     const ks = path.split('.'); let o = obj;
     while (ks.length > 1) o = o[ks.shift()];
@@ -269,6 +323,7 @@
     if (rd) { if (!confirm('Delete this request?')) return; await api(`/api/admin/requests/${rd.dataset.rdel}`, { method: 'POST', body: JSON.stringify({ delete: true }) }); await load(); return; }
   });
   document.addEventListener('input', (e) => {
+    if (e.target.dataset && e.target.dataset.cpu && editing) { if (e.target.dataset.cpu === 'extra') cpuChanged(e.target); return; }
     const f = e.target.dataset && e.target.dataset.f;
     if (f && editing) {
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? Number(e.target.value || 0) : e.target.value;
@@ -281,6 +336,7 @@
     }
   });
   document.addEventListener('change', async (e) => {
+    if (e.target.dataset && e.target.dataset.cpu && editing && e.target.dataset.cpu !== 'extra') { cpuChanged(e.target); return; }
     const rs = e.target.dataset && e.target.dataset.rstatus;
     if (rs) { await api(`/api/admin/requests/${rs}`, { method: 'POST', body: JSON.stringify({ status: e.target.value }) }); await load(); toast('Status updated'); }
   });
