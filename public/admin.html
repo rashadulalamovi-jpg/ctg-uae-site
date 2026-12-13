@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin — CTG Click Shop UAE</title>
+  <link rel="icon" href="https://www.ctgclickshop.com/app-icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .admin-top .wrap { height: 58px; }
+    .tabs { display: flex; gap: 4px; margin-left: 18px; }
+    .tabs button { border: 0; background: transparent; padding: 8px 12px; border-radius: 999px; font-weight: 700; cursor: pointer; color: var(--ink-2); }
+    .tabs button.on { background: #11151c; color: #fff; }
+    .tabs .cnt { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
+    .alayout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 0 40px; align-items: start; }
+    .plist { display: grid; gap: 6px; max-height: calc(100vh - 170px); overflow: auto; }
+    .pitem { background: #fff; border: 2px solid transparent; border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; display: flex; gap: 10px; align-items: center; width: 100%; }
+    .pitem.on { border-color: var(--accent); }
+    .pitem img, .pitem .ph { width: 46px; height: 34px; border-radius: 6px; object-fit: cover; background: var(--bg); flex: none; }
+    .pitem b { display: block; font-size: 14px; }
+    .pitem small { color: var(--muted); }
+    .pitem .off { color: #a12121; font-weight: 700; }
+    .sec { background: #fff; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .sec h3 { margin: 0 0 12px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sec h3 small { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+    .r3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .r4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .gsec { border: 2px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+    .gsec .banner { border-radius: 0; }
+    .gsec .gbody { padding: 14px; display: grid; gap: 12px; }
+    .gsec.off .gbody { opacity: .45; }
+    .gsec.off .banner { filter: grayscale(.8); }
+    .switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; font-size: 13.5px; }
+    .switch input { width: 40px; height: 22px; appearance: none; background: rgba(255,255,255,.4); border-radius: 999px; position: relative; cursor: pointer; transition: .15s; outline: 0; border: 1px solid rgba(255,255,255,.7); }
+    .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .15s; }
+    .switch input:checked { background: rgba(0,0,0,.35); }
+    .switch input:checked::after { left: 20px; }
+    .switch.dark input { background: #d6d8de; border-color: #d6d8de; }
+    .switch.dark input:checked { background: var(--accent); border-color: var(--accent); }
+    .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .mitem { position: relative; border-radius: 10px; overflow: hidden; background: #111; aspect-ratio: 4 / 3; }
+    .mitem img, .mitem video { width: 100%; height: 100%; object-fit: cover; }
+    .mitem .ctl { position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; }
+    .mitem .ctl button { border: 0; background: rgba(0,0,0,.65); color: #fff; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; }
+    .mitem .k { position: absolute; left: 4px; bottom: 4px; font-size: 10.5px; font-weight: 800; background: rgba(0,0,0,.65); color: #fff; padding: 2px 6px; border-radius: 5px; }
+    .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 16px; text-align: center; color: var(--muted); cursor: pointer; }
+    .drop:hover, .drop.over { border-color: var(--accent); color: var(--accent); }
+    .savebar { position: sticky; bottom: 0; background: rgba(244,244,246,.92); backdrop-filter: blur(6px); padding: 12px 0; display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--line); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 700; z-index: 100; }
+    .toast.err { background: #b42318; }
+    table.req { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); font-size: 14px; }
+    table.req th, table.req td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+    table.req th { background: var(--peach); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+    .st { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .bn { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .login { max-width: 380px; margin: 70px auto; }
+    .warn { background: #fff7d6; color: #6b5300; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; }
+    @media (max-width: 900px) { .alayout { grid-template-columns: 1fr; } .plist { max-height: 260px; } .r3, .r4 { grid-template-columns: 1fr 1fr; } .tabs { margin-left: 0; } .admin-top .logo span:last-child { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="top admin-top">
+    <div class="wrap">
+      <a class="logo" href="/" target="_blank"><img src="https://www.ctgclickshop.com/ctg-click-shop-logo-v2.webp" alt="CTG Click Shop" width="74" height="40"><span class="uae">UAE · Admin</span></a>
+      <div class="tabs hidden" id="tabs">
+        <button data-tab="products" class="on">Products</button>
+        <button data-tab="requests">Requests<span class="cnt hidden" id="reqCnt"></span></button>
+        <button data-tab="settings">Settings</button>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <a class="btn ghost" href="/" target="_blank">View site ↗</a>
+        <button class="btn ghost hidden" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+  <main id="admin"></main>
+  <script src="/grade-defaults.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

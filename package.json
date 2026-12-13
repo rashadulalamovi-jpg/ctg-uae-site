@@ -1,0 +1,9 @@
+{
+  "name": "ctg-uae-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CTG Click Shop UAE — B2B laptop stock & sourcing site (Sharjah)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

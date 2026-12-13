@@ -1,0 +1,8 @@
+# Live data: passwords, buyer requests, stock edits. Never commit.
+data/
+uploads/
+ADMIN_PASSWORD.txt
+*.tmp
+node_modules/
+.DS_Store
+Thumbs.db
