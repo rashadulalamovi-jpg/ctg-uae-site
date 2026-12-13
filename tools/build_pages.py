@@ -59,6 +59,15 @@ def build():
     a = a.replace('href="/"', 'href="./"')
     (DOCS / "admin.html").write_text(a, encoding="utf-8")
 
+    # ---- cache-busting: each asset URL carries a hash of its content, so browsers fetch new code after every update ----
+    import hashlib
+    for page in ("index.html", "admin.html"):
+        t = (DOCS / page).read_text(encoding="utf-8")
+        for f in ("style.css", "app.js", "admin.js", "grade-defaults.js", "gh-backend.js"):
+            v = hashlib.sha1((DOCS / f).read_bytes()).hexdigest()[:10]
+            t = t.replace(f'="{f}"', f'="{f}?v={v}"')
+        (DOCS / page).write_text(t, encoding="utf-8")
+
     # ---- live data: create once, never overwrite ----
     data = DOCS / "data"
     data.mkdir(exist_ok=True)

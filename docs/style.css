@@ -402,4 +402,7 @@ footer a:hover { color: var(--accent); }
 .pd-spec2 span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .pd-spec2 svg { width: 19px; height: 19px; color: var(--accent); flex: none; }
 @media (max-width: 760px) { .pd-spec2 { font-size: 15px; gap: 6px 16px; } .pd-spec2 svg { width: 17px; height: 17px; } }
+.crow > span > span { padding: 0; }
+.crow > span { align-items: center; }
+.cst { margin-top: 0; }
 
