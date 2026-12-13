@@ -1,0 +1,432 @@
+// CTG Click Shop UAE — public site (single page app, no framework)
+(() => {
+  const GRADES = [
+    { key: 'excellent', label: 'Excellent', letter: 'A' },
+    { key: 'very_good', label: 'Very Good', letter: 'B' },
+    { key: 'good', label: 'Good', letter: 'C' },
+  ];
+  const COND = [['topCover', 'Top Cover'], ['cPanel', 'C-Panel'], ['backCover', 'Back Cover'], ['ramSsd', 'RAM & SSD']];
+  // STATIC = GitHub Pages build (no server): hash routes, data from data/*.json, requests go to WhatsApp only
+  const STATIC = !!window.CTG_STATIC;
+  const pageURL = (slug) => (STATIC ? `${location.origin}${location.pathname}#/p/${slug}` : `${location.origin}/p/${slug}`);
+  let S = { settings: {}, products: [] };
+  const app = document.getElementById('app');
+
+  // ---------- utils ----------
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+  const cur = () => S.settings.currency || 'AED';
+  const enabledGrades = (p) => GRADES.filter((g) => p.grades && p.grades[g.key] && p.grades[g.key].enabled);
+  const minPrice = (p) => { const v = enabledGrades(p).map((g) => p.grades[g.key].price).filter((x) => x > 0); return v.length ? Math.min(...v) : 0; };
+  const totalStock = (p) => enabledGrades(p).reduce((a, g) => a + (p.grades[g.key].stock || 0), 0);
+  const specLine = (p) => [p.processor, [p.ram, p.ssd].filter(Boolean).join(' / '), p.screen].filter(Boolean).join(' · ');
+  const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
+  const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
+  const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
+  const thumbOf = (p) => (p.images && p.images[0]) || ((p.videos || []).map(ytId).find(Boolean) ? `https://i.ytimg.com/vi/${(p.videos || []).map(ytId).find(Boolean)}/hqdefault.jpg` : '');
+
+  function setWaLinks() {
+    const href = waLink(`Hello ${S.settings.companyName || 'CTG Click Shop UAE'}, I'd like to ask about your laptop stock.`);
+    document.querySelectorAll('.js-wa').forEach((a) => {
+      if (href) { a.href = href; a.classList.remove('hidden'); }
+      else { a.removeAttribute('href'); a.title = 'WhatsApp number not set yet'; a.style.opacity = '.5'; }
+    });
+  }
+
+  // ---------- card ----------
+  // Card media priority: YouTube video > first image > model name (default)
+  function card(p) {
+    const mp = minPrice(p);
+    const yt = (p.videos || []).map(ytId).find(Boolean);
+    const img = (p.images && p.images[0]) || '';
+    const href = `#/p/${esc(p.slug)}`;
+    const chips = [p.processor, p.ram, p.ssd].filter(Boolean);
+    const gs = enabledGrades(p);
+    const best = gs.filter((g) => p.grades[g.key].price > 0).sort((a, b) => p.grades[a.key].price - p.grades[b.key].price)[0] || gs[0];
+    const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `Model: ${title(p)}`, chips.length ? `Specs: ${chips.join(' / ')}` : '', best ? `Grade: ${best.label}` : '', mp ? `Listed: ${cur()} ${fmt(mp)} per unit` : 'Please share the wholesale price.', 'Quantity: ', `Link: ${pageURL(p.slug)}`].filter(Boolean).join('\n');
+    const wa = waLink(msg);
+    let media;
+    if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Watch Stock Video</span>`;
+    else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy">`;
+    else media = `<span class="ph"><small>${esc(p.brand || '')}</small>${esc(p.model || title(p))}</span>`;
+    return `<div class="card">
+      <a class="thumb ${yt ? 'is-video' : ''} ${!yt && !img ? 'is-name' : ''}" href="${href}" data-link>
+        ${media}
+        <span class="avail">● AVAILABLE</span>${p.sample ? '<span class="badge sample samp">Sample</span>' : ''}
+      </a>
+      <div class="body">
+        <a href="${href}" data-link><h3>${esc(title(p))}</h3></a>
+        ${chips.length ? `<div class="schips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
+        <div><span class="loc">● Sharjah Ready Stock</span></div>
+        <div class="plabel">Wholesale price</div>
+        <div class="pval">${mp ? `${cur()} ${fmt(mp)}` : 'WhatsApp for Price'}</div>
+        ${wa ? `<a class="btn cta" href="${esc(wa)}" target="_blank" rel="noopener">${mp ? 'Order / Stock Confirm' : 'WhatsApp for Price'}</a>`
+             : `<a class="btn cta" href="${href}" data-link>${mp ? 'Order / Stock Confirm' : 'See details'}</a>`}
+      </div>
+    </div>`;
+  }
+  const grid = (list) => (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : '<div class="empty">No stock matches yet. Send a <a href="#/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a> and we will find it.</div>');
+
+  function seriesList() {
+    const counts = {};
+    S.products.forEach((p) => { if (p.series) counts[p.series] = (counts[p.series] || 0) + 1; });
+    const names = [...new Set([...(S.settings.series || []), ...Object.keys(counts)])];
+    return names.map((n) => ({ name: n, n: counts[n] || 0 }));
+  }
+
+  // ---------- pages ----------
+  function home() {
+    const s = S.settings;
+    const featured = S.products.filter((p) => p.featured);
+    const latest = [...S.products].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    return `
+    <div class="hero"><div class="wrap">
+      <h1>Graded business laptops, ready in Sharjah.</h1>
+      <p class="lead">See each lot by model and condition, the price per unit in ${cur()}, and the minimum order — then talk to us on WhatsApp about that exact lot.</p>
+      <form class="search" id="homeSearch"><input name="q" placeholder="Search model, e.g. EliteBook 840 G8, Latitude 5420, T14" autocomplete="off"><button class="btn accent">Search stock</button></form>
+      <div class="quick">
+        <a href="#/stock" data-link><span class="ico">▦</span><b>Ready Stock</b><span>Lots available now</span></a>
+        <a href="#/sourcing" data-link><span class="ico">⌕</span><b>Sourcing Request</b><span>Tell us the model &amp; qty</span></a>
+        <a href="#/quality" data-link><span class="ico">✓</span><b>Quality &amp; QC</b><span>How we grade &amp; inspect</span></a>
+        <a class="q-wa js-wa" href="#" target="_blank" rel="noopener"><span class="ico">✆</span><b>WhatsApp</b><span>Talk to us directly</span></a>
+      </div>
+    </div></div>
+
+    <div class="wrap">
+      <section class="block">
+        <div class="head"><h2>Browse by series</h2><a href="#/stock" data-link>All stock →</a></div>
+        <div class="chips scroll">${seriesList().map((x) => `<a class="chip" href="#/stock?series=${encodeURIComponent(x.name)}" data-link>${esc(x.name)}${x.n ? `<span class="n">${x.n}</span>` : ''}</a>`).join('')}</div>
+      </section>
+      ${s.spotlight && s.spotlight.enabled && s.spotlight.title ? `<section class="block"><div class="spot"><div><div class="tag">✦ Spotlight</div><b>${esc(s.spotlight.title)}</b><div class="muted">${esc(s.spotlight.text)}</div></div></div></section>` : ''}
+      ${featured.length ? `<section class="block"><div class="head"><h2>Featured stock</h2><a href="#/stock" data-link>See all →</a></div>${grid(featured.slice(0, 8))}</section>` : ''}
+      <section class="block"><div class="head"><h2>Latest updates</h2><a href="#/stock" data-link>See all →</a></div>${grid(latest.slice(0, 12))}</section>
+      <section class="block">
+        <div class="spot" style="border-left-color:var(--g-verygood)"><div style="flex:1"><div class="tag" style="color:var(--g-verygood)">Can't find your model?</div><b>Send a sourcing request — model, specs and quantity.</b><div class="muted">We check our supply and come back with stock and a quotation.</div></div><a class="btn" href="#/sourcing" data-link>Request</a></div>
+      </section>
+    </div>`;
+  }
+
+  function stock(params) {
+    const q = params.get('q') || '';
+    const series = params.get('series') || '';
+    const grade = params.get('grade') || '';
+    const sort = params.get('sort') || 'new';
+    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+    let list = S.products.filter((p) => {
+      const hay = [p.brand, p.series, p.model, p.processor, p.ram, p.ssd, p.screen].join(' ').toLowerCase();
+      if (terms.some((t) => !hay.includes(t))) return false;
+      if (series && p.series !== series) return false;
+      if (grade && !(p.grades[grade] && p.grades[grade].enabled)) return false;
+      return true;
+    });
+    if (sort === 'price') list.sort((a, b) => (minPrice(a) || 1e12) - (minPrice(b) || 1e12));
+    else if (sort === 'qty') list.sort((a, b) => totalStock(b) - totalStock(a));
+    else list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    const sl = seriesList();
+    return `
+    <div class="page-head"><div class="wrap"><h1>Ready Stock</h1><p>${list.length} model${list.length === 1 ? '' : 's'}${series ? ` in ${esc(series)}` : ''}. Prices are per unit in ${cur()}. Choose a lot to see condition details by grade.</p></div></div>
+    <div class="wrap" style="padding-top:16px">
+      <form class="filters" id="stockFilters">
+        <input name="q" value="${esc(q)}" placeholder="Search model or spec">
+        <select name="series"><option value="">All series</option>${sl.map((x) => `<option ${x.name === series ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+        <select name="grade"><option value="">Any grade</option>${GRADES.map((g) => `<option value="${g.key}" ${g.key === grade ? 'selected' : ''}>${g.label}</option>`).join('')}</select>
+        <select name="sort"><option value="new">Latest</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
+      </form>
+      <div class="chips scroll" style="margin-bottom:14px"><a class="chip ${!series ? 'on' : ''}" href="#/stock" data-link>All</a>${sl.map((x) => `<a class="chip ${x.name === series ? 'on' : ''}" href="#/stock?series=${encodeURIComponent(x.name)}" data-link>${esc(x.name)}</a>`).join('')}</div>
+      ${grid(list)}
+    </div>`;
+  }
+
+  // product page state
+  let PP = null;
+  const gInfo = (k) => GRADES.find((x) => x.key === k);
+  function product(slug) {
+    const p = S.products.find((x) => x.slug === slug);
+    if (!p) return `<div class="wrap"><div class="empty" style="margin-top:30px">This model is not in stock any more. <a href="#/stock" data-link style="color:var(--accent);font-weight:700">See ready stock</a> or send a <a href="#/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a>.</div></div>`;
+    const gs = enabledGrades(p);
+    const media = [...(p.videos || []).map((u) => ({ kind: 'video', u })), ...(p.images || []).map((u) => ({ kind: 'image', u }))];
+    PP = { p, grade: gs[0] ? gs[0].key : null, qty: 0, media, mi: 0 };
+    PP.qty = PP.grade ? p.grades[PP.grade].moq || 1 : 1;
+    document.title = `${title(p)} — ${S.settings.companyName || 'CTG Click Shop UAE'}`;
+    const quick = [p.processor, p.ram, p.ssd].filter(Boolean);
+    const specs = [['Processor', p.processor], ['Display', p.screen], ['Memory', p.ram], ['Storage', p.ssd], ['Keyboard', p.keyboard], ['Series', p.series]].filter((x) => x[1]);
+    const yt = (p.videos || []).map(ytId).find(Boolean);
+    return `
+    <div class="wrap pd">
+      <div class="crumbs"><a href="#/" data-link>Home</a> / <a href="#/stock" data-link>Ready Stock</a>${p.series ? ` / <a href="#/stock?series=${encodeURIComponent(p.series)}" data-link>${esc(p.series)}</a>` : ''}</div>
+      <div class="pd-top">
+        <div class="pd-left">
+          <h1 class="pd-title">${esc(title(p))}</h1>
+          ${quick.length ? `<div class="pd-spec">${quick.map(esc).join('<i>|</i>')}</div>` : ''}
+          <div id="mediaMain"></div>
+          <div class="thumbs" id="mediaThumbs"></div>
+          ${yt ? `<a class="yt-link" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener"><span class="yt-ico">▶</span>Watch Stock Video on YouTube</a>` : ''}
+        </div>
+        <div class="pd-right">
+          ${p.sample ? '<div class="demo-tag">Sample listing · Illustrative prices and quantities</div>' : ''}
+          ${gs.length ? `
+          <h2 class="pd-h2">Choose Condition</h2>
+          <div class="gopts" id="gcards" style="grid-template-columns:repeat(${gs.length},1fr)"></div>
+          <h2 class="pd-h2">Condition Details</h2>
+          <div id="condBox"></div>
+          <div id="buyBox"></div>` : `
+          <h2 class="pd-h2">Condition &amp; price on request</h2>
+          <p class="muted">Grades for this model are being updated. Ask us on WhatsApp for the current lot.</p>
+          <a class="btn accent block" target="_blank" rel="noopener" href="${esc(waLink(`Hello, I'm interested in ${title(p)}. Please share available grades, price and quantity.`) || '#')}">Ask on WhatsApp</a>`}
+        </div>
+      </div>
+      <h2 class="pd-h">Specifications</h2>
+      <div class="spec-table">${specs.map(([k, v]) => `<div><b>${k}</b><span>${esc(v)}</span></div>`).join('')}</div>
+      ${p.notes ? `<h2 class="pd-h">Notes</h2><div class="panel" style="white-space:pre-line;color:var(--ink-2)">${esc(p.notes)}</div>` : ''}
+      <div class="trust-strip">
+        <div><b>Real lot video</b><span>See the actual stock</span></div>
+        <div><b>4-point grading</b><span>Top Cover · C-Panel · Back Cover · RAM &amp; SSD</span></div>
+        <div><b>Inspection</b><span>Check before handover</span></div>
+        <div><b>UAE cargo handover</b><span>At your nominated office</span></div>
+      </div>
+    </div>`;
+  }
+
+  function ppMedia() {
+    const box = document.getElementById('mediaMain');
+    const th = document.getElementById('mediaThumbs');
+    if (!box) return;
+    const m = PP.media;
+    if (!m.length) {
+      box.className = 'media-main none';
+      box.innerHTML = `<div><div class="mn-brand">${esc(PP.p.brand || '')}</div><div class="mn-model">${esc(PP.p.model || title(PP.p))}</div><div class="mn-note">Lot photos &amp; video on request</div></div>`;
+      th.innerHTML = ''; return;
+    }
+    const c = m[PP.mi];
+    box.className = 'media-main';
+    const yt = c.kind === 'video' && ytId(c.u);
+    box.innerHTML = yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0" title="Stock video" style="width:100%;height:100%;border:0" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+      : c.kind === 'video' ? `<video src="${esc(c.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(c.u)}" alt="${esc(title(PP.p))}">`;
+    th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''}" data-mi="${i}">${x.kind === 'video' ? (ytId(x.u) ? `<img src="https://i.ytimg.com/vi/${ytId(x.u)}/default.jpg" alt=""><span class="play">▶</span>` : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video><span class="play">▶</span>`) : `<img src="${esc(x.u)}" alt="">`}</button>`).join('') : '';
+  }
+
+  function ppGrade() {
+    const p = PP.p; const gk = PP.grade; if (!gk) return;
+    const g = p.grades[gk]; const gi = gInfo(gk);
+    const gs = enabledGrades(p);
+    document.getElementById('gcards').innerHTML = gs.map((x) => {
+      const d = p.grades[x.key];
+      return `<button class="gopt ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}" aria-pressed="${x.key === gk}">
+        <span class="radio"></span><span class="star">★</span>
+        <span class="gl">${x.label} — Grade ${x.letter}</span>
+        <span class="gm">${d.price ? `${cur()} ${fmt(d.price)}` : 'Ask price'}</span>
+      </button>`;
+    }).join('');
+    // Rows that differ from the top grade shown get a marker, so buyers see where the price difference comes from
+    const top = gs[0]; const base = p.grades[top.key];
+    document.getElementById('condBox').innerHTML = `<div class="ctable ${gk}">${COND.map(([k, l]) => {
+      const diff = gk !== top.key && (g[k] || '') !== (base[k] || '');
+      return `<div class="crow ${diff ? 'diff' : ''}"><b>${l}</b><span>${esc(g[k]) || '<span class="muted">Ask for details</span>'}${diff ? `<em>differs from Grade ${top.letter}</em>` : ''}</span></div>`;
+    }).join('')}</div>`;
+    ppBuy();
+  }
+
+  function ppBuy() {
+    const p = PP.p; const g = p.grades[PP.grade]; const gi = gInfo(PP.grade);
+    const moq = g.moq || 1; const max = g.stock || 0;
+    PP.qty = Math.max(moq, max ? Math.min(PP.qty, max) : PP.qty);
+    const total = g.price ? g.price * PP.qty : 0;
+    const msg = [
+      `Hello ${S.settings.companyName || 'CTG Click Shop UAE'}, I'd like a wholesale quotation for:`,
+      `Model: ${title(p)}`,
+      specLine(p) ? `Specs: ${specLine(p)}` : '',
+      `Condition: ${gi.label} — Grade ${gi.letter}`,
+      ...COND.map(([k, l]) => (g[k] ? `  ${l}: ${g[k]}` : '')),
+      `Quantity: ${PP.qty} pcs`,
+      g.price ? `Listed price: ${cur()} ${fmt(g.price)} per unit` : '',
+      `Link: ${pageURL(p.slug)}`,
+      'Please confirm availability, final price and inspection time.',
+    ].filter(Boolean).join('\n');
+    const href = waLink(msg);
+    document.getElementById('buyBox').innerHTML = `
+      <div class="pbox ${PP.grade}">
+        <div class="pbig">${g.price ? `${cur()} ${fmt(g.price)} <small>/ unit</small>` : 'Ask price'}</div>
+        <div class="plot">Wholesale price · Lot basis</div>
+      </div>
+      <div class="pmeta">Minimum order <b>${fmt(moq)} pcs</b>${max ? ` · <b>${fmt(max)} pcs</b> available` : ' · Stock on request'}${total ? ` · Est. total <b>${cur()} ${fmt(total)}</b>` : ''}</div>
+      <div class="buyrow">
+        <div class="stepper"><button data-q="-1" aria-label="Less">−</button><input id="qtyIn" inputmode="numeric" value="${PP.qty}" aria-label="Quantity"><button data-q="1" aria-label="More">+</button></div>
+        ${href ? `<a class="btn accent buybtn" target="_blank" rel="noopener" href="${esc(href)}">Send wholesale enquiry</a>` : '<button class="btn buybtn" disabled>WhatsApp number not set yet</button>'}
+      </div>
+      <div class="note" style="margin-top:8px">Opens WhatsApp with this model, grade, condition and quantity filled in. Final price is confirmed by quotation.</div>`;
+  }
+
+  function sourcing(params) {
+    const model = params.get('model') || '';
+    return `
+    <div class="page-head"><div class="wrap"><h1>Sourcing Request</h1><p>Looking for a model or lot that is not in Ready Stock? Tell us the model, specs and quantity. We check our supply and come back with stock and a quotation.</p></div></div>
+    <div class="wrap two">
+      <div class="panel">
+        <form class="form" id="srcForm">
+          <div class="r2"><label class="f">Your name <span class="req">*</span><input name="name" required maxlength="120"></label>
+          <label class="f">Company<input name="company" maxlength="120"></label></div>
+          <div class="r2"><label class="f">WhatsApp / phone <span class="req">*</span><input name="contact" required maxlength="120" placeholder="+971…"></label>
+          <label class="f">Country<input name="country" maxlength="80" placeholder="UAE, Bangladesh, …"></label></div>
+          <label class="f">Model(s) needed <span class="req">*</span><input name="model" required maxlength="200" value="${esc(model)}" placeholder="e.g. Dell Latitude 5420 / 5430"></label>
+          <label class="f">Specification<input name="specs" maxlength="1000" placeholder="e.g. i5 11th Gen, 16GB, 256GB SSD, touch"></label>
+          <div class="r2"><label class="f">Grade<select name="grade"><option value="">Any</option>${GRADES.map((g) => `<option>${g.label}</option>`).join('')}<option>Mixed lot</option></select></label>
+          <label class="f">Quantity (pcs) <span class="req">*</span><input name="quantity" type="number" min="1" required></label></div>
+          <label class="f">Target price per unit (${cur()})<input name="targetPrice" maxlength="60" placeholder="Optional"></label>
+          <label class="f">Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="Keyboard layout, delivery time, cargo office…"></textarea></label>
+          <div id="srcMsg"></div>
+          <button class="btn accent block">Send sourcing request</button>
+          <div class="note">Your request opens in WhatsApp with all details filled in — just press send.</div>
+        </form>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Send your requirement</h3><p>Model, specification, grade and quantity.</p></div>
+        <div class="step"><h3>We check supply</h3><p>Our stock and partner stock in Sharjah.</p></div>
+        <div class="step"><h3>Quotation &amp; photos</h3><p>Price per unit, real photos or video of the lot.</p></div>
+        <div class="step"><h3>Inspection &amp; handover</h3><p>Inspect, confirm, and we hand over at your cargo office in the UAE.</p></div>
+      </div>
+    </div>`;
+  }
+
+  function quality() {
+    const gg = {
+      excellent: ['Top cover like new, no visible scratches', 'C-Panel clean, keys even', 'Back cover without dents', 'RAM & SSD tested as listed'],
+      very_good: ['Light scratches visible at an angle', 'Minor palm-rest wear, all keys work', 'Light marks on back cover', 'RAM & SSD tested as listed'],
+      good: ['Visible scratches or paint wear', 'Visible wear or key shine', 'Scratches and small dents possible', 'RAM & SSD tested as listed'],
+    };
+    return `
+    <div class="page-head"><div class="wrap"><h1>Quality &amp; QC</h1><p>"Excellent" means little on its own. We grade every lot on four parts, so you know where the price difference comes from.</p></div></div>
+    <div class="wrap">
+      <div class="gradeguide">${GRADES.map((g) => `<div class="gg"><div class="banner ${g.key}">${g.label}</div><ul>${gg[g.key].map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+      <div class="note" style="margin:-8px 0 16px">General guide. Each product page shows the exact condition details for that lot.</div>
+      <div class="two" style="padding-top:0">
+        <div class="steps">
+          <div class="step"><h3>Top Cover</h3><p>The lid — scratches, paint wear, logo condition, dents.</p></div>
+          <div class="step"><h3>C-Panel</h3><p>Palm rest and keyboard area — wear, shine, cracks, touchpad.</p></div>
+          <div class="step"><h3>Back Cover</h3><p>Bottom case — scratches, dents, screws and rubber feet.</p></div>
+          <div class="step"><h3>RAM &amp; SSD</h3><p>Installed memory and storage, checked against the listing.</p></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0">Inspection before handover</h3>
+          <p class="muted">You or your representative can inspect the lot before it is handed over. We share real photos and video of the lot on request, and confirm final quantity and price in the quotation.</p>
+          <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">Ask about inspection</a>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function how() {
+    return `
+    <div class="page-head"><div class="wrap"><h1>How It Works</h1><p>No checkout and no online payment. Orders move forward by conversation and quotation — from your requirement to handover at your cargo office in the UAE.</p></div></div>
+    <div class="wrap two">
+      <div class="steps">
+        <div class="step"><h3>Choose a lot or send a request</h3><p>Pick a model, grade and quantity from <a href="#/stock" data-link style="color:var(--accent)">Ready Stock</a>, or send a <a href="#/sourcing" data-link style="color:var(--accent)">Sourcing Request</a>.</p></div>
+        <div class="step"><h3>WhatsApp enquiry</h3><p>Your enquiry already carries the model, grade and quantity, so we start from that exact lot.</p></div>
+        <div class="step"><h3>Quotation</h3><p>We confirm stock, final price per unit and any lot details.</p></div>
+        <div class="step"><h3>Inspection</h3><p>Inspect the lot in Sharjah, or get photos and video before you confirm.</p></div>
+        <div class="step"><h3>Payment &amp; handover</h3><p>Payment terms are agreed directly. We hand over the goods at your nominated cargo office in the UAE.</p></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Who we work with</h3>
+        <p class="muted">Laptop shops, resellers, wholesalers and importers. Business quantities only — see the minimum order on each lot.</p>
+        <a class="btn accent block" href="#/stock" data-link>See Ready Stock</a>
+        <div style="height:8px"></div>
+        <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
+    </div>`;
+  }
+
+  // ---------- router ----------
+  function render() {
+    const url = STATIC ? new URL(location.hash.replace(/^#/, '') || '/', 'http://x') : new URL(location.href);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    let nav = 'home'; let html;
+    document.title = `${S.settings.companyName || 'CTG Click Shop UAE'} — B2B Laptop Stock & Sourcing, Sharjah`;
+    if (path === '/') html = home();
+    else if (path === '/stock') { nav = 'stock'; html = stock(url.searchParams); }
+    else if (path.startsWith('/p/')) { nav = 'stock'; html = product(decodeURIComponent(path.slice(3))); }
+    else if (path === '/sourcing') { nav = 'sourcing'; html = sourcing(url.searchParams); }
+    else if (path === '/quality') { nav = 'quality'; html = quality(); }
+    else if (path === '/how-it-works') { nav = 'how'; html = how(); }
+    else html = `<div class="wrap"><div class="empty" style="margin-top:30px">Page not found. <a href="#/" data-link style="color:var(--accent);font-weight:700">Go home</a></div></div>`;
+    app.innerHTML = html;
+    document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
+    document.getElementById('nav').classList.remove('open');
+    if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
+    setWaLinks();
+  }
+  function go(href, replace) {
+    if (STATIC) {
+      const h = `#${href.replace(/^#/, '')}`;
+      if (replace) { history.replaceState(null, '', h); render(); } else location.hash = h;
+      return;
+    }
+    if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
+    render(); if (!replace) window.scrollTo(0, 0);
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-link]');
+    if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
+    const gb = e.target.closest('[data-grade]');
+    if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
+    const mb = e.target.closest('[data-mi]');
+    if (mb && PP) { PP.mi = Number(mb.dataset.mi); ppMedia(); return; }
+    const qb = e.target.closest('[data-q]');
+    if (qb && PP) {
+      const g = PP.p.grades[PP.grade]; const step = Number(qb.dataset.q);
+      let q = PP.qty + step; q = Math.max(g.moq || 1, q); if (g.stock) q = Math.min(g.stock, q);
+      PP.qty = q; ppBuy(); return;
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'qtyIn' && PP) { PP.qty = Math.floor(Number(e.target.value) || 0); ppBuy(); }
+    const f = e.target.closest('#stockFilters');
+    if (f) { const p = new URLSearchParams([...new FormData(f)].filter(([, v]) => v)); go(`/stock${p.toString() ? `?${p}` : ''}`, true); }
+  });
+  document.addEventListener('submit', async (e) => {
+    if (e.target.id === 'homeSearch') { e.preventDefault(); const q = new FormData(e.target).get('q').trim(); go(`/stock${q ? `?q=${encodeURIComponent(q)}` : ''}`); }
+    if (e.target.id === 'stockFilters') { e.preventDefault(); const p = new URLSearchParams([...new FormData(e.target)].filter(([, v]) => v)); go(`/stock${p.toString() ? `?${p}` : ''}`, true); }
+    if (e.target.id === 'srcForm') {
+      e.preventDefault();
+      const f = e.target; const d = Object.fromEntries(new FormData(f));
+      const box = document.getElementById('srcMsg'); const btn = f.querySelector('button');
+      btn.disabled = true;
+      try {
+        if (!STATIC) {
+          const r = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, type: 'sourcing' }) });
+          const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not send');
+        }
+        const msg = [`Sourcing request — ${S.settings.companyName || 'CTG Click Shop UAE'}`, `Name: ${d.name}${d.company ? ` (${d.company})` : ''}`, `Model: ${d.model}`, d.specs ? `Specs: ${d.specs}` : '', d.grade ? `Grade: ${d.grade}` : '', `Quantity: ${d.quantity} pcs`, d.targetPrice ? `Target: ${cur()} ${d.targetPrice} / unit` : '', d.notes ? `Notes: ${d.notes}` : ''].filter(Boolean).join('\n');
+        const href = waLink(msg);
+        if (STATIC) {
+          if (!href) throw new Error('WhatsApp number not set yet');
+          window.open(href, '_blank', 'noopener');
+          box.innerHTML = `<div class="ok-msg">WhatsApp opened with your request. Press send there to reach us. <a href="${esc(href)}" target="_blank" rel="noopener" style="text-decoration:underline">Open again →</a></div>`;
+          btn.disabled = false; return;
+        }
+        box.innerHTML = `<div class="ok-msg">Request received. We will contact you on ${esc(d.contact)}.${href ? ` <a href="${esc(href)}" target="_blank" rel="noopener" style="text-decoration:underline">Also send it on WhatsApp →</a>` : ''}</div>`;
+        f.reset();
+      } catch (err) { box.innerHTML = `<div class="err-msg">${esc(err.message)}</div>`; }
+      btn.disabled = false;
+    }
+  });
+  window.addEventListener('popstate', render);
+  if (STATIC) window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+  document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('nav').classList.toggle('open'));
+
+  // ---------- boot ----------
+  const loadSite = STATIC
+    ? Promise.all(['settings', 'products'].map((n) => fetch(`data/${n}.json?v=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json())))
+      .then(([settings, products]) => ({ settings, products: products.filter((x) => x.active) }))
+    : fetch('/api/site').then((r) => r.json());
+  loadSite.then((d) => {
+    S = d;
+    const s = S.settings;
+    document.getElementById('footName').textContent = s.companyName || 'CTG Click Shop UAE';
+    document.getElementById('footTag').textContent = s.tagline || '';
+    document.getElementById('footAddr').textContent = s.address || '';
+    if (s.email) { const m = document.getElementById('footMail'); m.href = `mailto:${s.email}`; m.textContent = s.email; m.classList.remove('hidden'); }
+    render();
+  }).catch(() => { app.innerHTML = '<div class="wrap"><div class="empty" style="margin-top:30px">Could not load stock. Please refresh.</div></div>'; });
+})();

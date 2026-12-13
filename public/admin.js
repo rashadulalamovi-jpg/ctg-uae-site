@@ -11,7 +11,13 @@
   let editing = null; // product draft
   let dirty = false;
 
+  // On GitHub Pages there is no server: window.CTG_BACKEND (gh-backend.js) answers the same /api/admin/* calls via the GitHub API
+  const BE = window.CTG_BACKEND || null;
+  const siteLink = (slug) => (BE ? `./#/p/${slug}` : `/p/${slug}`);
   const api = async (url, opts = {}) => {
+    if (BE) {
+      try { return await BE.request(url, opts); } catch (e) { if (e.status === 401 && !url.endsWith('/login')) showLogin(); throw e; }
+    }
     const r = await fetch(url, { credentials: 'same-origin', ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 && !url.endsWith('/login')) { showLogin(); throw new Error('Login required'); }
@@ -29,8 +35,8 @@
     document.getElementById('logoutBtn').classList.add('hidden');
     root.innerHTML = `<div class="wrap"><div class="panel login">
       <h2 style="margin-top:0">Admin login</h2>
-      <p class="muted" style="margin-top:-6px">প্রথমবার: password আছে <code>ADMIN_PASSWORD.txt</code> file-এ।</p>
-      <form class="form" id="loginForm"><label class="f">Password<input type="password" name="password" autocomplete="current-password" required></label>
+      ${BE ? BE.loginHelp : '<p class="muted" style="margin-top:-6px">প্রথমবার: password আছে <code>ADMIN_PASSWORD.txt</code> file-এ।</p>'}
+      <form class="form" id="loginForm"><label class="f">${BE ? 'GitHub token' : 'Password'}<input type="password" name="password" autocomplete="current-password" required></label>
       <div id="loginMsg"></div><button class="btn accent block">Log in</button></form></div></div>`;
   }
   async function boot() {
@@ -41,6 +47,7 @@
   }
   async function load() {
     D = await api('/api/admin/data');
+    if (BE) { const rt = document.querySelector('#tabs [data-tab="requests"]'); if (rt) rt.remove(); }
     const n = D.requests.filter((r) => r.status === 'new').length;
     const c = document.getElementById('reqCnt'); c.textContent = n; c.classList.toggle('hidden', !n);
     render();
@@ -80,7 +87,7 @@
     const media = [...p.videos.map((u, i) => ({ u, kind: 'videos', i })), ...p.images.map((u, i) => ({ u, kind: 'images', i }))];
     return `
     <div class="sec">
-      <h3>${p.id ? `Edit: ${esc(p.brand)} ${esc(p.model)}` : 'New product'} <small>${p.id ? `<a href="/p/${esc(p.slug)}" target="_blank" style="color:var(--accent);font-weight:700">View on site ↗</a>` : ''}</small></h3>
+      <h3>${p.id ? `Edit: ${esc(p.brand)} ${esc(p.model)}` : 'New product'} <small>${p.id ? `<a href="${siteLink(esc(p.slug))}" target="_blank" style="color:var(--accent);font-weight:700">View on site ↗</a>` : ''}</small></h3>
       <div class="r3">
         ${inp('brand', 'Brand <span class="bn">যেমন HP, Dell</span>', p.brand)}
         <label class="f">Series <span class="bn">হোমপেজের তালিকা</span><input data-f="series" list="seriesList" value="${esc(p.series)}"><datalist id="seriesList">${seriesOpts.map((s) => `<option value="${esc(s)}">`).join('')}</datalist></label>
@@ -154,8 +161,12 @@
     for (const f of files) {
       i++; msg.textContent = `Uploading ${i}/${files.length}: ${f.name}…`;
       try {
-        const r = await fetch(`/api/admin/upload?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f, credentials: 'same-origin' });
-        const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed');
+        let j;
+        if (BE) j = await BE.upload(f);
+        else {
+          const r = await fetch(`/api/admin/upload?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f, credentials: 'same-origin' });
+          j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed');
+        }
         (j.kind === 'video' ? editing.videos : editing.images).push(j.url);
         markDirty();
       } catch (e) { toast(`${f.name}: ${e.message}`, true); }
@@ -169,7 +180,7 @@
     try {
       const j = await api('/api/admin/products', { method: 'POST', body: JSON.stringify(editing) });
       editing = clone(j.product); dirty = false;
-      await load(); toast('Saved ✓');
+      await load(); toast(BE ? 'Saved ✓ — সাইটে দেখাতে ১–২ মিনিট লাগবে' : 'Saved ✓');
     } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Save product'; }
   }
 
@@ -213,9 +224,9 @@
           <button class="btn accent">Save settings</button>
         </form>
       </div>
-      <div class="sec"><h3>Change admin password</h3>
+      ${BE ? '' : `<div class="sec"><h3>Change admin password</h3>
         <form class="form" id="pwForm"><label class="f">New password (min 8)<input type="password" name="password" minlength="8" autocomplete="new-password" required></label><button class="btn">Change password</button></form>
-      </div>
+      </div>`}
     </div>`;
   }
 

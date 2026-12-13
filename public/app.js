@@ -6,6 +6,9 @@
     { key: 'good', label: 'Good', letter: 'C' },
   ];
   const COND = [['topCover', 'Top Cover'], ['cPanel', 'C-Panel'], ['backCover', 'Back Cover'], ['ramSsd', 'RAM & SSD']];
+  // STATIC = GitHub Pages build (no server): hash routes, data from data/*.json, requests go to WhatsApp only
+  const STATIC = !!window.CTG_STATIC;
+  const pageURL = (slug) => (STATIC ? `${location.origin}${location.pathname}#/p/${slug}` : `${location.origin}/p/${slug}`);
   let S = { settings: {}, products: [] };
   const app = document.getElementById('app');
 
@@ -40,7 +43,7 @@
     const chips = [p.processor, p.ram, p.ssd].filter(Boolean);
     const gs = enabledGrades(p);
     const best = gs.filter((g) => p.grades[g.key].price > 0).sort((a, b) => p.grades[a.key].price - p.grades[b.key].price)[0] || gs[0];
-    const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `Model: ${title(p)}`, chips.length ? `Specs: ${chips.join(' / ')}` : '', best ? `Grade: ${best.label}` : '', mp ? `Listed: ${cur()} ${fmt(mp)} per unit` : 'Please share the wholesale price.', 'Quantity: ', `Link: ${location.origin}/p/${p.slug}`].filter(Boolean).join('\n');
+    const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `Model: ${title(p)}`, chips.length ? `Specs: ${chips.join(' / ')}` : '', best ? `Grade: ${best.label}` : '', mp ? `Listed: ${cur()} ${fmt(mp)} per unit` : 'Please share the wholesale price.', 'Quantity: ', `Link: ${pageURL(p.slug)}`].filter(Boolean).join('\n');
     const wa = waLink(msg);
     let media;
     if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Watch Stock Video</span>`;
@@ -236,7 +239,7 @@
       ...COND.map(([k, l]) => (g[k] ? `  ${l}: ${g[k]}` : '')),
       `Quantity: ${PP.qty} pcs`,
       g.price ? `Listed price: ${cur()} ${fmt(g.price)} per unit` : '',
-      `Link: ${location.origin}/p/${p.slug}`,
+      `Link: ${pageURL(p.slug)}`,
       'Please confirm availability, final price and inspection time.',
     ].filter(Boolean).join('\n');
     const href = waLink(msg);
@@ -334,7 +337,7 @@
 
   // ---------- router ----------
   function render() {
-    const url = new URL(location.href);
+    const url = STATIC ? new URL(location.hash.replace(/^#/, '') || '/', 'http://x') : new URL(location.href);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     let nav = 'home'; let html;
     document.title = `${S.settings.companyName || 'CTG Click Shop UAE'} — B2B Laptop Stock & Sourcing, Sharjah`;
@@ -352,6 +355,11 @@
     setWaLinks();
   }
   function go(href, replace) {
+    if (STATIC) {
+      const h = `#${href.replace(/^#/, '')}`;
+      if (replace) { history.replaceState(null, '', h); render(); } else location.hash = h;
+      return;
+    }
     if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
     render(); if (!replace) window.scrollTo(0, 0);
   }
@@ -359,7 +367,7 @@
   // ---------- events ----------
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-link]');
-    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
+    if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
     const mb = e.target.closest('[data-mi]');
@@ -385,10 +393,18 @@
       const box = document.getElementById('srcMsg'); const btn = f.querySelector('button');
       btn.disabled = true;
       try {
-        const r = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, type: 'sourcing' }) });
-        const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not send');
+        if (!STATIC) {
+          const r = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, type: 'sourcing' }) });
+          const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not send');
+        }
         const msg = [`Sourcing request — ${S.settings.companyName || 'CTG Click Shop UAE'}`, `Name: ${d.name}${d.company ? ` (${d.company})` : ''}`, `Model: ${d.model}`, d.specs ? `Specs: ${d.specs}` : '', d.grade ? `Grade: ${d.grade}` : '', `Quantity: ${d.quantity} pcs`, d.targetPrice ? `Target: ${cur()} ${d.targetPrice} / unit` : '', d.notes ? `Notes: ${d.notes}` : ''].filter(Boolean).join('\n');
         const href = waLink(msg);
+        if (STATIC) {
+          if (!href) throw new Error('WhatsApp number not set yet');
+          window.open(href, '_blank', 'noopener');
+          box.innerHTML = `<div class="ok-msg">WhatsApp opened with your request. Press send there to reach us. <a href="${esc(href)}" target="_blank" rel="noopener" style="text-decoration:underline">Open again →</a></div>`;
+          btn.disabled = false; return;
+        }
         box.innerHTML = `<div class="ok-msg">Request received. We will contact you on ${esc(d.contact)}.${href ? ` <a href="${esc(href)}" target="_blank" rel="noopener" style="text-decoration:underline">Also send it on WhatsApp →</a>` : ''}</div>`;
         f.reset();
       } catch (err) { box.innerHTML = `<div class="err-msg">${esc(err.message)}</div>`; }
@@ -396,10 +412,15 @@
     }
   });
   window.addEventListener('popstate', render);
+  if (STATIC) window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('nav').classList.toggle('open'));
 
   // ---------- boot ----------
-  fetch('/api/site').then((r) => r.json()).then((d) => {
+  const loadSite = STATIC
+    ? Promise.all(['settings', 'products'].map((n) => fetch(`data/${n}.json?v=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json())))
+      .then(([settings, products]) => ({ settings, products: products.filter((x) => x.active) }))
+    : fetch('/api/site').then((r) => r.json());
+  loadSite.then((d) => {
     S = d;
     const s = S.settings;
     document.getElementById('footName').textContent = s.companyName || 'CTG Click Shop UAE';

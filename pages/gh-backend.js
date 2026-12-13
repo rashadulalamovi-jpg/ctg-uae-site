@@ -1,0 +1,137 @@
+// GitHub Pages backend for the Admin Panel.
+// There is no server on GitHub Pages, so Admin saves go straight into the repo through the GitHub API:
+//   docs/data/products.json, docs/data/settings.json, docs/uploads/<file>
+// GitHub Pages then rebuilds the site (about 1 minute).
+// Login = a fine-grained GitHub token with "Contents: Read and write" on this one repo.
+// The token stays only in this browser (localStorage) and is sent only to api.github.com.
+(() => {
+  const CFG = window.CTG_REPO || { owner: 'rashadulalamovi-jpg', repo: 'ctg-uae-site', branch: 'main', dir: 'docs' };
+  const KEY = 'ctg_gh_token';
+  const API = `https://api.github.com/repos/${CFG.owner}/${CFG.repo}`;
+  const GRADES = ['excellent', 'very_good', 'good'];
+  const MAX_FILE = 25 * 1024 * 1024;
+
+  const err = (msg, status) => Object.assign(new Error(msg), { status });
+  const token = () => localStorage.getItem(KEY) || '';
+
+  async function gh(path, opts = {}, tk = token()) {
+    if (!tk) throw err('Login required', 401);
+    const r = await fetch(`${API}${path}`, {
+      ...opts,
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${tk}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
+      cache: 'no-store',
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { localStorage.removeItem(KEY); throw err('Token কাজ করছে না বা মেয়াদ শেষ। আবার login করুন।', 401); }
+    if (!r.ok) throw err(j.message || `GitHub error ${r.status}`, r.status);
+    return j;
+  }
+
+  // ---- base64 helpers (UTF-8 safe) ----
+  const bytesToB64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+  const b64ToText = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+  const textToB64 = (t) => bytesToB64(new TextEncoder().encode(t));
+
+  async function readJSON(name) {
+    const f = await gh(`/contents/${CFG.dir}/data/${name}?ref=${CFG.branch}`);
+    return { value: JSON.parse(b64ToText(f.content)), sha: f.sha };
+  }
+  async function writeJSON(name, value, sha, message) {
+    return gh(`/contents/${CFG.dir}/data/${name}`, {
+      method: 'PUT',
+      body: JSON.stringify({ message, content: textToB64(`${JSON.stringify(value, null, 2)}\n`), sha, branch: CFG.branch }),
+    });
+  }
+
+  // ---- same cleaning rules as server.js ----
+  const str = (v, max = 500) => String(v ?? '').trim().slice(0, max);
+  const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+  const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'item';
+  const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
+  function cleanProduct(p, existing) {
+    const grades = {};
+    for (const g of GRADES) {
+      const s = (p.grades && p.grades[g]) || {};
+      grades[g] = { enabled: !!s.enabled, price: num(s.price), stock: Math.floor(num(s.stock)), moq: Math.max(1, Math.floor(num(s.moq) || 1)), topCover: str(s.topCover), cPanel: str(s.cPanel), backCover: str(s.backCover), ramSsd: str(s.ramSsd) };
+    }
+    const media = (arr) => (Array.isArray(arr) ? arr : []).map((u) => str(u, 300)).filter((u) => u.startsWith('uploads/') || /^https:\/\//.test(u)).slice(0, 30);
+    return {
+      id: existing ? existing.id : rid(), slug: slugify(p.slug || `${p.brand} ${p.model}`),
+      brand: str(p.brand, 60), series: str(p.series, 60), model: str(p.model, 120), processor: str(p.processor, 120), ram: str(p.ram, 60), ssd: str(p.ssd, 60), screen: str(p.screen, 80), keyboard: str(p.keyboard, 80), notes: str(p.notes, 2000),
+      images: media(p.images), videos: media(p.videos), grades, featured: !!p.featured, active: p.active !== false, sample: !!p.sample,
+      createdAt: existing ? existing.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+  }
+
+  async function request(url, opts = {}) {
+    const method = (opts.method || 'GET').toUpperCase();
+    const body = opts.body ? JSON.parse(opts.body) : {};
+    const sub = url.replace(/^\/api\/admin\//, '');
+
+    if (sub === 'login') {
+      const tk = str(body.password, 300);
+      if (!tk) throw err('Token দিন', 400);
+      const repo = await gh('', {}, tk).catch((e) => { throw err(e.status === 404 ? 'এই token দিয়ে repo দেখা যাচ্ছে না। Token-এ ctg-uae-site repo দেওয়া আছে কিনা দেখুন।' : e.message, 400); });
+      if (!repo.permissions || !repo.permissions.push) throw err('Token-এ "Contents: Read and write" অনুমতি নেই', 400);
+      localStorage.setItem(KEY, tk);
+      return { ok: true };
+    }
+    if (sub === 'logout') { localStorage.removeItem(KEY); return { ok: true }; }
+    if (sub === 'me') { if (!token()) throw err('Login required', 401); return { ok: true }; }
+    if (sub === 'data') {
+      const [s, p] = await Promise.all([readJSON('settings.json'), readJSON('products.json')]);
+      return { settings: s.value, products: p.value, requests: [] };
+    }
+    if (sub === 'products' && method === 'POST') {
+      if (!str(body.model)) throw err('Model name is required', 400);
+      const { value: list, sha } = await readJSON('products.json');
+      const idx = body.id ? list.findIndex((x) => x.id === body.id) : -1;
+      const prod = cleanProduct(body, idx >= 0 ? list[idx] : null);
+      const base = prod.slug; let n = 2;
+      while (list.some((x) => x.slug === prod.slug && x.id !== prod.id)) prod.slug = `${base}-${n++}`;
+      if (idx >= 0) list[idx] = prod; else list.unshift(prod);
+      await writeJSON('products.json', list, sha, `Admin: ${idx >= 0 ? 'update' : 'add'} ${prod.brand} ${prod.model}`);
+      return { ok: true, product: prod };
+    }
+    const del = /^products\/([\w-]+)$/.exec(sub);
+    if (del && method === 'DELETE') {
+      const { value: list, sha } = await readJSON('products.json');
+      const p = list.find((x) => x.id === del[1]);
+      await writeJSON('products.json', list.filter((x) => x.id !== del[1]), sha, `Admin: delete ${p ? `${p.brand} ${p.model}` : del[1]}`);
+      return { ok: true };
+    }
+    if (sub === 'settings' && method === 'POST') {
+      const { value: cur, sha } = await readJSON('settings.json');
+      const next = {
+        ...cur,
+        companyName: str(body.companyName, 80) || cur.companyName, tagline: str(body.tagline, 160), whatsapp: str(body.whatsapp, 20).replace(/\D/g, ''),
+        email: str(body.email, 120), address: str(body.address, 200),
+        series: (Array.isArray(body.series) ? body.series : cur.series).map((s) => str(s, 60)).filter(Boolean).slice(0, 40),
+        spotlight: { enabled: !!(body.spotlight && body.spotlight.enabled), title: str(body.spotlight && body.spotlight.title, 120), text: str(body.spotlight && body.spotlight.text, 400) },
+      };
+      await writeJSON('settings.json', next, sha, 'Admin: update settings');
+      return { ok: true, settings: next };
+    }
+    throw err('GitHub সংস্করণে এই কাজটা নেই', 400);
+  }
+
+  async function upload(file) {
+    const ext = (file.name.match(/\.[a-z0-9]+$/i) || [''])[0].toLowerCase();
+    const isVideo = ['.mp4', '.webm', '.mov'].includes(ext);
+    if (!['.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp4', '.webm', '.mov'].includes(ext)) throw new Error('শুধু ছবি (jpg, png, webp, gif) বা ভিডিও (mp4, webm, mov)');
+    if (file.size > MAX_FILE) throw new Error('২৫ MB-এর বেশি। বড় ভিডিও YouTube-এ দিয়ে link বসান।');
+    const name = `${Date.now()}-${rid().slice(0, 8)}${ext}`;
+    const b64 = bytesToB64(new Uint8Array(await file.arrayBuffer()));
+    await gh(`/contents/${CFG.dir}/uploads/${name}`, { method: 'PUT', body: JSON.stringify({ message: `Admin: upload ${file.name}`, content: b64, branch: CFG.branch }) });
+    return { ok: true, url: `uploads/${name}`, kind: isVideo ? 'video' : 'image' };
+  }
+
+  window.CTG_BACKEND = {
+    request,
+    upload,
+    loginHelp: `<p class="muted" style="margin-top:-6px;font-size:13.5px">এই সাইট GitHub-এ চলে। Save করলে পরিবর্তন সরাসরি আপনার repo-তে জমা হয়, সাইটে দেখাতে ১–২ মিনিট লাগে।<br>
+      Login-এর জন্য একবার একটা GitHub token বানাতে হবে:
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">token বানান ↗</a>
+      → Repository access: <b>Only select repositories → ${CFG.repo}</b> → Permissions: <b>Contents → Read and write</b> → Generate। Token শুধু এই browser-এ থাকে।</p>`,
+  };
+})();

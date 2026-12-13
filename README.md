@@ -32,3 +32,10 @@ Backup নিতে `data/` আর `uploads/` folder copy করলেই হব
 - Logo আর app icon নেওয়া হয় সরাসরি ctgclickshop.com থেকে
 - রং: লাল #EC1B24, সবুজ #08783C, ব্যাকগ্রাউন্ড #F4F5F7
 - Font: Hind Siliguri
+
+## GitHub Pages সংস্করণ (`docs/`)
+- Live: https://rashadulalamovi-jpg.github.io/ctg-uae-site/  ·  Admin: `.../ctg-uae-site/admin.html`
+- Server লাগে না। Admin-এ save করলে GitHub API দিয়ে সরাসরি `docs/data/*.json` আর `docs/uploads/`-এ commit হয়, ১–২ মিনিটে সাইটে দেখায়
+- Admin login: GitHub fine-grained token (শুধু এই repo, Contents: Read and write)। Token শুধু browser-এ থাকে
+- Sourcing Request সার্ভারে জমা হয় না, সরাসরি WhatsApp-এ যায়
+- `public/` বদলালে আবার চালাও: `python tools/build_pages.py` (live data ছোঁয় না)
