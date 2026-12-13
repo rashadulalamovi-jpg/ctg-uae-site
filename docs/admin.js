@@ -49,7 +49,7 @@
     D = await api('/api/admin/data');
     if (BE) { const rt = document.querySelector('#tabs [data-tab="requests"]'); if (rt) rt.remove(); }
     const n = D.requests.filter((r) => r.status === 'new').length;
-    const c = document.getElementById('reqCnt'); c.textContent = n; c.classList.toggle('hidden', !n);
+    const c = document.getElementById('reqCnt'); if (c) { c.textContent = n; c.classList.toggle('hidden', !n); }
     render();
   }
 
