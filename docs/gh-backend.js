@@ -58,7 +58,7 @@
     return {
       id: existing ? existing.id : rid(), slug: slugify(p.slug || `${p.brand} ${p.model}`),
       brand: str(p.brand, 60), series: str(p.series, 60), model: str(p.model, 120), processor: str(p.processor, 120), ram: str(p.ram, 60), ssd: str(p.ssd, 60), screen: str(p.screen, 80), keyboard: str(p.keyboard, 80), notes: str(p.notes, 2000),
-      images: media(p.images), videos: media(p.videos), grades, featured: !!p.featured, active: p.active !== false, sample: !!p.sample,
+      images: media(p.images), videos: media(p.videos), videoDate: (/^\d{4}-\d{2}-\d{2}$/.test(String(p.videoDate || '')) ? String(p.videoDate) : ''), grades, featured: !!p.featured, active: p.active !== false, sample: !!p.sample,
       createdAt: existing ? existing.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString(),
     };
   }

@@ -120,6 +120,7 @@ function cleanProduct(p, existing) {
     notes: str(p.notes, 2000),
     images: media(p.images),
     videos: media(p.videos),
+    videoDate: (/^\d{4}-\d{2}-\d{2}$/.test(String(p.videoDate || '')) ? String(p.videoDate) : ''),
     grades,
     featured: !!p.featured,
     active: p.active !== false,

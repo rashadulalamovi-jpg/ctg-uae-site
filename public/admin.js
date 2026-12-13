@@ -59,7 +59,7 @@
   // ---------- products ----------
   const blank = () => ({
     id: '', brand: '', series: '', model: '', processor: '', ram: '', ssd: '', screen: '', keyboard: 'US English', notes: '',
-    images: [], videos: [], featured: false, active: true, sample: false,
+    images: [], videos: [], videoDate: '', featured: false, active: true, sample: false,
     grades: Object.fromEntries(GRADES.map((g) => [g.key, { enabled: true, price: 0, stock: 0, moq: 5, topCover: '', cPanel: '', backCover: '', ramSsd: '', ...(GD[g.key] || {}) }])),
   });
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -120,6 +120,7 @@
         <b>Click or drop photos here</b><br><span style="font-size:13px">JPG, PNG, WEBP · ছবি নিজে থেকে ছোট করে upload হবে · video-র জন্য YouTube link দিন</span>
         <div id="upMsg" style="margin-top:6px;font-weight:700"></div>
       </label>
+      <label class="f" style="margin-top:12px;max-width:320px">Filmed on <span class="bn">video/ছবি তোলার তারিখ · সাইটে দেখাবে</span><input type="date" data-f="videoDate" value="${esc(p.videoDate || '')}" max="${new Date().toISOString().slice(0, 10)}"></label>
       <div class="linkrow"><span class="lk-ic yt">▶</span><input id="ytIn" placeholder="YouTube lot video link: https://youtu.be/…"><button class="btn ghost" id="ytAdd">Add video link</button></div>
       <div class="linkrow"><span class="lk-ic dr">▦</span><textarea id="imgIn" rows="2" placeholder="Google Drive image link (একাধিক হলে প্রতি লাইনে একটা): https://drive.google.com/file/d/…/view"></textarea><button class="btn ghost" id="imgAdd">Add image link</button></div>
       <div class="note" style="margin-top:6px">Drive-এ ছবির Share → General access: <b>Anyone with the link</b> করুন, তারপর <b>Copy link</b>। সাইট Drive থেকে ছোট আকারে ছবি আনবে, তাই সাইট ভারী হবে না।</div>

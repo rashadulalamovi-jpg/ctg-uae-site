@@ -18,6 +18,11 @@
   const cur = () => S.settings.currency || 'AED';
   const enabledGrades = (p) => GRADES.filter((g) => p.grades && p.grades[g.key] && p.grades[g.key].enabled);
   const minPrice = (p) => { const v = enabledGrades(p).map((g) => p.grades[g.key].price).filter((x) => x > 0); return v.length ? Math.min(...v) : 0; };
+  const hasVideo = (p) => (p.videos || []).length > 0;
+  const filmed = (p) => { if (!p.videoDate) return ''; const d = new Date(p.videoDate + 'T00:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  // multi-lot enquiry list (kept in this browser)
+  const ENQ = new Set((() => { try { return JSON.parse(localStorage.getItem('ctg_enq') || '[]'); } catch { return []; } })());
+  const saveEnq = () => { try { localStorage.setItem('ctg_enq', JSON.stringify([...ENQ])); } catch {} };
   const totalStock = (p) => enabledGrades(p).reduce((a, g) => a + (p.grades[g.key].stock || 0), 0);
   // "Intel Core i5 11th Gen" -> ["Intel Core i5", "11th Gen"] ; "AMD Ryzen 5 PRO 5000 Series" -> ["AMD Ryzen 5 PRO", "5000 Series"]
   const cpuParts = (s) => {
@@ -81,7 +86,8 @@
     const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `Model: ${title(p)}`, chips.length ? `Specs: ${chips.join(' / ')}` : '', best ? `Grade: ${best.label}` : '', mp ? `Listed: ${cur()} ${fmt(mp)} per unit` : 'Please share the wholesale price.', 'Quantity: ', `Link: ${pageURL(p.slug)}`].filter(Boolean).join('\n');
     const wa = waLink(msg);
     let media;
-    if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Watch Stock Video</span>`;
+    const nImg = (p.images || []).length; const fd = filmed(p);
+    if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Real lot video</span>`;
     else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy">`;
     else media = `<span class="ph2"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="32" height="21" rx="2.5"/><path d="M3 28h42l-3-4H6z"/></svg><b>${esc(p.brand || '')}</b><small>Lot photos &amp; video soon</small></span>`;
     const gchips = gs.map((g) => { const s = p.grades[g.key].stock || 0; return `<span class="gch ${g.key}" title="${g.label} — Grade ${g.letter}">${g.letter}${s ? `<em>${fmt(s)} pcs</em>` : ''}</span>`; }).join('');
@@ -91,8 +97,10 @@
     return `<div class="card">
       <a class="thumb ${yt ? 'is-video' : ''} ${!yt && !img ? 'is-name' : ''}" href="${href}" data-link>
         ${media}
-        <span class="avail">● In stock · Sharjah</span>${p.sample ? '<span class="badge sample samp">Sample</span>' : ''}
+        <span class="tl"><span class="avail">● In stock · Sharjah</span>${p.sample ? '<span class="samp">Sample</span>' : ''}</span>
+        ${(yt || img) && (fd || nImg) ? `<span class="mmeta">${fd ? `<span>Filmed ${esc(fd)}</span>` : ''}${nImg ? `<span>▦ ${nImg} photo${nImg > 1 ? 's' : ''}</span>` : ''}</span>` : ''}
       </a>
+      <button class="pick ${ENQ.has(p.slug) ? 'on' : ''}" data-pick="${esc(p.slug)}" aria-pressed="${ENQ.has(p.slug)}" title="Add to multi-lot enquiry"><span class="pk-box"></span><span class="pk-t">${ENQ.has(p.slug) ? 'Added' : 'Select'}</span></button>
       <div class="body">
         <a href="${href}" data-link><h3>${esc(title(p))}</h3></a>
         ${chips.length ? `<div class="schips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
@@ -151,29 +159,38 @@
     const series = params.get('series') || '';
     const grade = params.get('grade') || '';
     const sort = params.get('sort') || 'new';
+    const vid = params.get('video') === '1';
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     let list = S.products.filter((p) => {
       const hay = [p.brand, p.series, p.model, p.processor, p.ram, ssdText(p.ssd), p.screen].join(' ').toLowerCase();
       if (terms.some((t) => !hay.includes(t))) return false;
       if (series && p.series !== series) return false;
       if (grade && !(p.grades[grade] && p.grades[grade].enabled)) return false;
+      if (vid && !hasVideo(p)) return false;
       return true;
     });
     if (sort === 'price') list.sort((a, b) => (minPrice(a) || 1e12) - (minPrice(b) || 1e12));
     else if (sort === 'qty') list.sort((a, b) => totalStock(b) - totalStock(a));
-    else list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    else list.sort((a, b) => (hasVideo(b) - hasVideo(a)) || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     const sl = seriesList();
+    const slMain = sl.filter((x) => x.n || x.name === series).sort((a, b) => b.n - a.n);
+    const slMore = sl.filter((x) => !x.n && x.name !== series);
+    const qs = (o) => { const u = new URLSearchParams(); const v = { q, series, grade, sort: sort === 'new' ? '' : sort, video: vid ? '1' : '', ...o }; Object.entries(v).forEach(([k, x]) => { if (x) u.set(k, x); }); const s = u.toString(); return `${STATIC ? '#' : ''}/stock${s ? `?${s}` : ''}`; };
+    const active = [q && ['Search: ' + q, { q: '' }], series && [series, { series: '' }], grade && [gInfo(grade).label + ' grade', { grade: '' }], vid && ['With lot video', { video: '' }]].filter(Boolean);
+    const pill = (x) => `<a class="pill ${x.name === series ? 'on' : ''} ${x.n ? '' : 'empty'}" href="${qs({ series: x.name })}" data-link><span class="pill-ic">${catIcon(x.name)}</span>${esc(x.name)}${x.n ? `<span class="pill-n">${x.n}</span>` : ''}</a>`;
     return `
-    <div class="page-head"><div class="wrap"><h1>Ready Stock</h1><p>${list.length} model${list.length === 1 ? '' : 's'}${series ? ` in ${esc(series)}` : ''}. Prices are per unit in ${cur()}. Choose a lot to see condition details by grade.</p></div></div>
+    <div class="page-head"><div class="wrap"><h1>Ready Stock</h1><p>${list.length} model${list.length === 1 ? '' : 's'}${series ? ` in ${esc(series)}` : ''}. Prices are per unit in ${cur()}. Tick <b>Select</b> on several lots to ask all their prices in one WhatsApp message.</p></div></div>
     <div class="wrap" style="padding-top:16px">
-      <form class="filters" id="stockFilters">
+      <form class="filters sticky-f" id="stockFilters">${vid ? '<input type="hidden" name="video" value="1">' : ''}
         <input name="q" value="${esc(q)}" placeholder="Search model or spec">
         <select name="series"><option value="">All series</option>${sl.map((x) => `<option ${x.name === series ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
         <select name="grade"><option value="">Any grade</option>${GRADES.map((g) => `<option value="${g.key}" ${g.key === grade ? 'selected' : ''}>${g.label}</option>`).join('')}</select>
-        <select name="sort"><option value="new">Latest</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
+        <select name="sort"><option value="new">Recommended</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
       </form>
-      <div class="pills scroll" style="margin-bottom:16px"><a class="pill ${!series ? 'on' : ''}" href="#/stock" data-link><span class="pill-ic">${catIcon('')}</span>All</a>${sl.map((x) => `<a class="pill ${x.name === series ? 'on' : ''}" href="#/stock?series=${encodeURIComponent(x.name)}" data-link><span class="pill-ic">${catIcon(x.name)}</span>${esc(x.name)}${x.n ? `<span class="pill-n">${x.n}</span>` : ''}</a>`).join('')}</div>
+      <div class="pills scroll" id="seriesPills" style="margin-bottom:10px"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div>
+      ${active.length ? `<div class="afilters"><span>${list.length} result${list.length === 1 ? '' : 's'}</span>${active.map(([t, o]) => `<a class="af" href="${qs(o)}" data-link>${esc(t)}<b aria-label="Remove">×</b></a>`).join('')}<a class="af-clear" href="#/stock" data-link>Clear all</a></div>` : ''}
       ${grid(list)}
+      <div class="src-band"><div><b>Can't find your model?</b><span>Tell us the model, specs and quantity. We source it and send a quotation with a lot video.</span></div><a class="btn" href="#/sourcing" data-link>Send sourcing request</a></div>
     </div>`;
   }
 
@@ -209,7 +226,7 @@
           ${media.length ? `<div class="gal-tabs">${(p.videos || []).length ? `<button data-mi="0"><span class="gt-ic">▶</span>${(p.videos || []).length > 1 ? `${p.videos.length} videos` : 'Lot video'}</button>` : ''}${(p.images || []).length ? `<button data-mi="${(p.videos || []).length}"><span class="gt-ic">▦</span>${p.images.length} photo${p.images.length > 1 ? 's' : ''}</button>` : ''}</div>` : ''}
         </div>
         <div class="pd-right">
-          <div class="pd-badges"><span class="pd-avail"><i></i>Sharjah Ready Stock</span>${p.sample ? '<span class="demo-tag">Sample listing · Illustrative prices</span>' : ''}</div>
+          <div class="pd-badges"><span class="pd-avail"><i></i>Sharjah Ready Stock</span>${filmed(p) ? `<span class="pd-filmed">▶ Lot filmed ${esc(filmed(p))}</span>` : ''}${p.sample ? '<span class="demo-tag">Sample listing · Illustrative prices</span>' : ''}</div>
           ${gs.length ? `
           <h2 class="pd-h2">Choose Condition</h2>
           <div class="gopts" id="gcards" style="grid-template-columns:repeat(${gs.length},1fr)"></div>
@@ -506,7 +523,25 @@
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
     document.getElementById('nav').classList.remove('open');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
-    setWaLinks();
+    setWaLinks(); enqBar(path === '/' || path === '/stock');
+  }
+  let enqShow = false;
+  function enqBar(show) {
+    if (show !== undefined) enqShow = show;
+    let bar = document.getElementById('enqBar');
+    if (!enqShow) { if (bar) bar.remove(); document.body.classList.remove('has-enq'); return; }
+    const lots = [...ENQ].map((s) => S.products.find((p) => p.slug === s)).filter(Boolean);
+    if (lots.length !== ENQ.size) { ENQ.clear(); lots.forEach((p) => ENQ.add(p.slug)); saveEnq(); }
+    if (!lots.length) { if (bar) bar.remove(); document.body.classList.remove('has-enq'); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'enqBar'; bar.className = 'enq-bar'; document.body.appendChild(bar); }
+    document.body.classList.add('has-enq');
+    const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `I'd like wholesale prices for these ${lots.length} lots:`, '',
+      ...lots.map((p, i) => `${i + 1}. ${title(p)} — ${[...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean).join(' / ')}\n   ${pageURL(p.slug)}`),
+      '', 'Grade and quantity per lot: ', 'Please confirm availability and price.'].join('\n');
+    const wa = waLink(msg);
+    bar.innerHTML = `<div class="eb-info"><b>${lots.length}</b><span>lot${lots.length > 1 ? 's' : ''} selected</span><span class="eb-names">${lots.map((p) => esc(title(p))).join(' · ')}</span></div>
+      <button class="eb-clear" data-enqclear>Clear</button>
+      ${wa ? `<a class="eb-go" href="${esc(wa)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Get prices for ${lots.length} lot${lots.length > 1 ? 's' : ''}</a>` : ''}`;
   }
   function go(href, replace) {
     if (STATIC) {
@@ -522,6 +557,14 @@
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[data-link]');
     if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
+    const pk = e.target.closest('[data-pick]');
+    if (pk) {
+      const s = pk.dataset.pick; if (ENQ.has(s)) ENQ.delete(s); else ENQ.add(s); saveEnq();
+      const on = ENQ.has(s); pk.classList.toggle('on', on); pk.setAttribute('aria-pressed', on); pk.querySelector('.pk-t').textContent = on ? 'Added' : 'Select';
+      enqBar(); return;
+    }
+    if (e.target.closest('[data-enqclear]')) { ENQ.clear(); saveEnq(); document.querySelectorAll('[data-pick].on').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', false); b.querySelector('.pk-t').textContent = 'Select'; }); enqBar(); return; }
+    if (e.target.closest('[data-more]')) { document.getElementById('seriesPills').classList.add('show-more'); e.target.closest('[data-more]').remove(); return; }
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
     if (e.target.closest('[data-copyspec]') && PP) {
