@@ -122,7 +122,7 @@
       <div class="quick">
         <a href="#/stock" data-link><span class="ico">▦</span><b>Ready Stock</b><span>Lots available now</span></a>
         <a href="#/sourcing" data-link><span class="ico">⌕</span><b>Sourcing Request</b><span>Tell us the model &amp; qty</span></a>
-        <a href="#/quality" data-link><span class="ico">✓</span><b>Quality &amp; QC</b><span>How we grade &amp; inspect</span></a>
+        <a href="#/quality" data-link><span class="ico">✓</span><b>Quality &amp; QC</b><span>How we grade &amp; QC every laptop</span></a>
         <a class="q-wa js-wa" href="#" target="_blank" rel="noopener"><span class="ico">✆</span><b>WhatsApp</b><span>Talk to us directly</span></a>
       </div>
     </div></div>
@@ -219,18 +219,7 @@
       <h2 class="pd-h">Specifications</h2>
       ${specSheet(p)}
       ${p.notes ? `<h2 class="pd-h">Notes</h2><div class="panel" style="white-space:pre-line;color:var(--ink-2)">${esc(p.notes)}</div>` : ''}
-      <section class="hbw">
-        <div class="hbw-head"><div><span class="hbw-kick">Simple, transparent process</span><h2>How Buying Works</h2></div><p class="hbw-sub">From choosing a lot to handover in Dubai, in 5 steps.</p></div>
-        <ol class="hbw-steps">
-          ${[
-            ['lot', 'Choose Your Lot', 'Model · Grade · Qty', 'Browse Ready Stock and select your laptop model, preferred condition grade, and quantity.'],
-            ['video', 'Watch the Lot Video', 'See the real lot', 'Watch the video on the product page to see the actual lot before placing your order.'],
-            ['chat', 'Confirm Your Order', 'On WhatsApp', 'Contact us on WhatsApp to confirm your chosen model, grade, quantity, and price.'],
-            ['qc', 'Review and Approve Unit QC', 'QC video per laptop', 'Once your order is confirmed, we send you a separate quality-check video for each laptop. Review the videos and let us know when you approve the lot for handover.'],
-            ['truck', 'Handover to Your Dubai Cargo Office', 'Your nominated office', 'After you approve the QC videos, we hand over your lot to your nominated cargo office in Dubai.'],
-          ].map(([ic, t, k, d], i) => `<li><div class="hbw-card"><div class="hbw-top"><span class="hbw-ic">${hIcon(ic)}</span><span class="hbw-n">0${i + 1}</span></div><b>${t}</b><span class="hbw-key">${k}</span><p>${d}</p></div></li>`).join('')}
-        </ol>
-      </section>
+      ${hbwBlock()}
     </div>
     <div class="pd-sticky" id="pdSticky"></div>`;
   }
@@ -271,6 +260,21 @@
       `• Ready stock in Sharjah, UAE`,
       pageURL(p.slug),
     ].filter(Boolean).join('\n');
+  }
+
+  function hbwBlock() {
+    return `<section class="hbw">
+        <div class="hbw-head"><div><span class="hbw-kick">Simple, transparent process</span><h2>How Buying Works</h2></div><p class="hbw-sub">From choosing a lot to handover in Dubai, in 5 steps.</p></div>
+        <ol class="hbw-steps">
+          ${[
+            ['lot', 'Choose Your Lot', 'Model · Grade · Qty', 'Browse Ready Stock and select your laptop model, preferred condition grade, and quantity.'],
+            ['video', 'Watch the Lot Video', 'See the real lot', 'Watch the video on the product page to see the actual lot before placing your order.'],
+            ['chat', 'Confirm Your Order', 'On WhatsApp', 'Contact us on WhatsApp to confirm your chosen model, grade, quantity, and price.'],
+            ['qc', 'Review and Approve Unit QC', 'QC video per laptop', 'Once your order is confirmed, we send you a separate quality-check video for each laptop. Review the videos and let us know when you approve the lot for handover.'],
+            ['truck', 'Handover to Your Dubai Cargo Office', 'Your nominated office', 'After you approve the QC videos, we hand over your lot to your nominated cargo office in Dubai.'],
+          ].map(([ic, t, k, d], i) => `<li><div class="hbw-card"><div class="hbw-top"><span class="hbw-ic">${hIcon(ic)}</span><span class="hbw-n">0${i + 1}</span></div><b>${t}</b><span class="hbw-key">${k}</span><p>${d}</p></div></li>`).join('')}
+        </ol>
+      </section>`;
   }
 
   function hIcon(k) {
@@ -357,7 +361,7 @@
       `Quantity: ${PP.qty} pcs`,
       g.price ? `Listed price: ${cur()} ${fmt(g.price)} per unit` : '',
       `Link: ${pageURL(p.slug)}`,
-      'Please confirm availability, final price and inspection time.',
+      'Please confirm availability and final price.',
     ].filter(Boolean).join('\n');
     const href = waLink(msg);
     document.getElementById('buyBox').innerHTML = `${g.price ? `
@@ -428,7 +432,7 @@
         <div class="step"><h3>Send your requirement</h3><p>Model, specification, grade and quantity.</p></div>
         <div class="step"><h3>We check supply</h3><p>Our stock and partner stock in Sharjah.</p></div>
         <div class="step"><h3>Quotation &amp; photos</h3><p>Price per unit, real photos or video of the lot.</p></div>
-        <div class="step"><h3>Inspection &amp; handover</h3><p>Inspect, confirm, and we hand over at your cargo office in the UAE.</p></div>
+        <div class="step"><h3>QC approval &amp; handover</h3><p>Approve the QC video of each laptop, and we hand over at your cargo office in Dubai.</p></div>
       </div>
     </div>`;
   }
@@ -452,9 +456,9 @@
           <div class="step"><h3>RAM &amp; SSD</h3><p>Installed memory and storage, checked against the listing.</p></div>
         </div>
         <div class="panel">
-          <h3 style="margin-top:0">Inspection before handover</h3>
-          <p class="muted">You or your representative can inspect the lot before it is handed over. We share real photos and video of the lot on request, and confirm final quantity and price in the quotation.</p>
-          <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">Ask about inspection</a>
+          <h3 style="margin-top:0">QC video of every laptop</h3>
+          <p class="muted">Once your order is confirmed, we send you a separate quality-check video for each laptop. You review the videos and approve the lot, and only then do we hand it over to your nominated cargo office in Dubai.</p>
+          <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">Ask about QC videos</a>
         </div>
       </div>
     </div>`;
@@ -462,14 +466,12 @@
 
   function how() {
     return `
-    <div class="page-head"><div class="wrap"><h1>How It Works</h1><p>No checkout and no online payment. Orders move forward by conversation and quotation — from your requirement to handover at your cargo office in the UAE.</p></div></div>
+    <div class="page-head"><div class="wrap"><h1>How It Works</h1><p>No checkout and no online payment. You choose a lot, see the real stock on video, confirm on WhatsApp, approve a QC video of every laptop, and we hand over at your cargo office in Dubai.</p></div></div>
+    <div class="wrap">${hbwBlock()}</div>
     <div class="wrap two">
       <div class="steps">
-        <div class="step"><h3>Choose a lot or send a request</h3><p>Pick a model, grade and quantity from <a href="#/stock" data-link style="color:var(--accent)">Ready Stock</a>, or send a <a href="#/sourcing" data-link style="color:var(--accent)">Sourcing Request</a>.</p></div>
-        <div class="step"><h3>WhatsApp enquiry</h3><p>Your enquiry already carries the model, grade and quantity, so we start from that exact lot.</p></div>
-        <div class="step"><h3>Quotation</h3><p>We confirm stock, final price per unit and any lot details.</p></div>
-        <div class="step"><h3>Inspection</h3><p>Inspect the lot in Sharjah, or get photos and video before you confirm.</p></div>
-        <div class="step"><h3>Payment &amp; handover</h3><p>Payment terms are agreed directly. We hand over the goods at your nominated cargo office in the UAE.</p></div>
+        <div class="step"><h3>Not in Ready Stock?</h3><p>Send a <a href="#/sourcing" data-link style="color:var(--accent)">Sourcing Request</a> with model, specification, grade and quantity. We check supply and reply with a quotation and lot video.</p></div>
+        <div class="step"><h3>Price &amp; payment terms</h3><p>Unit price, quantity and payment terms are confirmed with you on WhatsApp before the order.</p></div>
       </div>
       <div class="panel">
         <h3 style="margin-top:0">Who we work with</h3>
