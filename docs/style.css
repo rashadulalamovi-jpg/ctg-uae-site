@@ -282,7 +282,6 @@ footer a:hover { color: var(--accent); }
   .chips.scroll::-webkit-scrollbar { display: none; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .card h3 { font-size: 15px; }
-  .schips span:first-child { display: none; }
   .form .r2 { grid-template-columns: 1fr; }
   .wa-float { display: none; }
   .mbar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); z-index: 30; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
@@ -291,4 +290,4 @@ footer a:hover { color: var(--accent); }
   .mbar a.on { color: var(--accent); }
   .mbar a.wa { color: var(--wa); }
 }
-@media (max-width: 400px) { .grid { grid-template-columns: 1fr; } .schips span:first-child { display: inline; } }
+@media (max-width: 400px) { .grid { grid-template-columns: 1fr; } }
