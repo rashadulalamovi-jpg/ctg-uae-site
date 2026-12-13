@@ -482,4 +482,21 @@ footer a:hover { color: var(--accent); }
   .cmpm-r.on .cmpm-g { background: var(--gc); color: #fff; }
   .cmpm-r.on .cmpm-t { color: var(--ink); font-weight: 700; }
 }
+.pbox2 { border-radius: 16px; padding: 16px 18px; border: 1px solid; }
+.pbox2.excellent { --gc: var(--g-excellent); background: #f1faf4; border-color: #cde9d7; }
+.pbox2.very_good { --gc: var(--g-verygood); background: #f2f6ff; border-color: #d3def8; }
+.pbox2.good { --gc: var(--g-good); background: #fff7f0; border-color: #f6d6bf; }
+.pb-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pb-price { font-size: clamp(28px, 3.2vw, 36px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: color-mix(in srgb, var(--gc) 85%, #000); }
+.pb-price small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+.pb-tag { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--gc) 85%, #000); background: #fff; border: 1px solid color-mix(in srgb, var(--gc) 25%, #fff); padding: 4px 9px; border-radius: 999px; }
+.pb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pb-chips span { font-size: 12.5px; background: #fff; border: 1px solid rgba(17,18,22,.07); border-radius: 8px; padding: 4px 9px; color: var(--ink-2); }
+.pb-chips b { font-weight: 800; color: var(--ink); }
+.pb-tot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--gc) 35%, #fff); font-size: 14px; color: var(--ink-2); }
+.pb-tot b { font-size: 20px; font-weight: 800; color: var(--ink); }
+.pb-ask-t { font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: color-mix(in srgb, var(--gc) 85%, #000); }
+.pb-ask-s { font-size: 13.5px; color: var(--ink-2); margin-top: 3px; }
+.pbox2 + .pmeta { display: none; }
+#buyBox .buyrow { margin-top: 14px; }
 

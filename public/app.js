@@ -343,15 +343,19 @@
       'Please confirm availability, final price and inspection time.',
     ].filter(Boolean).join('\n');
     const href = waLink(msg);
-    document.getElementById('buyBox').innerHTML = `
-      <div class="pbox ${PP.grade}">
-        <div class="pbig">${g.price ? `${cur()} ${fmt(g.price)} <small>/ unit</small>` : 'Ask price'}</div>
-        <div class="plot">Wholesale price · Lot basis</div>
-      </div>
-      <div class="pmeta">Minimum order <b>${fmt(moq)} pcs</b>${max ? ` · <b>${fmt(max)} pcs</b> available` : ' · Stock on request'}${total ? ` · Est. total <b>${cur()} ${fmt(total)}</b>` : ''}</div>
+    document.getElementById('buyBox').innerHTML = `${g.price ? `
+      <div class="pbox2 ${PP.grade}">
+        <div class="pb-top"><div class="pb-price">${cur()} ${fmt(g.price)}<small>/ unit</small></div><span class="pb-tag">Wholesale price</span></div>
+        <div class="pb-chips"><span>Min. order <b>${fmt(moq)} pcs</b></span><span>${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>Lot basis</span></div>
+        <div class="pb-tot"><span id="lotCalc">${fmt(PP.qty)} pcs × ${cur()} ${fmt(g.price)}</span><b id="lotTot">${cur()} ${fmt(total)}</b></div>
+      </div>` : `
+      <div class="pbox2 ask ${PP.grade}">
+        <div class="pb-ask"><div class="pb-ask-t">Today's price on WhatsApp</div><div class="pb-ask-s">Send the model, grade and quantity. We reply with the current lot price.</div></div>
+        <div class="pb-chips"><span>Min. order <b>${fmt(moq)} pcs</b></span><span>${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>Lot basis</span></div>
+      </div>`}
       <div class="buyrow">
         <div class="stepper"><button data-q="-1" aria-label="Less">−</button><input id="qtyIn" inputmode="numeric" value="${PP.qty}" aria-label="Quantity"><button data-q="1" aria-label="More">+</button></div>
-        ${href ? `<a class="btn accent buybtn" target="_blank" rel="noopener" href="${esc(href)}">Send wholesale enquiry</a>` : '<button class="btn buybtn" disabled>WhatsApp number not set yet</button>'}
+        ${href ? `<a class="btn accent buybtn" target="_blank" rel="noopener" href="${esc(href)}">${g.price ? 'Send wholesale enquiry' : 'Get today\'s price'}</a>` : '<button class="btn buybtn" disabled>WhatsApp number not set yet</button>'}
       </div>
       <div class="note" style="margin-top:8px">Opens WhatsApp with this model, grade, condition and quantity filled in. Final price is confirmed by quotation.</div>`;
     const st = document.getElementById('pdSticky');
@@ -525,6 +529,12 @@
       let q = PP.qty + step; q = Math.max(g.moq || 1, q); if (g.stock) q = Math.min(g.stock, q);
       PP.qty = q; ppBuy(); return;
     }
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'qtyIn' || !PP) return;
+    const g = PP.p.grades[PP.grade]; const q = Math.floor(Number(e.target.value) || 0);
+    const c = document.getElementById('lotCalc'); const t = document.getElementById('lotTot');
+    if (c && t && g.price) { c.textContent = `${fmt(q)} pcs × ${cur()} ${fmt(g.price)}`; t.textContent = `${cur()} ${fmt(q * g.price)}`; }
   });
   document.addEventListener('change', (e) => {
     if (e.target.id === 'qtyIn' && PP) { PP.qty = Math.floor(Number(e.target.value) || 0); ppBuy(); }
