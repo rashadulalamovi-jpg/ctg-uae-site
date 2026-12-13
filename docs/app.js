@@ -111,8 +111,8 @@
     const latest = [...S.products].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     return `
     <div class="hero"><div class="wrap">
-      <h1>Graded business laptops, ready in Sharjah.</h1>
-      <p class="lead">See each lot by model and condition, the price per unit in ${cur()}, and the minimum order — then talk to us on WhatsApp about that exact lot.</p>
+      <h1>Wholesale Business Laptops in Sharjah, UAE</h1>
+      <p class="lead">Browse ready stock by model and grade, with ${cur()} unit prices and minimum order. Need a specific model? Send a sourcing request on WhatsApp.</p>
       <form class="search" id="homeSearch"><input name="q" placeholder="Search model, e.g. EliteBook 840 G8, Latitude 5420, T14" autocomplete="off"><button class="btn accent">Search stock</button></form>
       <div class="quick">
         <a href="#/stock" data-link><span class="ico">▦</span><b>Ready Stock</b><span>Lots available now</span></a>
@@ -371,7 +371,7 @@
     const url = STATIC ? new URL(location.hash.replace(/^#/, '') || '/', 'http://x') : new URL(location.href);
     const path = url.pathname.replace(/\/+$/, '') || '/';
     let nav = 'home'; let html;
-    document.title = `${S.settings.companyName || 'CTG Click Shop UAE'} — B2B Laptop Stock & Sourcing, Sharjah`;
+    document.title = 'Wholesale Business Laptops in Sharjah | ' + (S.settings.companyName || 'CTG Click Shop UAE');
     if (path === '/') html = home();
     else if (path === '/stock') { nav = 'stock'; html = stock(url.searchParams); }
     else if (path.startsWith('/p/')) { nav = 'stock'; html = product(decodeURIComponent(path.slice(3))); }
