@@ -206,7 +206,7 @@
           ${gs.length ? `
           <h2 class="pd-h2">Choose Condition</h2>
           <div class="gopts" id="gcards" style="grid-template-columns:repeat(${gs.length},1fr)"></div>
-          <h2 class="pd-h2">Condition Details <small class="pd-h2s">Compare grades</small></h2>
+          <h2 class="pd-h2">Condition Details</h2>
           <div id="condBox"></div>
           <div id="buyBox"></div>` : `
           <h2 class="pd-h2">Condition &amp; price on request</h2>
@@ -281,11 +281,19 @@
     }).join('');
     // All grades side by side; the chosen grade's column is highlighted, so buyers see where the price difference comes from
     const tone = (t) => /original/i.test(t) ? 'ok' : /refinish|premium/i.test(t) ? 'ref' : /repaint|replace|chinese/i.test(t) ? 'chg' : 'na';
-    document.getElementById('condBox').innerHTML = `<div class="cmp" style="--cols:${gs.length}">
+    const table = `<div class="cmp" style="--cols:${gs.length}">
       <div class="cmp-h"><span></span>${gs.map((x) => `<button class="cmp-g ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}">Grade ${x.letter}<small>${x.label}</small></button>`).join('')}</div>
       ${COND.map(([k, l]) => `<div class="cmp-r"><b>${l}</b>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<span class="${x.key === gk ? 'on' : ''}"><i class="cdot ${tone(t)}"></i>${esc(t) || '<em>Ask</em>'}</span>`; }).join('')}</div>`).join('')}
       <div class="cmp-key"><span><i class="cdot ok"></i>Original</span><span><i class="cdot ref"></i>Refinished</span><span><i class="cdot chg"></i>Repainted / replaced</span></div>
     </div>`;
+    const pic = { top: '<rect x="4" y="4" width="16" height="11" rx="1.6"/><path d="M2.5 18.5h19"/>', cpanel: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6.5 9.5h1M9.5 9.5h1M12.5 9.5h1M15.5 9.5h1M6.5 12h1M9.5 12h1M12.5 12h1M15.5 12h1M8 15h8"/>',
+      back: '<path d="M3 16.5h18l-1.5 2.5h-15z"/><path d="M5 16.5V8.5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 8.5v8"/><circle cx="8" cy="12" r=".6"/><circle cx="16" cy="12" r=".6"/>',
+      ramssd: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>' };
+    const picOf = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pic[k] || pic.top}</svg>`;
+    const keyOf = (k) => /top/i.test(k) ? 'top' : /c.?panel|palm/i.test(k) ? 'cpanel' : /back|bottom/i.test(k) ? 'back' : 'ramssd';
+    const list = `<div class="cl">${COND.map(([k, l]) => { const t = g[k] || ''; return `<div class="cl-r"><span class="cl-ic">${picOf(keyOf(k))}</span><span class="cl-n">${l}</span><span class="cl-p ${tone(t)}">${esc(t) || 'Ask for details'}</span></div>`; }).join('')}</div>`;
+    document.getElementById('condBox').innerHTML = `${PP.cmp ? table : list}
+      <button class="cmp-toggle" data-cmp>${PP.cmp ? `‹ Show Grade ${gi.letter} only` : `Compare all grades <span>A · B · C</span> ›`}</button>`;
     ppBuy();
   }
 
@@ -459,6 +467,7 @@
     if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
+    if (e.target.closest('[data-cmp]') && PP) { PP.cmp = !PP.cmp; ppGrade(); return; }
     const yp = e.target.closest('[data-ytplay]');
     if (yp) { const id = yp.dataset.ytplay; yp.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&color=white" title="Lot video" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; const k = document.getElementById('galKind'); if (k) k.textContent = ''; return; }
     const sb = e.target.closest('[data-step]');
