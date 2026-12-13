@@ -49,6 +49,8 @@
   const catSub = (name) => /\b(ram|ssd|charger)\b/i.test(name) ? 'Parts & accessories' : /mini pc|brand pc|desktop/i.test(name) ? 'Desktop computers' : 'Laptops';
 
   const ssdText = (s) => (s || '').replace(/\s*(NVMe|SSD|M\.2|SATA)\b/gi, '').trim();
+  // condition text in Title Case for easy reading ("original pulled RAM and SSD" -> "Original Pulled RAM and SSD")
+  const condCase = (t) => (t || '').trim().split(/(\s+)/).map((w, i) => (/^\s+$/.test(w) || /[A-Z]/.test(w.slice(1)) || (i > 0 && /^(and|or|of|the|with|to|in|on|for|a)$/i.test(w))) ? (i > 0 && /^(and|or|of|the|with|to|in|on|for|a)$/i.test(w) ? w.toLowerCase() : w) : w.charAt(0).toUpperCase() + w.slice(1)).join('').replace(/\b(ram|ssd|hdd|nvme|lcd|fhd|oem)\b/gi, (m) => ({ nvme: 'NVMe' }[m.toLowerCase()] || m.toUpperCase()));
   const specLine = (p) => [p.processor, [p.ram, ssdText(p.ssd)].filter(Boolean).join(' / '), p.screen].filter(Boolean).join(' · ');
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
   const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
@@ -310,7 +312,7 @@
     const tone = (t) => /original/i.test(t) ? 'ok' : /refinish|premium/i.test(t) ? 'ref' : /repaint|replace|chinese/i.test(t) ? 'chg' : 'na';
     const table = `<div class="cmp" style="--cols:${gs.length}">
       <div class="cmp-h"><span></span>${gs.map((x) => `<button class="cmp-g ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}">Grade ${x.letter}<small>${x.label}</small></button>`).join('')}</div>
-      ${COND.map(([k, l]) => `<div class="cmp-r"><b>${l}</b>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<span class="${x.key === gk ? 'on' : ''}"><i class="cdot ${tone(t)}"></i>${esc(t) || '<em>Ask</em>'}</span>`; }).join('')}</div>`).join('')}
+      ${COND.map(([k, l]) => `<div class="cmp-r"><b>${l}</b>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<span class="${x.key === gk ? 'on' : ''}"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || '<em>Ask</em>'}</span>`; }).join('')}</div>`).join('')}
       <div class="cmp-key"><span><i class="cdot ok"></i>Original</span><span><i class="cdot ref"></i>Refinished</span><span><i class="cdot chg"></i>Repainted / replaced</span></div>
     </div>`;
     const pic = { top: '<rect x="4" y="4" width="16" height="11" rx="1.6"/><path d="M2.5 18.5h19"/>', cpanel: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6.5 9.5h1M9.5 9.5h1M12.5 9.5h1M15.5 9.5h1M6.5 12h1M9.5 12h1M12.5 12h1M15.5 12h1M8 15h8"/>',
@@ -318,9 +320,9 @@
       ramssd: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>' };
     const picOf = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pic[k] || pic.top}</svg>`;
     const keyOf = (k) => /top/i.test(k) ? 'top' : /c.?panel|palm/i.test(k) ? 'cpanel' : /back|bottom/i.test(k) ? 'back' : 'ramssd';
-    const list = `<div class="cl">${COND.map(([k, l]) => { const t = g[k] || ''; return `<div class="cl-r"><span class="cl-ic">${picOf(keyOf(k))}</span><span class="cl-tx"><span class="cl-n">${l}</span><span class="cl-p ${tone(t)}"><i class="cdot ${tone(t)}"></i>${esc(t) || 'Ask for details'}</span></span></div>`; }).join('')}</div>`;
+    const list = `<div class="cl">${COND.map(([k, l]) => { const t = g[k] || ''; return `<div class="cl-r"><span class="cl-ic">${picOf(keyOf(k))}</span><span class="cl-tx"><span class="cl-n">${l}</span><span class="cl-p ${tone(t)}"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || 'Ask for details'}</span></span></div>`; }).join('')}</div>`;
     // phone layout for the comparison: one small card per part, grades stacked inside (no squeezed columns)
-    const tableM = `<div class="cmpm">${COND.map(([k, l]) => `<div class="cmpm-c"><div class="cmpm-h"><span class="cl-ic">${picOf(keyOf(k))}</span>${l}</div>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<button class="cmpm-r ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}"><span class="cmpm-g">${x.letter}</span><span class="cmpm-t"><i class="cdot ${tone(t)}"></i>${esc(t) || 'Ask'}</span></button>`; }).join('')}</div>`).join('')}</div>`;
+    const tableM = `<div class="cmpm">${COND.map(([k, l]) => `<div class="cmpm-c"><div class="cmpm-h"><span class="cl-ic">${picOf(keyOf(k))}</span>${l}</div>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<button class="cmpm-r ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}"><span class="cmpm-g">${x.letter}</span><span class="cmpm-t"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || 'Ask'}</span></button>`; }).join('')}</div>`).join('')}</div>`;
     document.getElementById('condBox').innerHTML = `${PP.cmp ? table + tableM : list}
       <button class="cmp-toggle" data-cmp>${PP.cmp ? `‹ Show Grade ${gi.letter} only` : `Compare all grades <span>A · B · C</span> ›`}</button>`;
     ppBuy();
@@ -336,7 +338,7 @@
       `Model: ${title(p)}`,
       specLine(p) ? `Specs: ${specLine(p)}` : '',
       `Condition: ${gi.label} — Grade ${gi.letter}`,
-      ...COND.map(([k, l]) => (g[k] ? `  ${l}: ${g[k]}` : '')),
+      ...COND.map(([k, l]) => (g[k] ? `  ${l}: ${condCase(g[k])}` : '')),
       `Quantity: ${PP.qty} pcs`,
       g.price ? `Listed price: ${cur()} ${fmt(g.price)} per unit` : '',
       `Link: ${pageURL(p.slug)}`,
