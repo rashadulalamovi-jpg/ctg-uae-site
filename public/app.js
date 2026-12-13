@@ -536,6 +536,7 @@
     document.getElementById('nav').classList.remove('open');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
     setWaLinks(); enqBar(path === '/' || path === '/stock');
+    const nc = document.getElementById('navCount'); if (nc) { const n = S.products.length; nc.hidden = !n; nc.innerHTML = `<i></i>${n}`; nc.title = `${n} lot${n === 1 ? '' : 's'} in stock`; }
   }
   let enqShow = false;
   function enqBar(show) {
@@ -564,6 +565,11 @@
     if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
     render(); if (!replace) window.scrollTo(0, 0);
   }
+
+  // header shadow once the page scrolls
+  const topEl = document.querySelector('.top');
+  const onScroll = () => topEl && topEl.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // ---------- events ----------
   document.addEventListener('click', (e) => {
@@ -664,6 +670,7 @@
     if (s.address && !/^sharjah,?\s*(uae|united arab emirates)?$/i.test(s.address.trim())) document.getElementById('footAddr').textContent = s.address;
     document.getElementById('footName2').textContent = s.companyName || 'CTG Click Shop UAE';
     document.getElementById('footYear').textContent = new Date().getFullYear();
+    if (s.whatsapp) { const n0 = String(s.whatsapp).replace(/\D/g, ''); const hw = document.getElementById('hdrWaNum'); if (hw) hw.textContent = n0.startsWith('971') && n0.length === 12 ? `+971 ${n0.slice(3, 5)} ${n0.slice(5, 8)} ${n0.slice(8)}` : `+${n0}`; }
     if (s.whatsapp) { const n = String(s.whatsapp).replace(/\D/g, ''); document.getElementById('footWa').textContent = n.startsWith('971') && n.length === 12 ? `+971 ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}` : `+${n}`; }
     if (s.email) { const m = document.getElementById('footMail'); m.href = `mailto:${s.email}`; m.textContent = s.email; m.classList.remove('hidden'); }
     render();
