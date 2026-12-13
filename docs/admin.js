@@ -117,7 +117,7 @@
         <div class="ctl">${m.i > 0 ? `<button title="Move first" data-mfirst="${m.kind}:${m.i}">★</button>` : ''}<button title="Remove" data-mdel="${m.kind}:${m.i}">✕</button></div></div>`).join('')}</div>
       <label class="drop" id="drop" style="display:block;margin-top:${media.length ? 12 : 0}px">
         <input type="file" id="fileIn" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden>
-        <b>Click or drop files here</b><br><span style="font-size:13px">JPG, PNG, WEBP · MP4, WEBM, MOV (max 200 MB)</span>
+        <b>Click or drop photos here</b><br><span style="font-size:13px">JPG, PNG, WEBP · ছবি নিজে থেকে ছোট করে upload হবে · video-র জন্য YouTube link দিন</span>
         <div id="upMsg" style="margin-top:6px;font-weight:700"></div>
       </label>
       <div class="linkrow"><span class="lk-ic yt">▶</span><input id="ytIn" placeholder="YouTube lot video link: https://youtu.be/…"><button class="btn ghost" id="ytAdd">Add video link</button></div>
@@ -214,11 +214,28 @@
   }
   function markDirty() { dirty = true; const m = document.getElementById('dirtyMsg'); if (m) m.textContent = 'Unsaved changes'; }
 
+  // Photos are resized in the browser before upload (longest side 1600px, WebP ~82%), so pages stay light
+  async function shrinkImage(f) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return f;
+    try {
+      const bmp = await createImageBitmap(f);
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      if (k === 1 && f.size < 350 * 1024) return f;
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.82));
+      if (!blob || blob.size >= f.size) return f;
+      return new File([blob], f.name.replace(/\.\w+$/, '') + '.webp', { type: 'image/webp' });
+    } catch { return f; }
+  }
+
   async function upload(files) {
     const msg = document.getElementById('upMsg');
     let i = 0;
-    for (const f of files) {
-      i++; msg.textContent = `Uploading ${i}/${files.length}: ${f.name}…`;
+    for (let f of files) {
+      i++; msg.textContent = `Preparing ${i}/${files.length}: ${f.name}…`;
+      const before = f.size; f = await shrinkImage(f);
+      msg.textContent = `Uploading ${i}/${files.length}: ${f.name}${f.size < before ? ` (${Math.round(before / 1024)} KB → ${Math.round(f.size / 1024)} KB)` : ''}…`;
       try {
         let j;
         if (BE) j = await BE.upload(f);
