@@ -206,7 +206,7 @@
           ${gs.length ? `
           <h2 class="pd-h2">Choose Condition</h2>
           <div class="gopts" id="gcards" style="grid-template-columns:repeat(${gs.length},1fr)"></div>
-          <h2 class="pd-h2">Condition Details</h2>
+          <h2 class="pd-h2">Condition Details <small class="pd-h2s">Compare grades</small></h2>
           <div id="condBox"></div>
           <div id="buyBox"></div>` : `
           <h2 class="pd-h2">Condition &amp; price on request</h2>
@@ -279,13 +279,13 @@
         <span class="gm">${d.price ? `${cur()} ${fmt(d.price)}` : 'Ask price'}</span>
       </button>`;
     }).join('');
-    // Rows that differ from the top grade shown get a marker, so buyers see where the price difference comes from
-    const top = gs[0]; const base = p.grades[top.key];
-    document.getElementById('condBox').innerHTML = `<div class="ctable ${gk}">${COND.map(([k, l]) => {
-      const diff = gk !== top.key && (g[k] || '') !== (base[k] || '');
-      const orig = /original/i.test(g[k] || '');
-      return `<div class="crow ${diff ? 'diff' : ''}"><b>${l}</b><span><i class="cst ${orig ? 'ok' : g[k] ? 'chg' : ''}">${orig ? '✓' : g[k] ? '!' : '?'}</i><span>${esc(g[k]) || '<span class="muted">Ask for details</span>'}${diff ? `<em>differs from Grade ${top.letter}</em>` : ''}</span></span></div>`;
-    }).join('')}</div>`;
+    // All grades side by side; the chosen grade's column is highlighted, so buyers see where the price difference comes from
+    const tone = (t) => /original/i.test(t) ? 'ok' : /refinish|premium/i.test(t) ? 'ref' : /repaint|replace|chinese/i.test(t) ? 'chg' : 'na';
+    document.getElementById('condBox').innerHTML = `<div class="cmp" style="--cols:${gs.length}">
+      <div class="cmp-h"><span></span>${gs.map((x) => `<button class="cmp-g ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}">Grade ${x.letter}<small>${x.label}</small></button>`).join('')}</div>
+      ${COND.map(([k, l]) => `<div class="cmp-r"><b>${l}</b>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<span class="${x.key === gk ? 'on' : ''}"><i class="cdot ${tone(t)}"></i>${esc(t) || '<em>Ask</em>'}</span>`; }).join('')}</div>`).join('')}
+      <div class="cmp-key"><span><i class="cdot ok"></i>Original</span><span><i class="cdot ref"></i>Refinished</span><span><i class="cdot chg"></i>Repainted / replaced</span></div>
+    </div>`;
     ppBuy();
   }
 
