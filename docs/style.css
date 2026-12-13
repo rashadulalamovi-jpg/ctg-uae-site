@@ -656,3 +656,8 @@ footer.ft .ft-num svg { color: #25D366; }
 
 .ft-bot .wrap { padding-right: 80px; }
 @media (max-width: 760px) { .ft-bot .wrap { padding-right: 16px; } }
+footer.ft .ft-map { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 0; font-size: 12.5px; font-weight: 700; color: #ff8a8f; }
+footer.ft .ft-map:hover { color: #fff; }
+footer.ft .ft-map svg { width: 14px; height: 14px; }
+.ft-off div > span { display: block; }
+
