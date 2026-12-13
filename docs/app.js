@@ -649,7 +649,10 @@
     const s = S.settings;
     document.getElementById('footName').textContent = s.companyName || 'CTG Click Shop UAE';
     document.getElementById('footTag').textContent = s.tagline || '';
-    document.getElementById('footAddr').textContent = s.address || '';
+    if (s.address && !/^sharjah,?\s*(uae|united arab emirates)?$/i.test(s.address.trim())) document.getElementById('footAddr').textContent = s.address;
+    document.getElementById('footName2').textContent = s.companyName || 'CTG Click Shop UAE';
+    document.getElementById('footYear').textContent = new Date().getFullYear();
+    if (s.whatsapp) { const n = String(s.whatsapp).replace(/\D/g, ''); document.getElementById('footWa').textContent = n.startsWith('971') && n.length === 12 ? `+971 ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}` : `+${n}`; }
     if (s.email) { const m = document.getElementById('footMail'); m.href = `mailto:${s.email}`; m.textContent = s.email; m.classList.remove('hidden'); }
     render();
   }).catch(() => { app.innerHTML = '<div class="wrap"><div class="empty" style="margin-top:30px">Could not load stock. Please refresh.</div></div>'; });
