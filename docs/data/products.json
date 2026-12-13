@@ -1,0 +1,158 @@
+[
+  {
+    "id": "s00000000001",
+    "slug": "hp-elitebook-840-g8",
+    "brand": "HP",
+    "series": "HP EliteBook",
+    "model": "EliteBook 840 G8",
+    "processor": "Intel Core i5 11th Gen",
+    "ram": "16GB",
+    "ssd": "256GB NVMe",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [],
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": true,
+    "createdAt": "2026-12-13T11:02:50.266Z",
+    "updatedAt": "2026-12-13T11:02:50.266Z"
+  },
+  {
+    "id": "s00000000002",
+    "slug": "dell-latitude-5420",
+    "brand": "Dell",
+    "series": "Dell Latitude",
+    "model": "Latitude 5420",
+    "processor": "Intel Core i7 11th Gen",
+    "ram": "16GB",
+    "ssd": "256GB NVMe",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [],
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": true,
+    "createdAt": "2026-12-13T11:02:50.266Z",
+    "updatedAt": "2026-12-13T11:02:50.266Z"
+  },
+  {
+    "id": "s00000000003",
+    "slug": "lenovo-thinkpad-t14-gen-2",
+    "brand": "Lenovo",
+    "series": "Lenovo ThinkPad",
+    "model": "ThinkPad T14 Gen 2",
+    "processor": "Intel Core i5 11th Gen",
+    "ram": "16GB",
+    "ssd": "512GB NVMe",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [],
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": true,
+    "createdAt": "2026-12-13T11:02:50.266Z",
+    "updatedAt": "2026-12-13T11:02:50.266Z"
+  }
+]
