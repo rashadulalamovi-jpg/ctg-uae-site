@@ -220,15 +220,15 @@
       ${specSheet(p)}
       ${p.notes ? `<h2 class="pd-h">Notes</h2><div class="panel" style="white-space:pre-line;color:var(--ink-2)">${esc(p.notes)}</div>` : ''}
       <section class="hbw">
-        <div class="hbw-head"><span class="hbw-kick">Simple, transparent process</span><h2>How Buying Works</h2></div>
+        <div class="hbw-head"><div><span class="hbw-kick">Simple, transparent process</span><h2>How Buying Works</h2></div><p class="hbw-sub">From choosing a lot to handover in Dubai, in 5 steps.</p></div>
         <ol class="hbw-steps">
           ${[
-            ['Choose Your Lot', 'Browse Ready Stock and select your laptop model, preferred condition grade, and quantity.'],
-            ['Watch the Lot Video', 'Watch the video on the product page to see the actual lot before placing your order.'],
-            ['Confirm Your Order', 'Contact us on WhatsApp to confirm your chosen model, grade, quantity, and price.'],
-            ['Review and Approve Unit QC', 'Once your order is confirmed, we send you a separate quality-check video for each laptop. Review the videos and let us know when you approve the lot for handover.'],
-            ['Handover to Your Dubai Cargo Office', 'After you approve the QC videos, we hand over your lot to your nominated cargo office in Dubai.'],
-          ].map(([t, d], i) => `<li><span class="hbw-n">${i + 1}</span><div><b>${t}</b><p>${d}</p></div></li>`).join('')}
+            ['lot', 'Choose Your Lot', 'Model · Grade · Qty', 'Browse Ready Stock and select your laptop model, preferred condition grade, and quantity.'],
+            ['video', 'Watch the Lot Video', 'See the real lot', 'Watch the video on the product page to see the actual lot before placing your order.'],
+            ['chat', 'Confirm Your Order', 'On WhatsApp', 'Contact us on WhatsApp to confirm your chosen model, grade, quantity, and price.'],
+            ['qc', 'Review and Approve Unit QC', 'QC video per laptop', 'Once your order is confirmed, we send you a separate quality-check video for each laptop. Review the videos and let us know when you approve the lot for handover.'],
+            ['truck', 'Handover to Your Dubai Cargo Office', 'Your nominated office', 'After you approve the QC videos, we hand over your lot to your nominated cargo office in Dubai.'],
+          ].map(([ic, t, k, d], i) => `<li><div class="hbw-card"><div class="hbw-top"><span class="hbw-ic">${hIcon(ic)}</span><span class="hbw-n">0${i + 1}</span></div><b>${t}</b><span class="hbw-key">${k}</span><p>${d}</p></div></li>`).join('')}
         </ol>
       </section>
     </div>
@@ -271,6 +271,15 @@
       `• Ready stock in Sharjah, UAE`,
       pageURL(p.slug),
     ].filter(Boolean).join('\n');
+  }
+
+  function hIcon(k) {
+    const d = { lot: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M14.5 17l2 2 3.5-4"/>',
+      video: '<rect x="2.5" y="5.5" width="14" height="13" rx="2.5"/><path d="M16.5 10l5-3v10l-5-3z"/><path d="M8 9.5v5l4-2.5z"/>',
+      chat: '<path d="M4 19.5l1.3-3.6A8 8 0 1 1 8.4 19z"/><path d="M9 12l2 2 4-4"/>',
+      qc: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+      truck: '<path d="M2.5 6.5h11v10h-11zM13.5 9.5h4.2l3.3 3.6v3.4h-7.5z"/><circle cx="6.5" cy="17.5" r="1.9"/><circle cx="17" cy="17.5" r="1.9"/>' }[k];
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   }
 
   function tIcon(k) {
