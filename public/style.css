@@ -836,3 +836,10 @@ footer.ft .ft-map:hover { color: #b3121a; }
 @media (max-width: 760px) { .gal-rail button { width: 76px; } }
 .gal-kind, .gal-count { z-index: 3; } .gal-nav { z-index: 4; }
 .zoom { isolation: isolate; }
+
+/* ===== product page: price on the first screen ===== */
+/* price box sits right under the grade cards; on desktop the photo never grows taller than the screen allows */
+#buyBox { margin-bottom: 6px; }
+@media (min-width: 901px) {
+  .gal-stage .media-main, .pd .gal-stage .media-main { max-height: max(300px, calc(100vh - 290px)); }
+}
