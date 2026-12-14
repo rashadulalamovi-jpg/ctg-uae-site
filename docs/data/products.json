@@ -229,16 +229,19 @@
     "processor": "AMD Ryzen 5 PRO 6000 Series",
     "ram": "8GB",
     "ssd": "256GB",
-    "screen": "14\" WUXGA",
+    "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
-    "videos": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=5kVu6Fn91AU"
+    ],
+    "videoDate": "",
     "grades": {
       "excellent": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 1100,
+        "stock": 300,
         "moq": 5,
         "topCover": "Original factory finish",
         "cPanel": "Original factory finish",
@@ -247,8 +250,8 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 1050,
+        "stock": 100,
         "moq": 5,
         "topCover": "Premium refinished top cover",
         "cPanel": "Original factory finish",
@@ -257,8 +260,8 @@
       },
       "good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 950,
+        "stock": 100,
         "moq": 5,
         "topCover": "Repainted",
         "cPanel": "Repainted",
@@ -270,6 +273,6 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:59:26.774Z",
-    "updatedAt": "2026-12-13T11:59:26.774Z"
+    "updatedAt": "2026-12-14T18:58:28.108Z"
   }
 ]
