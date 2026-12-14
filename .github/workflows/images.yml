@@ -9,6 +9,9 @@ on:
       - docs/data/products.json
       - docs/data/settings.json
   workflow_dispatch:
+  # also every 30 min: picks up photos whose Drive sharing was changed to 'Anyone with the link' without a new Admin save
+  schedule:
+    - cron: "7,37 * * * *"
 
 permissions:
   contents: write
