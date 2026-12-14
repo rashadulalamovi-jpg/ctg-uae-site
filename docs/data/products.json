@@ -13,6 +13,7 @@
     "notes": "",
     "images": [],
     "videos": [],
+    "videoDate": "",
     "grades": {
       "excellent": {
         "enabled": true,
@@ -49,7 +50,7 @@
     "active": true,
     "sample": true,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-13T15:00:25.193Z"
+    "updatedAt": "2026-12-14T10:46:04.703Z"
   },
   {
     "id": "s00000000002",
