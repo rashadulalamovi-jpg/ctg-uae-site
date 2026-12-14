@@ -1,0 +1,40 @@
+# After every Admin Panel save: make fast WebP copies of Drive photos (docs/img) and
+# refresh the stock snapshot built into docs/index.html. See tools/mirror_images.py.
+name: Product photos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/data/products.json
+      - docs/data/settings.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: product-photos
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow
+      - run: python tools/mirror_images.py
+      - run: python tools/build_pages.py
+      - name: Commit
+        run: |
+          git config user.name "ctg-site-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Photos: site copies + stock snapshot"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

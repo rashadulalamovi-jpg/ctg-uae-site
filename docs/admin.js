@@ -10,6 +10,20 @@
   const imgSrc = (u, w = 1600) => { const id = driveId(u); return id ? `https://lh3.googleusercontent.com/d/${id}=w${w}` : u; };
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
   let D = { settings: {}, products: [], requests: [] };
+  // Drive photo status from GitHub's copier (docs/data/img.json): ready = fast site copy made, private = customers cannot see it
+  let IMGST = { ready: [], private: [] };
+  async function loadImgStatus() {
+    if (!BE) return;
+    for (const u of [`data/img.json?v=${Date.now()}`, `https://raw.githubusercontent.com/rashadulalamovi-jpg/ctg-uae-site/main/docs/data/img.json?v=${Date.now()}`]) {
+      try { const r = await fetch(u, { cache: 'no-store' }); if (r.ok) { IMGST = await r.json(); return; } } catch { /* try next */ }
+    }
+  }
+  const driveBadge = (u) => {
+    const id = driveId(u); if (!id) return '';
+    if ((IMGST.private || []).includes(id)) return '<span class="k bad" title="Drive-এ Share → General access → Anyone with the link করুন">PRIVATE · ক্রেতা দেখবে না</span>';
+    if ((IMGST.ready || []).includes(id)) return '<span class="k ok">DRIVE ✓ দ্রুত</span>';
+    return '<span class="k">DRIVE · Save-এর ১–২ মিনিট পর দ্রুত হবে</span>';
+  };
   let tab = 'products';
   let editing = null; // product draft
   let dirty = false;
@@ -50,6 +64,7 @@
   }
   async function load() {
     D = await api('/api/admin/data');
+    loadImgStatus().then(() => { if (editing) render(); });
     if (BE) { const rt = document.querySelector('#tabs [data-tab="requests"]'); if (rt) rt.remove(); }
     const n = D.requests.filter((r) => r.status === 'new').length;
     const c = document.getElementById('reqCnt'); if (c) { c.textContent = n; c.classList.toggle('hidden', !n); }
@@ -113,7 +128,7 @@
 
     <div class="sec">
       <h3>Photos &amp; video <small>প্রথম ছবি card-এ দেখাবে · video আগে দেখাবে</small></h3>
-      <div class="mgrid">${media.map((m) => `<div class="mitem">${m.kind === 'videos' ? (ytId(m.u) ? `<img src="https://i.ytimg.com/vi/${ytId(m.u)}/mqdefault.jpg" alt=""><span class="k">YOUTUBE</span>` : `<video src="${esc(m.u)}#t=0.5" muted preload="metadata"></video><span class="k">VIDEO</span>`) : `<img src="${esc(imgSrc(m.u, 400))}" alt="">${driveId(m.u) ? '<span class="k">DRIVE</span>' : ''}`}
+      <div class="mgrid">${media.map((m) => `<div class="mitem">${m.kind === 'videos' ? (ytId(m.u) ? `<img src="https://i.ytimg.com/vi/${ytId(m.u)}/mqdefault.jpg" alt=""><span class="k">YOUTUBE</span>` : `<video src="${esc(m.u)}#t=0.5" muted preload="metadata"></video><span class="k">VIDEO</span>`) : `<img src="${esc(imgSrc(m.u, 400))}" alt="">${driveBadge(m.u)}`}
         <div class="ctl">${m.i > 0 ? `<button title="Move first" data-mfirst="${m.kind}:${m.i}">★</button>` : ''}<button title="Remove" data-mdel="${m.kind}:${m.i}">✕</button></div></div>`).join('')}</div>
       <label class="drop" id="drop" style="display:block;margin-top:${media.length ? 12 : 0}px">
         <input type="file" id="fileIn" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden>

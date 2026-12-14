@@ -62,7 +62,9 @@
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
   // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
   const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
-  const imgSrc = (u, w = 1600) => { const id = driveId(u); return id ? `https://lh3.googleusercontent.com/d/${id}=w${w}` : u; };
+  // Drive photos: the site's own small WebP copy when GitHub has made one (docs/img, see tools/mirror_images.py), else Google's image server
+  let IMGOK = new Set();
+  const imgSrc = (u, w = 1600) => { const id = driveId(u); if (!id) return u; if (IMGOK.has(id)) return `img/${id}-${w <= 200 ? 200 : w <= 600 ? 600 : 1200}.webp`; return `https://lh3.googleusercontent.com/d/${id}=w${w}`; };
   const thumbOf = (p) => (p.images && p.images[0] && imgSrc(p.images[0], 600)) || ((p.videos || []).map(ytId).find(Boolean) ? `https://i.ytimg.com/vi/${(p.videos || []).map(ytId).find(Boolean)}/hqdefault.jpg` : '');
 
   function setWaLinks() {
@@ -702,12 +704,13 @@
     // 1) instant: stock snapshot built into the page (no network wait)
     const snap = window.CTG_DATA;
     let shown = '';
-    if (snap && snap.products) { applySite(shape(snap.settings, snap.products)); shown = JSON.stringify(snap); }
+    const setImg = (im) => { IMGOK = new Set((im && im.ready) || []); };
+    if (snap && snap.products) { setImg(snap.img); applySite(shape(snap.settings, snap.products)); shown = JSON.stringify({ settings: snap.settings, products: snap.products, img: snap.img || null }); }
     // 2) background: latest data (Admin saves), re-render only if it changed
-    Promise.all(['settings', 'products'].map((n) => getData(n)))
-      .then(([settings, products]) => {
-        const fresh = JSON.stringify({ settings, products });
-        if (fresh !== shown) { const y = window.scrollY; applySite(shape(settings, products)); window.scrollTo(0, y); }
+    Promise.all([getData('settings'), getData('products'), getData('img').catch(() => (snap && snap.img) || null)])
+      .then(([settings, products, img]) => {
+        const fresh = JSON.stringify({ settings, products, img });
+        if (fresh !== shown) { const y = window.scrollY; setImg(img); applySite(shape(settings, products)); window.scrollTo(0, y); }
       })
       .catch(() => { if (!shown) failMsg(); });
   } else {

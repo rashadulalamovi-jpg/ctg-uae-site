@@ -46,6 +46,8 @@ def build():
     # stock snapshot inside the page: Ready Stock shows instantly, even if a data file is slow or a CDN edge serves a bad copy
     try:
         snap = {n: json.loads((DOCS / "data" / f"{n}.json").read_text(encoding="utf-8")) for n in ("settings", "products")}
+        imgf = DOCS / "data" / "img.json"
+        snap["img"] = json.loads(imgf.read_text(encoding="utf-8")) if imgf.exists() else None
         js = json.dumps(snap, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         h = sub_once(h, '<script>window.CTG_STATIC = true;</script>', '<script>window.CTG_STATIC = true;window.CTG_DATA = ' + js + ';</script>', "index.html")
     except (OSError, ValueError) as e:
@@ -102,36 +104,8 @@ def build():
         (data / "products.json").write_text(json.dumps(products, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print("created docs/data/products.json from data/products.json")
     print("docs/ built")
-    check_drive_public()
 
 
-def check_drive_public():
-    """Warn when a product photo on Google Drive is not shared as 'Anyone with the link'
-    (customers would see a blank photo). Read-only: one small request per photo, no cookies."""
-    import urllib.request
-    try:
-        prods = json.loads((DOCS / "data" / "products.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return
-    rx = re.compile(r"(?:/file/d/|[?&]id=|googleusercontent\.com/d/)([\w-]{20,})")
-    bad = []
-    for p in prods:
-        for u in p.get("images") or []:
-            m = rx.search(u or "")
-            if not m:
-                continue
-            try:
-                with urllib.request.urlopen(f"https://lh3.googleusercontent.com/d/{m.group(1)}=w200", timeout=15) as r:
-                    ok = r.headers.get("Content-Type", "").startswith("image/")
-            except Exception:
-                ok = False
-            if not ok:
-                bad.append(f"{p.get('model') or p.get('slug')}: {m.group(1)}")
-    if bad:
-        print("WARNING: these Drive photos are PRIVATE - customers cannot see them. "
-              "In Drive: Share -> General access -> Anyone with the link.")
-        for b in bad:
-            print("  -", b)
 
 if __name__ == "__main__":
     build()
