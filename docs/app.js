@@ -680,13 +680,9 @@
     for (const u of tries) { try { return await getJSON(u); } catch (e) { err = e; } }
     throw err;
   }
-  const loadSite = STATIC
-    ? Promise.all(['settings', 'products'].map((n) => getData(n)))
-      .then(([settings, products]) => ({ settings, products: products.filter((x) => x.active) }))
-    : fetch('/api/site').then((r) => r.json());
-  loadSite.then((d) => {
+  function applySite(d) {
     S = d;
-    const s = S.settings;
+    const s = S.settings || {};
     document.getElementById('footName').textContent = s.companyName || 'CTG Click Shop UAE';
     document.getElementById('footTag').textContent = s.tagline || '';
     if (s.address && !/^sharjah,?\s*(uae|united arab emirates)?$/i.test(s.address.trim())) document.getElementById('footAddr').textContent = s.address;
@@ -696,5 +692,22 @@
     if (s.whatsapp) { const n = String(s.whatsapp).replace(/\D/g, ''); document.getElementById('footWa').textContent = n.startsWith('971') && n.length === 12 ? `+971 ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}` : `+${n}`; }
     if (s.email) { const m = document.getElementById('footMail'); m.href = `mailto:${s.email}`; m.textContent = s.email; m.classList.remove('hidden'); }
     render();
-  }).catch(() => { app.innerHTML = '<div class="wrap"><div class="empty" style="margin-top:30px">Could not load stock. Please refresh.</div></div>'; });
+  }
+  const shape = (settings, products) => ({ settings: settings || {}, products: (products || []).filter((x) => x.active) });
+  const failMsg = () => { app.innerHTML = '<div class="wrap"><div class="empty" style="margin-top:30px">Could not load stock. <a href="" onclick="location.reload();return false">Tap to retry</a></div></div>'; };
+  if (STATIC) {
+    // 1) instant: stock snapshot built into the page (no network wait)
+    const snap = window.CTG_DATA;
+    let shown = '';
+    if (snap && snap.products) { applySite(shape(snap.settings, snap.products)); shown = JSON.stringify(snap); }
+    // 2) background: latest data (Admin saves), re-render only if it changed
+    Promise.all(['settings', 'products'].map((n) => getData(n)))
+      .then(([settings, products]) => {
+        const fresh = JSON.stringify({ settings, products });
+        if (fresh !== shown) { const y = window.scrollY; applySite(shape(settings, products)); window.scrollTo(0, y); }
+      })
+      .catch(() => { if (!shown) failMsg(); });
+  } else {
+    fetch('/api/site').then((r) => r.json()).then(applySite).catch(failMsg);
+  }
 })();

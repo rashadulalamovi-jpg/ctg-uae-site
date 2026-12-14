@@ -43,6 +43,13 @@ def build():
     h = sub_once(h, 'href="/style.css"', 'href="style.css"', "index.html")
     h = sub_once(h, '<script src="/app.js"></script>', '<script>window.CTG_STATIC = true;</script>\n  <script src="app.js"></script>', "index.html")
     h = internal_links(h)
+    # stock snapshot inside the page: Ready Stock shows instantly, even if a data file is slow or a CDN edge serves a bad copy
+    try:
+        snap = {n: json.loads((DOCS / "data" / f"{n}.json").read_text(encoding="utf-8")) for n in ("settings", "products")}
+        js = json.dumps(snap, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        h = sub_once(h, '<script>window.CTG_STATIC = true;</script>', '<script>window.CTG_STATIC = true;window.CTG_DATA = ' + js + ';</script>', "index.html")
+    except (OSError, ValueError) as e:
+        print("warning: no stock snapshot:", e)
     (DOCS / "index.html").write_text(h, encoding="utf-8")
 
     # ---- app.js ----
