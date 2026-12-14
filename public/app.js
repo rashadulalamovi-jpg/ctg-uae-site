@@ -106,7 +106,7 @@
       <div class="body">
         <a href="${href}" data-link><h3>${esc(title(p))}</h3></a>
         ${chips.length ? `<div class="schips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` : ''}
-        ${gchips ? `<div class="gstock" style="--n:${gs.length}">${gchips}</div>` : ''}
+        ${gchips ? `<div class="gstock${gs.length === 1 ? ' one' : ''}" style="--n:${gs.length}">${gchips}</div>` : ''}
         <div class="cprice">${mp ? `<span class="cp-from">From</span><b>${cur()} ${fmt(mp)}</b><span class="cp-u">/ unit</span>` : '<span class="cp-ask">Price on WhatsApp</span>'}${moq ? `<span class="cp-moq">MOQ ${fmt(moq)} pcs</span>` : ''}</div>
         <div class="cbtns">
           <a class="btn cdet" href="${href}" data-link>Details</a>

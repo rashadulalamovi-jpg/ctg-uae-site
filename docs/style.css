@@ -943,3 +943,10 @@ footer.ft .ft-map:hover { color: #b3121a; }
 .gstock .gs.excellent { --gc: #08783c; background: linear-gradient(180deg, #f1fbf5, #fff 70%); }
 .gstock .gs.very_good { --gc: #1d5fb8; background: linear-gradient(180deg, #f1f6fe, #fff 70%); }
 .gstock .gs.good { --gc: #b05a00; background: linear-gradient(180deg, #fff7ee, #fff 70%); }
+
+/* only one condition: label left, quantity right, in one line */
+.gstock.one .gs { flex-direction: row; justify-content: space-between; padding: 10px 14px 8px; }
+.gstock.one .gs::before { top: 0; bottom: 0; right: auto; width: 3px; height: auto; }
+.gstock.one .gs { background: linear-gradient(90deg, color-mix(in srgb, var(--gc) 7%, #fff), #fff 75%); }
+.gstock.one .gs i { font-size: 12.5px; }
+.gstock.one .gs i::before { content: "Condition · "; color: #7a808a; font-weight: 600; }
