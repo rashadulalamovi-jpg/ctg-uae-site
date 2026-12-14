@@ -11,7 +11,11 @@
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
-    "images": [],
+    "images": [
+      "https://drive.google.com/file/d/1_BT3_Xp90vLIt-0nim0xpiL8PkfFwiQC/view",
+      "https://drive.google.com/file/d/1eYyCj8aZAEVufJIyW66R9x7HO_LBx1rX/view",
+      "https://drive.google.com/file/d/1DPegGNpePm5sQIpkbMPT7Z7fm4TdjCwe/view"
+    ],
     "videos": [
       "https://www.youtube.com/watch?v=TmrNoPWpcP8"
     ],
@@ -52,7 +56,7 @@
     "active": true,
     "sample": true,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-14T10:51:13.524Z"
+    "updatedAt": "2026-12-14T10:58:37.993Z"
   },
   {
     "id": "s00000000002",
