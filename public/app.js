@@ -88,8 +88,8 @@
     const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `Model: ${title(p)}`, chips.length ? `Specs: ${chips.join(' / ')}` : '', best ? `Grade: ${best.label}` : '', mp ? `Listed: ${cur()} ${fmt(mp)} per unit` : 'Please share the wholesale price.', 'Quantity: ', `Link: ${pageURL(p.slug)}`].filter(Boolean).join('\n');
     const wa = waLink(msg);
     let media;
-    const nImg = (p.images || []).length; const fd = filmed(p);
-    if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Real lot video</span>`;
+    const fd = filmed(p);
+    if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Lot video</span>`;
     else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">`;
     else media = `<span class="ph2"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="32" height="21" rx="2.5"/><path d="M3 28h42l-3-4H6z"/></svg><b>${esc(p.brand || '')}</b><small>Lot photos &amp; video soon</small></span>`;
     const gchips = gs.map((g) => { const s = p.grades[g.key].stock || 0; return `<span class="gch ${g.key}" title="${g.label} — Grade ${g.letter}">${g.letter}${s ? `<em>${fmt(s)} pcs</em>` : ''}</span>`; }).join('');
@@ -99,8 +99,8 @@
     return `<div class="card">
       <a class="thumb ${yt ? 'is-video' : ''} ${!yt && !img ? 'is-name' : ''}" href="${href}" data-link>
         ${media}
-        <span class="tl"><span class="avail">● In stock · Sharjah</span>${p.sample ? '<span class="samp">Sample</span>' : ''}</span>
-        ${(yt || img) && (fd || nImg) ? `<span class="mmeta">${fd ? `<span>Filmed ${esc(fd)}</span>` : ''}${nImg ? `<span>▦ ${nImg} photo${nImg > 1 ? 's' : ''}</span>` : ''}</span>` : ''}
+        <span class="tl"><span class="avail">● In stock · Sharjah</span></span>
+        ${(yt || img) && fd ? `<span class="mmeta"><span>Filmed ${esc(fd)}</span></span>` : ''}
       </a>
       <button class="pick ${ENQ.has(p.slug) ? 'on' : ''}" data-pick="${esc(p.slug)}" aria-pressed="${ENQ.has(p.slug)}" title="Add to multi-lot enquiry"><span class="pk-box"></span><span class="pk-t">${ENQ.has(p.slug) ? 'Added' : 'Select'}</span></button>
       <div class="body">
