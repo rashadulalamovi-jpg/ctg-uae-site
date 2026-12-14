@@ -232,7 +232,7 @@
           <div class="pd-badges"><span class="pd-avail"><i></i>Sharjah Ready Stock</span>${filmed(p) ? `<span class="pd-filmed">▶ Lot filmed ${esc(filmed(p))}</span>` : ''}</div>
           ${gs.length ? `
           <h2 class="pd-h2">Choose Condition</h2>
-          <div class="gopts" id="gcards" style="grid-template-columns:repeat(${gs.length},1fr)"></div>
+          <div class="gseg${gs.length === 1 ? ' one' : ''}" id="gcards" role="radiogroup" aria-label="Condition" style="--n:${gs.length}"></div>
           <h2 class="pd-h2">Condition Details</h2>
           <div id="condBox"></div>
           <div id="buyBox"></div>` : `
@@ -367,10 +367,11 @@
     const gs = enabledGrades(p);
     document.getElementById('gcards').innerHTML = gs.map((x) => {
       const d = p.grades[x.key];
-      return `<button class="gopt ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}" aria-pressed="${x.key === gk}">
-        <span class="radio"></span><span class="star">${x.letter}</span>
+      return `<button class="gsb ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}" role="radio" aria-checked="${x.key === gk}">
+        <span class="gsb-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="gl">${x.label}</span>
-        <span class="gm">${d.price ? `${cur()} ${fmt(d.price)}` : 'Ask price'}</span>
+        <span class="gm">${d.price ? `<small>${cur()}</small>${fmt(d.price)}` : '<small>Ask price</small>'}</span>
+        ${d.stock ? `<span class="gq">${fmt(d.stock)} pcs</span>` : ''}
       </button>`;
     }).join('');
     // All grades side by side; the chosen grade's column is highlighted, so buyers see where the price difference comes from
