@@ -369,7 +369,7 @@
       const d = p.grades[x.key];
       return `<button class="gopt ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}" aria-pressed="${x.key === gk}">
         <span class="radio"></span><span class="star">${x.letter}</span>
-        <span class="gl">${x.label} — Grade ${x.letter}</span>
+        <span class="gl">${x.label}</span>
         <span class="gm">${d.price ? `${cur()} ${fmt(d.price)}` : 'Ask price'}</span>
       </button>`;
     }).join('');
