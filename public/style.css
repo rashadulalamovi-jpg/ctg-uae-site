@@ -873,3 +873,26 @@ footer.ft .ft-map:hover { color: #b3121a; }
   #buyBox .buyrow { margin-top: 8px; }
   .buybtn.wabtn { padding-top: 5px; padding-bottom: 5px; }
 }
+
+/* ===== price box: premium look (same size) ===== */
+.pbox2 { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--gc) 22%, #fff);
+  background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--gc) 9%, #fff) 0%, #fff 60%), #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(17,18,22,.04), 0 14px 32px -22px color-mix(in srgb, var(--gc) 70%, transparent); }
+.pbox2::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(180deg, var(--gc), color-mix(in srgb, var(--gc) 45%, #fff)); }
+.pb-price { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.pb-cur { font-size: .42em; font-weight: 800; letter-spacing: .08em; padding: 3px 6px; border-radius: 6px; align-self: center; color: #fff; background: var(--gc); line-height: 1.2; }
+.pb-price small { margin-left: 0; }
+.pb-tag { display: inline-flex; align-items: center; gap: 5px; color: color-mix(in srgb, var(--gc) 88%, #000); background: color-mix(in srgb, var(--gc) 10%, #fff); border-color: color-mix(in srgb, var(--gc) 30%, #fff); }
+.pb-tag svg { width: 13px; height: 13px; }
+.pb-chips span { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; border-color: rgba(17,18,22,.06); box-shadow: 0 1px 2px rgba(17,18,22,.05); }
+.pb-chips svg { width: 13px; height: 13px; color: var(--gc); flex: none; }
+.pb-tot { border-top-style: solid; border-top-color: color-mix(in srgb, var(--gc) 16%, #fff); align-items: center; }
+.pb-tot-l { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+.pb-tot-l em { font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pb-tot b { font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--gc) 70%, #000); letter-spacing: -.01em; }
+.pbox2.ask .pb-ask { padding-left: 2px; }
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .pbox2 { border-color: var(--line); background: #fff; }
+  .pb-tag, .pb-tot b { color: var(--gc); background: #fff; }
+  .pb-tot { border-top-color: var(--line); }
+}

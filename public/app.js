@@ -287,6 +287,14 @@
     ].filter(Boolean).join('\n');
   }
 
+  // small line icons for the price box
+  const PBSVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const PBI = {
+    ok: PBSVG('<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+    moq: PBSVG('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'),
+    stock: PBSVG('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    lot: PBSVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+  };
   const MAP_URL = 'https://maps.app.goo.gl/tn3QRGSHaUCwGWmg6';
   const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   function visitBlock() {
@@ -404,13 +412,13 @@
     const href = waLink(msg);
     document.getElementById('buyBox').innerHTML = `${g.price ? `
       <div class="pbox2 ${PP.grade}">
-        <div class="pb-top"><div class="pb-price">${cur()} ${fmt(g.price)}<small>/ unit</small></div><span class="pb-tag">Wholesale price</span></div>
-        <div class="pb-chips"><span>Min. order <b>${fmt(moq)} pcs</b></span><span>${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>Lot basis</span></div>
-        <div class="pb-tot"><span id="lotCalc">${fmt(PP.qty)} pcs × ${cur()} ${fmt(g.price)}</span><b id="lotTot">${cur()} ${fmt(total)}</b></div>
+        <div class="pb-top"><div class="pb-price"><span class="pb-cur">${cur()}</span>${fmt(g.price)}<small>/ unit</small></div><span class="pb-tag">${PBI.ok}Wholesale price</span></div>
+        <div class="pb-chips"><span>${PBI.moq}Min. order <b>${fmt(moq)} pcs</b></span><span>${PBI.stock}${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>${PBI.lot}Lot basis</span></div>
+        <div class="pb-tot"><span class="pb-tot-l"><em>Lot total</em><span id="lotCalc">${fmt(PP.qty)} pcs × ${cur()} ${fmt(g.price)}</span></span><b id="lotTot">${cur()} ${fmt(total)}</b></div>
       </div>` : `
       <div class="pbox2 ask ${PP.grade}">
         <div class="pb-ask"><div class="pb-ask-t">Today's price on WhatsApp</div><div class="pb-ask-s">Send the model, grade and quantity. We reply with the current lot price.</div></div>
-        <div class="pb-chips"><span>Min. order <b>${fmt(moq)} pcs</b></span><span>${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>Lot basis</span></div>
+        <div class="pb-chips"><span>${PBI.moq}Min. order <b>${fmt(moq)} pcs</b></span><span>${PBI.stock}${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>${PBI.lot}Lot basis</span></div>
       </div>`}
       <div class="buyrow">
         <div class="stepper"><button data-q="-1" aria-label="Less">−</button><input id="qtyIn" inputmode="numeric" value="${PP.qty}" aria-label="Quantity"><button data-q="1" aria-label="More">+</button></div>
