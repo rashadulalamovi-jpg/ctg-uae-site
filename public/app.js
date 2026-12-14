@@ -663,8 +663,25 @@
   document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('nav').classList.toggle('open'));
 
   // ---------- boot ----------
+  // A CDN edge can occasionally serve an empty/broken copy of a data file.
+  // Read the site copy first; if it is empty or not valid JSON, fall back to the
+  // same file straight from the GitHub repo (CORS-enabled), then retry once.
+  const RAW = 'https://raw.githubusercontent.com/rashadulalamovi-jpg/ctg-uae-site/main/docs/data/';
+  async function getJSON(url) {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const t = await r.text();
+    if (!t.trim()) throw new Error('empty');
+    return JSON.parse(t);
+  }
+  async function getData(n) {
+    const tries = [`data/${n}.json?v=${Date.now()}`, `${RAW}${n}.json?v=${Date.now()}`, `data/${n}.json?r=${Date.now()}`];
+    let err;
+    for (const u of tries) { try { return await getJSON(u); } catch (e) { err = e; } }
+    throw err;
+  }
   const loadSite = STATIC
-    ? Promise.all(['settings', 'products'].map((n) => fetch(`data/${n}.json?v=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json())))
+    ? Promise.all(['settings', 'products'].map((n) => getData(n)))
       .then(([settings, products]) => ({ settings, products: products.filter((x) => x.active) }))
     : fetch('/api/site').then((r) => r.json());
   loadSite.then((d) => {
