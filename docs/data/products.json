@@ -12,7 +12,9 @@
     "keyboard": "US English",
     "notes": "",
     "images": [],
-    "videos": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=TmrNoPWpcP8"
+    ],
     "videoDate": "",
     "grades": {
       "excellent": {
@@ -50,7 +52,7 @@
     "active": true,
     "sample": true,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-14T10:48:26.409Z"
+    "updatedAt": "2026-12-14T10:48:55.839Z"
   },
   {
     "id": "s00000000002",
