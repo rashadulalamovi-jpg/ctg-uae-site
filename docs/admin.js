@@ -7,7 +7,8 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
   const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
-  const imgSrc = (u, w = 1600) => { const id = driveId(u); return id ? `https://lh3.googleusercontent.com/d/${id}=w${w}` : u; };
+  const imgSrc = (u, w = 1600) => { const id = driveId(u); if (!id) return u; if (BE_STATIC && (IMGST.ready || []).includes(id)) return `img/${id}-${w <= 200 ? 200 : w <= 600 ? 600 : 1200}.webp`; return `https://lh3.googleusercontent.com/d/${id}=w${w}`; };
+  const BE_STATIC = !!window.CTG_BACKEND;
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
   let D = { settings: {}, products: [], requests: [] };
   // Drive photo status from GitHub's copier (docs/data/img.json): ready = fast site copy made, private = customers cannot see it
@@ -64,7 +65,7 @@
   }
   async function load() {
     D = await api('/api/admin/data');
-    loadImgStatus().then(() => { if (editing) render(); });
+    loadImgStatus().then(() => render());
     if (BE) { const rt = document.querySelector('#tabs [data-tab="requests"]'); if (rt) rt.remove(); }
     const n = D.requests.filter((r) => r.status === 'new').length;
     const c = document.getElementById('reqCnt'); if (c) { c.textContent = n; c.classList.toggle('hidden', !n); }
@@ -94,7 +95,7 @@
   function pItem(p) {
     const gs = GRADES.filter((g) => p.grades[g.key].enabled).map((g) => g.label).join(', ') || 'no grade shown';
     return `<button class="pitem ${editing && editing.id === p.id ? 'on' : ''}" data-pid="${p.id}" data-search="${esc([p.brand, p.series, p.model].join(' ').toLowerCase())}">
-      ${p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : '<span class="ph"></span>'}
+      ${p.images[0] ? `<img src="${esc(imgSrc(p.images[0], 200))}" alt="" loading="lazy">` : '<span class="ph"></span>'}
       <span><b>${esc(p.brand)} ${esc(p.model)}</b><small>${esc(gs)}${p.active ? '' : ' · <span class="off">hidden</span>'}${p.sample ? ' · sample' : ''}</small></span></button>`;
   }
   const inp = (path, label, val, extra = '') => `<label class="f">${label}<input data-f="${path}" value="${esc(val)}" ${extra}></label>`;
