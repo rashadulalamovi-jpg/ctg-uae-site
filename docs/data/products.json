@@ -89,7 +89,7 @@
       "very_good": {
         "enabled": true,
         "price": 700,
-        "stock": 0,
+        "stock": 149,
         "moq": 5,
         "topCover": "Premium refinished top cover",
         "cPanel": "Original factory finish",
@@ -99,7 +99,7 @@
       "good": {
         "enabled": true,
         "price": 650,
-        "stock": 0,
+        "stock": 50,
         "moq": 5,
         "topCover": "Repainted",
         "cPanel": "Repainted",
@@ -111,7 +111,7 @@
     "active": true,
     "sample": true,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-14T18:45:55.140Z"
+    "updatedAt": "2026-12-14T18:47:01.784Z"
   },
   {
     "id": "s00000000003",
