@@ -19,8 +19,8 @@
     "grades": {
       "excellent": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 850,
+        "stock": 100,
         "moq": 5,
         "topCover": "Original factory finish",
         "cPanel": "Original factory finish",
@@ -29,8 +29,8 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 820,
+        "stock": 100,
         "moq": 5,
         "topCover": "Premium refinished top cover",
         "cPanel": "Original factory finish",
@@ -39,8 +39,8 @@
       },
       "good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 780,
+        "stock": 100,
         "moq": 5,
         "topCover": "Repainted",
         "cPanel": "Repainted",
@@ -52,7 +52,7 @@
     "active": true,
     "sample": true,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-14T10:49:17.170Z"
+    "updatedAt": "2026-12-14T10:50:42.322Z"
   },
   {
     "id": "s00000000002",
