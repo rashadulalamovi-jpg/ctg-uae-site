@@ -92,7 +92,7 @@
     if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Lot video</span>`;
     else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">`;
     else media = `<span class="ph2"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="32" height="21" rx="2.5"/><path d="M3 28h42l-3-4H6z"/></svg><b>${esc(p.brand || '')}</b><small>Lot photos &amp; video soon</small></span>`;
-    const gchips = gs.map((g) => { const s = p.grades[g.key].stock || 0; return `<span class="gch ${g.key}" title="${g.label} — Grade ${g.letter}">${g.letter}${s ? `<em>${fmt(s)} pcs</em>` : ''}</span>`; }).join('');
+    const gchips = gs.map((g) => { const s = p.grades[g.key].stock || 0; return `<span class="gch ${g.key}" title="${g.label}">${g.label}${s ? `<em>${fmt(s)} pcs</em>` : ''}</span>`; }).join('');
     const moqs = gs.map((g) => p.grades[g.key].moq || 0).filter(Boolean);
     const moq = moqs.length ? Math.min(...moqs) : 0;
     const WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
@@ -281,7 +281,7 @@
       `${title(p)}`,
       cp[0] ? `• Processor: ${cp.filter(Boolean).join(' · ')}` : '', p.ram ? `• RAM: ${p.ram}` : '', ssd ? `• Storage: ${ssd} SSD` : '',
       p.screen ? `• Display: ${p.screen}` : '', p.keyboard ? `• Keyboard: ${p.keyboard}` : '',
-      gs.length ? `• Grades: ${gs.map((x) => `${x.letter}${p.grades[x.key].price ? ` ${cur()} ${fmt(p.grades[x.key].price)}` : ''}`).join(' | ')}` : '',
+      gs.length ? `• Grades: ${gs.map((x) => `${x.label}${p.grades[x.key].price ? ` ${cur()} ${fmt(p.grades[x.key].price)}` : ''}`).join(' | ')}` : '',
       `• Ready stock in Sharjah, UAE`,
       pageURL(p.slug),
     ].filter(Boolean).join('\n');
@@ -376,7 +376,7 @@
     // All grades side by side; the chosen grade's column is highlighted, so buyers see where the price difference comes from
     const tone = (t) => /original/i.test(t) ? 'ok' : /refinish|premium/i.test(t) ? 'ref' : /repaint|replace|chinese/i.test(t) ? 'chg' : 'na';
     const table = `<div class="cmp" style="--cols:${gs.length}">
-      <div class="cmp-h"><span></span>${gs.map((x) => `<button class="cmp-g ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}">Grade ${x.letter}<small>${x.label}</small></button>`).join('')}</div>
+      <div class="cmp-h"><span></span>${gs.map((x) => `<button class="cmp-g ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}">${x.label}</button>`).join('')}</div>
       ${COND.map(([k, l]) => `<div class="cmp-r"><b>${l}</b>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<span class="${x.key === gk ? 'on' : ''}"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || '<em>Ask</em>'}</span>`; }).join('')}</div>`).join('')}
       <div class="cmp-key"><span><i class="cdot ok"></i>Original</span><span><i class="cdot ref"></i>Refinished</span><span><i class="cdot chg"></i>Repainted / replaced</span></div>
     </div>`;
@@ -389,7 +389,7 @@
     // phone layout for the comparison: one small card per part, grades stacked inside (no squeezed columns)
     const tableM = `<div class="cmpm">${COND.map(([k, l]) => `<div class="cmpm-c"><div class="cmpm-h"><span class="cl-ic">${picOf(keyOf(k))}</span>${l}</div>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<button class="cmpm-r ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}"><span class="cmpm-g">${x.letter}</span><span class="cmpm-t"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || 'Ask'}</span></button>`; }).join('')}</div>`).join('')}</div>`;
     document.getElementById('condBox').innerHTML = `${PP.cmp ? table + tableM : list}
-      <button class="cmp-toggle" data-cmp>${PP.cmp ? `‹ Show Grade ${gi.letter} only` : `Compare all grades <span>A · B · C</span> ›`}</button>`;
+      <button class="cmp-toggle" data-cmp>${PP.cmp ? `‹ Show ${gi.label} only` : `Compare all conditions ›`}</button>`;
     ppBuy();
   }
 
@@ -402,7 +402,7 @@
       `Hello ${S.settings.companyName || 'CTG Click Shop UAE'}, I'd like a wholesale quotation for:`,
       `Model: ${title(p)}`,
       specLine(p) ? `Specs: ${specLine(p)}` : '',
-      `Condition: ${gi.label} — Grade ${gi.letter}`,
+      `Condition: ${gi.label}`,
       ...COND.map(([k, l]) => (g[k] ? `  ${l}: ${condCase(g[k])}` : '')),
       `Quantity: ${PP.qty} pcs`,
       g.price ? `Listed price: ${cur()} ${fmt(g.price)} per unit` : '',
@@ -426,7 +426,7 @@
       </div>
       <div class="note" style="margin-top:8px">Model, grade, condition and quantity are filled in for you. Final price is confirmed by quotation.</div>`;
     const st = document.getElementById('pdSticky');
-    if (st) st.innerHTML = `<div class="ps-info"><span class="ps-g ${PP.grade}">Grade ${gi.letter}</span><b>${g.price ? `${cur()} ${fmt(g.price)}<small> / unit</small>` : 'Price on WhatsApp'}</b><span class="ps-q">${fmt(PP.qty)} pcs</span></div>${href ? `<a class="btn ps-wa" target="_blank" rel="noopener" href="${esc(href)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>${g.price ? 'Enquire' : 'Get price'}</a>` : ''}`;
+    if (st) st.innerHTML = `<div class="ps-info"><span class="ps-g ${PP.grade}">${gi.label}</span><b>${g.price ? `${cur()} ${fmt(g.price)}<small> / unit</small>` : 'Price on WhatsApp'}</b><span class="ps-q">${fmt(PP.qty)} pcs</span></div>${href ? `<a class="btn ps-wa" target="_blank" rel="noopener" href="${esc(href)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>${g.price ? 'Enquire' : 'Get price'}</a>` : ''}`;
   }
 
   // ---------- image lightbox (photos only) ----------
