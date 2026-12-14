@@ -63,18 +63,21 @@
     "slug": "dell-latitude-5420",
     "brand": "Dell",
     "series": "Dell Latitude",
-    "model": "Latitude 5420",
-    "processor": "Intel Core i7 11th Gen",
+    "model": "Latitude 5320",
+    "processor": "Intel Core i5 11th Gen",
     "ram": "16GB",
     "ssd": "256GB",
-    "screen": "14\" FHD",
+    "screen": "13.3\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
-    "videos": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=DEJF3RIjRZk"
+    ],
+    "videoDate": "",
     "grades": {
       "excellent": {
-        "enabled": true,
+        "enabled": false,
         "price": 0,
         "stock": 0,
         "moq": 5,
@@ -85,7 +88,7 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 0,
+        "price": 700,
         "stock": 0,
         "moq": 5,
         "topCover": "Premium refinished top cover",
@@ -95,7 +98,7 @@
       },
       "good": {
         "enabled": true,
-        "price": 0,
+        "price": 650,
         "stock": 0,
         "moq": 5,
         "topCover": "Repainted",
@@ -106,9 +109,9 @@
     },
     "featured": true,
     "active": true,
-    "sample": false,
+    "sample": true,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-13T11:02:50.266Z"
+    "updatedAt": "2026-12-14T18:44:32.271Z"
   },
   {
     "id": "s00000000003",
