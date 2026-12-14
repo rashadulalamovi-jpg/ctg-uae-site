@@ -838,8 +838,38 @@ footer.ft .ft-map:hover { color: #b3121a; }
 .zoom { isolation: isolate; }
 
 /* ===== product page: price on the first screen ===== */
-/* price box sits right under the grade cards; on desktop the photo never grows taller than the screen allows */
-#buyBox { margin-bottom: 6px; }
+/* on desktop the photo never grows taller than the screen allows */
 @media (min-width: 901px) {
   .gal-stage .media-main, .pd .gal-stage .media-main { max-height: max(300px, calc(100vh - 290px)); }
+}
+/* desktop, ordinary laptop heights: tighter right column so price + Enquiry sit on the first screen (same design, smaller spacing) */
+@media (min-width: 901px) and (max-height: 1000px) {
+  .pd-right { padding: 16px 20px; }
+  .pd-badges { margin-bottom: 8px; }
+  .pd-h2 { font-size: 19px; margin: 2px 0 8px; }
+  .gopt { padding: 8px 8px 7px; gap: 3px; }
+  .gopt .star { width: 22px; height: 22px; font-size: 11.5px; }
+  .gopt .radio { top: 7px; left: 7px; }
+  .cl-r { padding: 6px 12px; gap: 10px; }
+  .cl-ic { width: 28px; height: 28px; border-radius: 8px; }
+  .cl-ic svg { width: 16px; height: 16px; }
+  .cl-p { padding: 4px 10px; font-size: 12.5px; }
+  .pd-right .pd-h2 + #condBox, #condBox { margin-bottom: 10px; }
+  .pbox2 { padding: 12px 16px; }
+  .pb-price { font-size: 30px; }
+  .pb-chips { margin-top: 8px; }
+  .pb-tot { margin-top: 8px; padding-top: 8px; }
+  .pb-tot b { font-size: 18px; }
+  #buyBox .buyrow { margin-top: 10px; }
+  .buybtn.wabtn { padding-top: 7px; padding-bottom: 7px; }
+  .buyrow .stepper button { height: 38px; }
+  .pd-badges > * { padding-top: 4px; padding-bottom: 4px; }
+  .pd-h2 { font-size: 18px; margin: 0 0 6px; }
+  .gopt .gl { font-size: 13px; }
+  .cl-r { padding: 4px 12px; }
+  .cmp-toggle { margin: 6px 0 10px; }
+  .pbox2 { padding: 10px 16px; }
+  .pb-chips span { padding: 3px 8px; }
+  #buyBox .buyrow { margin-top: 8px; }
+  .buybtn.wabtn { padding-top: 5px; padding-bottom: 5px; }
 }

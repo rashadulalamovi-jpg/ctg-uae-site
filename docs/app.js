@@ -233,9 +233,9 @@
           ${gs.length ? `
           <h2 class="pd-h2">Choose Condition</h2>
           <div class="gopts" id="gcards" style="grid-template-columns:repeat(${gs.length},1fr)"></div>
-          <div id="buyBox"></div>
           <h2 class="pd-h2">Condition Details</h2>
-          <div id="condBox"></div>` : `
+          <div id="condBox"></div>
+          <div id="buyBox"></div>` : `
           <h2 class="pd-h2">Condition &amp; price on request</h2>
           <p class="muted">Grades for this model are being updated. Ask us on WhatsApp for the current lot.</p>
           <a class="btn accent block" target="_blank" rel="noopener" href="${esc(waLink(`Hello, I'm interested in ${title(p)}. Please share available grades, price and quantity.`) || '#')}">Ask on WhatsApp</a>`}
