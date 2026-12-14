@@ -62,7 +62,7 @@
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
   // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
   const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
-  const imgSrc = (u, w = 1600) => { const id = driveId(u); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w${w}` : u; };
+  const imgSrc = (u, w = 1600) => { const id = driveId(u); return id ? `https://lh3.googleusercontent.com/d/${id}=w${w}` : u; };
   const thumbOf = (p) => (p.images && p.images[0] && imgSrc(p.images[0], 600)) || ((p.videos || []).map(ytId).find(Boolean) ? `https://i.ytimg.com/vi/${(p.videos || []).map(ytId).find(Boolean)}/hqdefault.jpg` : '');
 
   function setWaLinks() {
@@ -78,7 +78,7 @@
   function card(p) {
     const mp = minPrice(p);
     const yt = (p.videos || []).map(ytId).find(Boolean);
-    const img = (p.images && p.images[0] && imgSrc(p.images[0], 800)) || '';
+    const img = (p.images && p.images[0] && imgSrc(p.images[0], 600)) || '';
     const href = `#/p/${esc(p.slug)}`;
     const chips = [...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean);
     const gs = enabledGrades(p);
@@ -88,7 +88,7 @@
     let media;
     const nImg = (p.images || []).length; const fd = filmed(p);
     if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Real lot video</span>`;
-    else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy">`;
+    else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">`;
     else media = `<span class="ph2"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="32" height="21" rx="2.5"/><path d="M3 28h42l-3-4H6z"/></svg><b>${esc(p.brand || '')}</b><small>Lot photos &amp; video soon</small></span>`;
     const gchips = gs.map((g) => { const s = p.grades[g.key].stock || 0; return `<span class="gch ${g.key}" title="${g.label} — Grade ${g.letter}">${g.letter}${s ? `<em>${fmt(s)} pcs</em>` : ''}</span>`; }).join('');
     const moqs = gs.map((g) => p.grades[g.key].moq || 0).filter(Boolean);
@@ -340,13 +340,16 @@
     const yt = c.kind === 'video' && ytId(c.u);
     // YouTube: our own poster + play button first (no YouTube title / "Watch on YouTube" bar); the player loads and starts on click
     box.innerHTML = yt ? `<button class="yt-poster" data-ytplay="${yt}" aria-label="Play lot video"><img src="https://i.ytimg.com/vi/${yt}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${yt}/hqdefault.jpg'" alt=""><span class="yt-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="yt-cap">Watch lot video</span></button>`
-      : c.kind === 'video' ? `<video src="${esc(c.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(imgSrc(c.u, 1600))}" alt="${esc(title(PP.p))}">`;
-    if (c.kind === 'image') box.innerHTML = `<button class="zoom" data-zoom aria-label="View full size"><span class="zbg" style="background-image:url('${esc(imgSrc(c.u, 300))}')"></span>${box.innerHTML}<span class="zoom-ic">⤢</span></button>`;
+      : c.kind === 'video' ? `<video src="${esc(c.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(imgSrc(c.u, mainW()))}" alt="${esc(title(PP.p))}" fetchpriority="high" decoding="async">`;
+    if (c.kind === 'image') box.innerHTML = `<button class="zoom" data-zoom aria-label="View full size"><span class="zbg" style="background-image:url('${esc(imgSrc(c.u, 200))}')"></span>${box.innerHTML}<span class="zoom-ic">⤢</span></button>`;
     const k = document.getElementById('galKind'); if (k) k.textContent = c.kind === 'video' ? '▶ Lot video' : 'Photo';
     const n = document.getElementById('galCount'); if (n) n.textContent = `${PP.mi + 1} / ${m.length}`;
-    th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''} ${x.kind}" data-mi="${i}" aria-label="${x.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}">${x.kind === 'video' ? (ytId(x.u) ? `<img src="https://i.ytimg.com/vi/${ytId(x.u)}/mqdefault.jpg" alt="">` : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video>`) + '<span class="play">▶</span><span class="tag">VIDEO</span>' : `<img src="${esc(imgSrc(x.u, 300))}" alt="" loading="lazy">`}</button>`).join('') : '';
+    th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''} ${x.kind}" data-mi="${i}" aria-label="${x.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}">${x.kind === 'video' ? (ytId(x.u) ? `<img src="https://i.ytimg.com/vi/${ytId(x.u)}/mqdefault.jpg" alt="">` : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video>`) + '<span class="play">▶</span><span class="tag">VIDEO</span>' : `<img src="${esc(imgSrc(x.u, 200))}" alt="" decoding="async">`}</button>`).join('') : '';
     const on = th.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // warm the next and previous photos so swiping feels instant
+    [1, -1, 2].forEach((d) => { const x = m[(PP.mi + d + m.length) % m.length]; if (x && x.kind === 'image') { const im = new Image(); im.decoding = 'async'; im.src = imgSrc(x.u, mainW()); } });
   }
+  function mainW() { const b = document.getElementById('mediaMain'); const w = (b && b.clientWidth) || window.innerWidth; return Math.min(1600, Math.max(400, Math.ceil(w * (window.devicePixelRatio || 1) / 200) * 200)); }
 
   function ppGrade() {
     const p = PP.p; const gk = PP.grade; if (!gk) return;
