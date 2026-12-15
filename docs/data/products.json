@@ -1,5 +1,60 @@
 [
   {
+    "id": "0cecc4f7de27",
+    "slug": "hp-probook-440-g7",
+    "brand": "HP",
+    "series": "HP ProBook",
+    "model": "ProBook 440 G7",
+    "processor": "Intel Core i5 10th Gen",
+    "ram": "8GB",
+    "ssd": "256GB",
+    "screen": "14\"FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=vELNUFyW75k"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 700,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 680,
+        "stock": 99,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T14:44:58.039Z",
+    "updatedAt": "2026-12-15T14:44:58.039Z"
+  },
+  {
     "id": "cdf1311b0152",
     "slug": "hp-zbook-firefly-14-g8",
     "brand": "HP",
