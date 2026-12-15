@@ -1,5 +1,64 @@
 [
   {
+    "id": "565d9e3cf9ca",
+    "slug": "dell-optiplex-7070-barebone-only",
+    "brand": "Dell",
+    "series": "Mini PC",
+    "model": "OptiPlex 7070 – Barebone Only",
+    "processor": "",
+    "ram": "",
+    "ssd": "",
+    "screen": "",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [
+      "https://drive.google.com/file/d/1ZYLvpZZUI7RmpEtCYdjmhu8Eq9rU9Pkb/view",
+      "https://drive.google.com/file/d/1bWLNGoLWx3fBUtjNdtHR19Zg9DX-FBt3/view",
+      "https://drive.google.com/file/d/146jKVHDdnuLoAX1G8PF2q7N8Y_QLiHzk/view"
+    ],
+    "videos": [
+      "https://www.youtube.com/watch?v=uDYCEfBRovA"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": false,
+    "sample": false,
+    "createdAt": "2026-12-15T16:08:04.610Z",
+    "updatedAt": "2026-12-15T16:08:04.610Z"
+  },
+  {
     "id": "bb7c1852c29c",
     "slug": "lenovo-lenovo-t495s",
     "brand": "Lenovo",
