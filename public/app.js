@@ -59,6 +59,20 @@
   const specLine = (p) => [p.processor, [p.ram, ssdText(p.ssd)].filter(Boolean).join(' / '), p.screen].filter(Boolean).join(' · ');
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
   const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
+  // WhatsApp enquiry text (WhatsApp shows *text* as bold). qty empty -> "___" for the buyer to fill in
+  const enqText = (p, cond, price, qty) => [
+    `Hello ${S.settings.companyName || 'CTG Click Shop UAE'} 👋`,
+    "I'd like a quotation for:",
+    '',
+    `💻 *${title(p)}*`,
+    [p.processor, p.ram, ssdText(p.ssd)].filter(Boolean).length ? `⚙️ ${[p.processor, p.ram, ssdText(p.ssd)].filter(Boolean).join(' · ')}` : null,
+    cond ? `⭐ Condition: *${cond}*` : null,
+    price ? `💰 Listed: *${cur()} ${fmt(price)}* / unit` : '💰 Please share the wholesale price',
+    '',
+    `📦 Quantity: ${qty ? `*${fmt(qty)} pcs*` : '___ pcs'}`,
+    '',
+    `🔗 ${pageURL(p.slug)}`,
+  ].filter((x) => x !== null).join('\n');
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
   // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
   const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
@@ -85,7 +99,7 @@
     const chips = [...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean);
     const gs = enabledGrades(p);
     const best = gs.filter((g) => p.grades[g.key].price > 0).sort((a, b) => p.grades[a.key].price - p.grades[b.key].price)[0] || gs[0];
-    const msg = [`Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`, `Model: ${title(p)}`, chips.length ? `Specs: ${chips.join(' / ')}` : '', best ? `Grade: ${best.label}` : '', mp ? `Listed: ${cur()} ${fmt(mp)} per unit` : 'Please share the wholesale price.', 'Quantity: ', `Link: ${pageURL(p.slug)}`].filter(Boolean).join('\n');
+    const msg = enqText(p, best ? best.label : '', mp, 0);
     const wa = waLink(msg);
     let media;
     const fd = filmed(p);
@@ -417,17 +431,7 @@
     const moq = g.moq || 1; const max = g.stock || 0;
     PP.qty = Math.max(moq, max ? Math.min(PP.qty, max) : PP.qty);
     const total = g.price ? g.price * PP.qty : 0;
-    const msg = [
-      `Hello ${S.settings.companyName || 'CTG Click Shop UAE'}, I'd like a wholesale quotation for:`,
-      `Model: ${title(p)}`,
-      specLine(p) ? `Specs: ${specLine(p)}` : '',
-      `Condition: ${gi.label}`,
-      ...COND.map(([k, l]) => (g[k] ? `  ${l}: ${condCase(g[k])}` : '')),
-      `Quantity: ${PP.qty} pcs`,
-      g.price ? `Listed price: ${cur()} ${fmt(g.price)} per unit` : '',
-      `Link: ${pageURL(p.slug)}`,
-      'Please confirm availability and final price.',
-    ].filter(Boolean).join('\n');
+    const msg = enqText(p, gi.label, g.price, PP.qty);
     const href = waLink(msg);
     document.getElementById('buyBox').innerHTML = `${g.price ? `
       <div class="pbox2 ${PP.grade}">
