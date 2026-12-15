@@ -120,18 +120,21 @@
     "series": "Lenovo ThinkPad",
     "model": "ThinkPad T14 Gen 2",
     "processor": "Intel Core i5 11th Gen",
-    "ram": "16GB",
-    "ssd": "512GB",
+    "ram": "8GB",
+    "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
-    "videos": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=WVF_R24NDNY"
+    ],
+    "videoDate": "",
     "grades": {
       "excellent": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 800,
+        "stock": 100,
         "moq": 5,
         "topCover": "Original factory finish",
         "cPanel": "Original factory finish",
@@ -140,8 +143,8 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 780,
+        "stock": 200,
         "moq": 5,
         "topCover": "Premium refinished top cover",
         "cPanel": "Original factory finish",
@@ -149,7 +152,7 @@
         "ramSsd": "Original pulled RAM and SSD"
       },
       "good": {
-        "enabled": true,
+        "enabled": false,
         "price": 0,
         "stock": 0,
         "moq": 5,
@@ -163,7 +166,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-13T11:02:50.266Z"
+    "updatedAt": "2026-12-15T13:40:57.856Z"
   },
   {
     "id": "s00000000004",
