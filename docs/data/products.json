@@ -4,7 +4,7 @@
     "slug": "lenovo-lenovo-thinkpad-t14",
     "brand": "Lenovo",
     "series": "Lenovo ThinkPad",
-    "model": "Lenovo ThinkPad T14",
+    "model": "Lenovo ThinkPad T14 Gen 1",
     "processor": "Intel Core i5 10th Gen",
     "ram": "8GB",
     "ssd": "256GB",
@@ -52,7 +52,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:55:51.189Z",
-    "updatedAt": "2026-12-15T14:55:58.193Z"
+    "updatedAt": "2026-12-15T14:56:45.422Z"
   },
   {
     "id": "101734983ede",
