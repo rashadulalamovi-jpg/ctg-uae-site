@@ -1,5 +1,62 @@
 [
   {
+    "id": "a281c2585c8a",
+    "slug": "lenovo-thinkcentre-m710q-barebone-only",
+    "brand": "Lenovo",
+    "series": "Mini PC",
+    "model": "ThinkCentre M710q – Barebone Only",
+    "processor": "Intel 8th Gen",
+    "ram": "",
+    "ssd": "",
+    "screen": "",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [
+      "https://drive.google.com/file/d/1Am3wSffSqnHUhCHt6e9BMHw2odn3UEE-/view"
+    ],
+    "videos": [
+      "https://www.youtube.com/watch?v=K_srtOBSDdk"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 120,
+        "stock": 500,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T16:33:14.638Z",
+    "updatedAt": "2026-12-15T16:33:14.638Z"
+  },
+  {
     "id": "565d9e3cf9ca",
     "slug": "dell-optiplex-7070-barebone-only",
     "brand": "Dell",
