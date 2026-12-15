@@ -1,5 +1,60 @@
 [
   {
+    "id": "bf96cd847368",
+    "slug": "hp-elitebook-840-g6",
+    "brand": "HP",
+    "series": "HP EliteBook",
+    "model": "EliteBook 840 G6",
+    "processor": "Intel Core i5 8th Gen",
+    "ram": "8GB",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=PoJzU8zhIak"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 620,
+        "stock": 300,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 590,
+        "stock": 200,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T15:02:42.141Z",
+    "updatedAt": "2026-12-15T15:02:42.141Z"
+  },
+  {
     "id": "27a30ffc490c",
     "slug": "dell-latitude-5400",
     "brand": "Dell",
