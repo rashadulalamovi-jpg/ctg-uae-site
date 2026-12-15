@@ -1,5 +1,60 @@
 [
   {
+    "id": "bb7c1852c29c",
+    "slug": "lenovo-lenovo-t495s",
+    "brand": "Lenovo",
+    "series": "Lenovo ThinkPad",
+    "model": "Lenovo T495s",
+    "processor": "AMD Ryzen 5 3000 Series",
+    "ram": "16GB",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=p1Ppltv5b5o"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 600,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 560,
+        "stock": 300,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T15:43:04.979Z",
+    "updatedAt": "2026-12-15T15:43:04.979Z"
+  },
+  {
     "id": "e8dd660db62c",
     "slug": "hp-probook-445-g7",
     "brand": "HP",
