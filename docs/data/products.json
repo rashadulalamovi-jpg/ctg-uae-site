@@ -7,10 +7,10 @@
     "model": "Zbook Firefly 14 G8",
     "processor": "Intel Core i7 11th Gen",
     "ram": "8GB",
-    "ssd": "256GB",
+    "ssd": "256GB - 4GB NVIDIA Graphics",
     "screen": "14\" FHD",
     "keyboard": "US English",
-    "notes": "4GB NVIDIA Dedicated Graphics",
+    "notes": "4GB NVIDIA Graphics",
     "images": [],
     "videos": [
       "https://www.youtube.com/watch?v=wA8f5adxPXE"
@@ -52,7 +52,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:36:08.744Z",
-    "updatedAt": "2026-12-15T14:36:08.744Z"
+    "updatedAt": "2026-12-15T14:38:10.384Z"
   },
   {
     "id": "90661055bf44",
