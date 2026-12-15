@@ -181,15 +181,20 @@
   };
   function parseCpu(s) {
     s = (s || '').trim();
-    let m = /^Intel\s+(Core i[3579]|Core Ultra [579]|Celeron|Pentium)\s*(.*)$/i.exec(s);
+    // generation only, no Core i3/i5 (e.g. barebone without processor): "Intel 8th Gen", "AMD Ryzen 5000 Series"
+    let m = /^Intel\s+(\d+th Gen|Series [12])$/i.exec(s);
+    if (m) return { brand: 'intel', tier: '', gen: m[1].replace(/gen$/i, 'Gen'), extra: '' };
+    m = /^AMD\s+Ryzen\s+(\d{4} Series|AI 300 Series)$/i.exec(s);
+    if (m) return { brand: 'amd', tier: '', pro: false, gen: m[1], extra: '' };
+    m = /^Intel\s+(Core i[3579]|Core Ultra [579]|Celeron|Pentium)\s*(.*)$/i.exec(s);
     if (m) { const t = CPU.intel.tiers.find((x) => x.toLowerCase() === m[1].toLowerCase()) || m[1]; return { brand: 'intel', tier: t, gen: m[2].trim(), extra: '' }; }
-    m = /^AMD\s+(Ryzen [3579])\s*(PRO)?\s*(.*)$/i.exec(s);
+    m = /^AMD\s+(Ryzen [3579])\b\s*(PRO)?\s*(.*)$/i.exec(s);
     if (m) return { brand: 'amd', tier: m[1].replace(/^ryzen/i, 'Ryzen'), pro: !!m[2], gen: m[3].trim(), extra: '' };
     return { brand: s ? 'other' : 'intel', tier: '', gen: '', extra: s };
   }
   function cpuString(c) {
     if (c.brand === 'other') return c.extra.trim();
-    if (!c.tier) return '';
+    if (!c.tier) return c.gen ? (c.brand === 'intel' ? `Intel ${c.gen}` : `AMD Ryzen${c.pro ? ' PRO' : ''} ${c.gen}`) : '';
     return c.brand === 'intel' ? `Intel ${c.tier}${c.gen ? ` ${c.gen}` : ''}` : `AMD ${c.tier}${c.pro ? ' PRO' : ''}${c.gen ? ` ${c.gen}` : ''}`;
   }
   function cpuPicker(value) {
@@ -197,7 +202,7 @@
     const B = CPU[c.brand];
     const gens = c.brand === 'intel' && /Ultra/.test(c.tier) ? B.ultraGens : (B.gens || []);
     const opt = (list, cur, ph) => `<option value="">${ph}</option>${list.map((x) => `<option ${x === cur ? 'selected' : ''}>${x}</option>`).join('')}${cur && !list.includes(cur) ? `<option selected>${esc(cur)}</option>` : ''}`;
-    return `<label class="f">Processor <span class="bn">Intel হলে Generation, Ryzen হলে Series বাছুন</span></label>
+    return `<label class="f">Processor <span class="bn">Intel হলে Generation, Ryzen হলে Series বাছুন · Barebone হলে শুধু Generation বাছলেই হবে</span></label>
       <div class="cpu-grid">
         <select data-cpu="brand">${Object.entries(CPU).map(([k, v]) => `<option value="${k}" ${k === c.brand ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
         ${c.brand === 'other' ? `<input data-cpu="extra" value="${esc(c.extra)}" placeholder="যেমন Apple M1, Intel Xeon W-10855M" style="grid-column:span 2">` : `
