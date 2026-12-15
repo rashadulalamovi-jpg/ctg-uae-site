@@ -5,7 +5,7 @@
     "brand": "Dell",
     "series": "Mini PC",
     "model": "OptiPlex 7070 – Barebone Only",
-    "processor": "",
+    "processor": "Intel 8th Gen",
     "ram": "",
     "ssd": "",
     "screen": "",
@@ -56,7 +56,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T16:08:04.610Z",
-    "updatedAt": "2026-12-15T16:17:26.407Z"
+    "updatedAt": "2026-12-15T16:17:40.556Z"
   },
   {
     "id": "bb7c1852c29c",
