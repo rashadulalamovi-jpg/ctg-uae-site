@@ -1,5 +1,60 @@
 [
   {
+    "id": "fd66acff8128",
+    "slug": "microsoft-surface-laptop-3-copy",
+    "brand": "Microsoft",
+    "series": "Microsoft Surface",
+    "model": "Surface Laptop 3 (copy)",
+    "processor": "Intel Core i5 10th Gen",
+    "ram": "8GB",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=sKdl8g8PQLg"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 750,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 700,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T17:09:56.909Z",
+    "updatedAt": "2026-12-15T17:09:56.909Z"
+  },
+  {
     "id": "52bde5674861",
     "slug": "microsoft-laptop-3",
     "brand": "Microsoft",
