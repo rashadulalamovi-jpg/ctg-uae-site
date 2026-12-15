@@ -37,6 +37,12 @@ def build():
     (DOCS / ".nojekyll").write_text("")
     # custom domain for GitHub Pages (DNS: CNAME uae -> rashadulalamovi-jpg.github.io at Namecheap)
     (DOCS / "CNAME").write_text("uae.ctgclickshop.com\n")
+    # old-style links (/stock?series=..., /p/<slug>) would hit GitHub's 404; send them to the matching hash route instead
+    (DOCS / "404.html").write_text(
+        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>CTG Click Shop UAE</title>'
+        '<script>(function(){var l=location,p=l.pathname.replace(/\\/index\\.html$/,"/");'
+        'l.replace(l.origin+"/#"+(p==="/"?"/":p)+l.search);})();</script>'
+        '</head><body><a href="/">CTG Click Shop UAE</a></body></html>\n', encoding="utf-8")
 
     # ---- index.html ----
     h = (PUB / "index.html").read_text(encoding="utf-8")
