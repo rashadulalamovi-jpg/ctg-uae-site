@@ -20,7 +20,7 @@
     "videoDate": "",
     "grades": {
       "excellent": {
-        "enabled": true,
+        "enabled": false,
         "price": 120,
         "stock": 500,
         "moq": 5,
@@ -30,9 +30,9 @@
         "ramSsd": "Original pulled RAM and SSD"
       },
       "very_good": {
-        "enabled": false,
-        "price": 0,
-        "stock": 0,
+        "enabled": true,
+        "price": 120,
+        "stock": 300,
         "moq": 5,
         "topCover": "Premium refinished top cover",
         "cPanel": "Original factory finish",
@@ -54,7 +54,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T16:33:14.638Z",
-    "updatedAt": "2026-12-15T16:33:14.638Z"
+    "updatedAt": "2026-12-15T16:33:40.053Z"
   },
   {
     "id": "565d9e3cf9ca",
