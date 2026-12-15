@@ -1,5 +1,60 @@
 [
   {
+    "id": "f329eb3fe70b",
+    "slug": "hp-hp-elitebook-845-g7",
+    "brand": "HP",
+    "series": "HP EliteBook",
+    "model": "HP EliteBook 845 G7",
+    "processor": "AMD Ryzen 5 5000 Series",
+    "ram": "8GB",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=lDdwGi1SQGU"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 850,
+        "stock": 150,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 820,
+        "stock": 300,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T15:23:13.638Z",
+    "updatedAt": "2026-12-15T15:23:13.638Z"
+  },
+  {
     "id": "146626ca0a56",
     "slug": "hp-elitebook-645-g9",
     "brand": "HP",
