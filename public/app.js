@@ -125,10 +125,26 @@
   }
 
   // ---------- pages ----------
+  // Home: one row per series (every product shown); lots with photos first, then most quantity. Rows scroll sideways.
+  const hasPhoto = (p) => (p.images || []).length > 0;
+  function seriesRows() {
+    const rows = seriesList().filter((x) => x.n).sort((a, b) => b.n - a.n);
+    const arr = (d, dir) => `<button type="button" class="rs-arr ${dir}" data-rs="${dir === 'l' ? -1 : 1}" aria-label="${dir === 'l' ? 'Previous' : 'More'} lots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    return rows.map((x) => {
+      const list = S.products.filter((p) => p.series === x.name).sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || (totalStock(b) - totalStock(a)));
+      const mins = list.map(minPrice).filter((v) => v > 0); const from = mins.length ? Math.min(...mins) : 0;
+      const href = `/stock?series=${encodeURIComponent(x.name)}`;
+      return `<section class="block srow">
+        <div class="srow-h"><span class="srow-ic">${catIcon(x.name)}</span><h2>${esc(x.name)}</h2><span class="srow-n">${x.n} model${x.n > 1 ? 's' : ''}</span>${from ? `<span class="srow-from">from <b>${cur()} ${fmt(from)}</b></span>` : ''}<a href="${href}" data-link>See all →</a></div>
+        <div class="rail-in">${arr('15 5l-7 7 7 7', 'l')}<div class="rail">${list.map(card).join('')}</div>${arr('9 5l7 7-7 7', 'r')}</div>
+      </section>`;
+    }).join('');
+  }
+  function railArrows(r) { const box = r.parentElement; const max = r.scrollWidth - r.clientWidth; box.classList.toggle('can-l', r.scrollLeft > 4); box.classList.toggle('can-r', r.scrollLeft < max - 4); }
+  function railsInit() { document.querySelectorAll('.rail').forEach((r) => { r.addEventListener('scroll', () => railArrows(r), { passive: true }); railArrows(r); }); }
+
   function home() {
     const s = S.settings;
-    const featured = S.products.filter((p) => p.featured);
-    const latest = [...S.products].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     return `
     <div class="hero"><div class="wrap">
       <h1>Wholesale Business Laptops in Sharjah, UAE</h1>
@@ -148,8 +164,7 @@
         <div class="cats">${seriesList().map((x) => `<a class="cat" href="/stock?series=${encodeURIComponent(x.name)}" data-link><span class="cat-ic">${catIcon(x.name)}</span><span class="cat-tx"><b>${esc(x.name)}</b><small>${x.n ? `${x.n} lot${x.n > 1 ? 's' : ''} ready` : catSub(x.name)}</small></span>${x.n ? `<span class="cat-n">${x.n}</span>` : ''}</a>`).join('')}</div>
       </section>
       ${s.spotlight && s.spotlight.enabled && s.spotlight.title ? `<section class="block"><div class="spot"><div><div class="tag">✦ Spotlight</div><b>${esc(s.spotlight.title)}</b><div class="muted">${esc(s.spotlight.text)}</div></div></div></section>` : ''}
-      ${featured.length ? `<section class="block"><div class="head"><h2>Featured stock</h2><a href="/stock" data-link>See all →</a></div>${grid(featured.slice(0, 8))}</section>` : ''}
-      <section class="block"><div class="head"><h2>Latest updates</h2><a href="/stock" data-link>See all →</a></div>${grid(latest.slice(0, 12))}</section>
+      ${seriesRows()}
       <section class="block">
         <div class="spot" style="border-left-color:var(--g-verygood)"><div style="flex:1"><div class="tag" style="color:var(--g-verygood)">Can't find your model?</div><b>Send a sourcing request — model, specs and quantity.</b><div class="muted">We check our supply and come back with stock and a quotation.</div></div><a class="btn" href="/sourcing" data-link>Request</a></div>
       </section>
@@ -550,7 +565,7 @@
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
     document.getElementById('nav').classList.remove('open');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
-    catBar();
+    catBar(); railsInit();
     setWaLinks(); enqBar(path === '/' || path === '/stock'); if (typeof onScroll === 'function') onScroll();
     const nc = document.getElementById('navCount'); if (nc) { const n = S.products.length; nc.hidden = !n; nc.innerHTML = `<i></i>${n}`; nc.title = `${n} lot${n === 1 ? '' : 's'} in stock`; }
   }
@@ -573,7 +588,7 @@
     }, { passive: false });
     catArrows();
   }
-  window.addEventListener('resize', catArrows);
+  window.addEventListener('resize', () => { catArrows(); document.querySelectorAll('.rail').forEach(railArrows); });
   let enqShow = false;
   function enqBar(show) {
     if (show !== undefined) enqShow = show;
@@ -623,6 +638,8 @@
     }
     if (e.target.closest('[data-enqclear]')) { ENQ.clear(); saveEnq(); document.querySelectorAll('[data-pick].on').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', false); b.querySelector('.pk-t').textContent = 'Select'; }); enqBar(); return; }
     if (e.target.closest('[data-more]')) { document.getElementById('seriesPills').classList.add('show-more'); e.target.closest('[data-more]').remove(); catArrows(); return; }
+    const ra = e.target.closest('[data-rs]');
+    if (ra) { const r = ra.parentElement.querySelector('.rail'); const c = r && r.querySelector('.card'); if (r) r.scrollBy({ left: +ra.dataset.rs * Math.max(c ? c.offsetWidth + 14 : 200, r.clientWidth - (c ? c.offsetWidth : 0)), behavior: 'smooth' }); return; }
     const ca = e.target.closest('[data-cs]');
     if (ca) { const sp = document.getElementById('seriesPills'); if (sp) sp.scrollBy({ left: +ca.dataset.cs * Math.max(160, sp.clientWidth * 0.7), behavior: 'smooth' }); return; }
     const gb = e.target.closest('[data-grade]');
