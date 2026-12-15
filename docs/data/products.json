@@ -1,5 +1,58 @@
 [
   {
+    "id": "27a30ffc490c",
+    "slug": "dell-latitude-5400",
+    "brand": "Dell",
+    "series": "Dell Latitude",
+    "model": "Latitude 5400",
+    "processor": "Intel Core i5 8th Gen",
+    "ram": "8GB",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 500,
+        "stock": 200,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T14:59:09.136Z",
+    "updatedAt": "2026-12-15T14:59:09.136Z"
+  },
+  {
     "id": "f69a70adfb97",
     "slug": "lenovo-lenovo-thinkpad-t14",
     "brand": "Lenovo",
