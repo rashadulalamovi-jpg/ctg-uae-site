@@ -132,13 +132,12 @@
     const arr = (d, dir) => `<button type="button" class="rs-arr ${dir}" data-rs="${dir === 'l' ? -1 : 1}" aria-label="${dir === 'l' ? 'Previous' : 'More'} lots"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     return rows.map((x) => {
       const list = S.products.filter((p) => p.series === x.name).sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || (totalStock(b) - totalStock(a)));
-      const pcs = list.reduce((t, p) => t + totalStock(p), 0);
       const mins = list.map(minPrice).filter((v) => v > 0); const from = mins.length ? Math.min(...mins) : 0;
       const href = `/stock?series=${encodeURIComponent(x.name)}`;
       return `<section class="block srow">
         <div class="srow-h"><span class="srow-ic">${catIcon(x.name)}</span>
           <h2>${esc(x.name)}</h2>
-          <div class="srow-m"><span><b>${x.n}</b> model${x.n > 1 ? 's' : ''}</span>${pcs ? `<span><b>${fmt(pcs)}</b> pcs</span>` : ''}${from ? `<span class="pr">from <b>${cur()} ${fmt(from)}</b></span>` : ''}</div>
+          <div class="srow-m"><span><b>${x.n}</b> model${x.n > 1 ? 's' : ''}</span>${from ? `<span class="pr">from <b>${cur()} ${fmt(from)}</b></span>` : ''}</div>
           <a class="srow-all" href="${href}" data-link>See all ${x.n}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="rail-in">${arr('15 5l-7 7 7 7', 'l')}<div class="rail">${list.map(card).join('')}</div>${arr('9 5l7 7-7 7', 'r')}</div>
       </section>`;
