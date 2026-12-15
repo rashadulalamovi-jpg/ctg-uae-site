@@ -4,9 +4,9 @@
     "slug": "microsoft-surface-laptop-3-copy",
     "brand": "Microsoft",
     "series": "Microsoft Surface",
-    "model": "Surface Laptop 3 (copy)",
+    "model": "Surface Laptop 3",
     "processor": "Intel Core i5 10th Gen",
-    "ram": "8GB",
+    "ram": "16GB",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
@@ -19,7 +19,7 @@
     "grades": {
       "excellent": {
         "enabled": true,
-        "price": 750,
+        "price": 850,
         "stock": 100,
         "moq": 5,
         "topCover": "Original factory finish",
@@ -29,7 +29,7 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 700,
+        "price": 820,
         "stock": 100,
         "moq": 5,
         "topCover": "Premium refinished top cover",
@@ -52,7 +52,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T17:09:56.909Z",
-    "updatedAt": "2026-12-15T17:09:56.909Z"
+    "updatedAt": "2026-12-15T17:10:56.702Z"
   },
   {
     "id": "52bde5674861",
