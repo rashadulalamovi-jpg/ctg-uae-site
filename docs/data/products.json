@@ -4,7 +4,7 @@
     "slug": "microsoft-laptop-3",
     "brand": "Microsoft",
     "series": "Microsoft Surface",
-    "model": "Laptop 3",
+    "model": "Surface Laptop 3",
     "processor": "Intel Core i5 10th Gen",
     "ram": "8GB",
     "ssd": "256GB",
@@ -52,7 +52,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T17:07:09.344Z",
-    "updatedAt": "2026-12-15T17:07:45.435Z"
+    "updatedAt": "2026-12-15T17:08:59.920Z"
   },
   {
     "id": "a281c2585c8a",
