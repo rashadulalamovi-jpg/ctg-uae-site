@@ -133,7 +133,7 @@
     return rows.map((x) => {
       const list = S.products.filter((p) => p.series === x.name).sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || (totalStock(b) - totalStock(a)));
       const mins = list.map(minPrice).filter((v) => v > 0); const from = mins.length ? Math.min(...mins) : 0;
-      const href = `/stock?series=${encodeURIComponent(x.name)}`;
+      const href = `${STATIC ? '#' : ''}/stock?series=${encodeURIComponent(x.name)}`;
       return `<section class="block srow">
         <div class="srow-h"><span class="srow-ic">${catIcon(x.name)}</span>
           <h2>${esc(x.name)}</h2>
