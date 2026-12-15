@@ -1,5 +1,60 @@
 [
   {
+    "id": "a651efb1fa81",
+    "slug": "microsoft-surface-laptop-4",
+    "brand": "Microsoft",
+    "series": "Microsoft Surface",
+    "model": "Surface Laptop 4",
+    "processor": "Intel Core i7 11th Gen",
+    "ram": "16GB",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=VyVSmCInzLk"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 1250,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 1200,
+        "stock": 300,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T17:14:01.479Z",
+    "updatedAt": "2026-12-15T17:14:01.479Z"
+  },
+  {
     "id": "fd66acff8128",
     "slug": "microsoft-surface-laptop-3-copy",
     "brand": "Microsoft",
