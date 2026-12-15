@@ -190,7 +190,7 @@
         <select name="grade"><option value="">Any grade</option>${GRADES.map((g) => `<option value="${g.key}" ${g.key === grade ? 'selected' : ''}>${g.label}</option>`).join('')}</select>
         <select name="sort"><option value="new">Recommended</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
       </form>
-      <div class="cat-stick" id="catStick"><div class="pills scroll" id="seriesPills"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div></div>
+      <div class="cat-stick" id="catStick"><div class="cs-in"><button type="button" class="cs-arr l" data-cs="-1" aria-label="Previous categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pills scroll" id="seriesPills"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div><button type="button" class="cs-arr r" data-cs="1" aria-label="Next categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
       ${active.length ? `<div class="afilters"><span>${list.length} result${list.length === 1 ? '' : 's'}</span>${active.map(([t, o]) => `<a class="af" href="${qs(o)}" data-link>${esc(t)}<b aria-label="Remove">×</b></a>`).join('')}<a class="af-clear" href="/stock" data-link>Clear all</a></div>` : ''}
       ${grid(list)}
       <div class="src-band"><div><b>Can't find your model?</b><span>Tell us the model, specs and quantity. We source it and send a quotation with a lot video.</span></div><a class="btn" href="/sourcing" data-link>Send sourcing request</a></div>
@@ -550,9 +550,30 @@
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
     document.getElementById('nav').classList.remove('open');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
+    catBar();
     setWaLinks(); enqBar(path === '/' || path === '/stock'); if (typeof onScroll === 'function') onScroll();
     const nc = document.getElementById('navCount'); if (nc) { const n = S.products.length; nc.hidden = !n; nc.innerHTML = `<i></i>${n}`; nc.title = `${n} lot${n === 1 ? '' : 's'} in stock`; }
   }
+  // category bar: left/right arrows + edge fade when more categories are hidden; mouse wheel scrolls it sideways
+  function catArrows() {
+    const sp = document.getElementById('seriesPills'); if (!sp) return;
+    const box = sp.parentElement; const max = sp.scrollWidth - sp.clientWidth;
+    box.classList.toggle('can-l', sp.scrollLeft > 4); box.classList.toggle('can-r', sp.scrollLeft < max - 4);
+  }
+  function catBar() {
+    const sp = document.getElementById('seriesPills'); if (!sp) return;
+    const on = sp.querySelector('.pill.on:not(.vidpill)');
+    if (on && on.offsetLeft + on.offsetWidth > sp.clientWidth) sp.scrollLeft = on.offsetLeft - sp.clientWidth / 2 + on.offsetWidth / 2;
+    sp.addEventListener('scroll', catArrows, { passive: true });
+    sp.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || sp.scrollWidth <= sp.clientWidth) return;
+      const max = sp.scrollWidth - sp.clientWidth;
+      if ((e.deltaY < 0 && sp.scrollLeft <= 0) || (e.deltaY > 0 && sp.scrollLeft >= max)) return;
+      e.preventDefault(); sp.scrollLeft += e.deltaY;
+    }, { passive: false });
+    catArrows();
+  }
+  window.addEventListener('resize', catArrows);
   let enqShow = false;
   function enqBar(show) {
     if (show !== undefined) enqShow = show;
@@ -601,7 +622,9 @@
       enqBar(); return;
     }
     if (e.target.closest('[data-enqclear]')) { ENQ.clear(); saveEnq(); document.querySelectorAll('[data-pick].on').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', false); b.querySelector('.pk-t').textContent = 'Select'; }); enqBar(); return; }
-    if (e.target.closest('[data-more]')) { document.getElementById('seriesPills').classList.add('show-more'); e.target.closest('[data-more]').remove(); return; }
+    if (e.target.closest('[data-more]')) { document.getElementById('seriesPills').classList.add('show-more'); e.target.closest('[data-more]').remove(); catArrows(); return; }
+    const ca = e.target.closest('[data-cs]');
+    if (ca) { const sp = document.getElementById('seriesPills'); if (sp) sp.scrollBy({ left: +ca.dataset.cs * Math.max(160, sp.clientWidth * 0.7), behavior: 'smooth' }); return; }
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
     if (e.target.closest('[data-copyspec]') && PP) {

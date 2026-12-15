@@ -988,3 +988,23 @@ footer.ft .ft-map:hover { color: #b3121a; }
   .gsb-ck svg { width: 9px; height: 9px; }
 }
 @supports not (color: color-mix(in srgb, red 50%, blue)) { .gsb.on { background: var(--gt); } }
+
+/* Category bar: arrows to reach hidden categories */
+.cat-stick { --csbg: #f4f5f7; }
+.cat-stick.stuck { --csbg: #fff; }
+.cs-in { position: relative; }
+.cs-in::before, .cs-in::after { content: ""; position: absolute; top: 0; bottom: 0; width: 64px; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 1; }
+.cs-in::before { left: 0; background: linear-gradient(90deg, var(--csbg) 35%, transparent); }
+.cs-in::after { right: 0; background: linear-gradient(270deg, var(--csbg) 35%, transparent); }
+.cs-in.can-l::before, .cs-in.can-r::after { opacity: 1; }
+.cs-arr { position: absolute; top: 50%; z-index: 2; width: 38px; height: 38px; margin-top: -19px; border-radius: 50%; border: 1px solid var(--line, #e3e6eb); background: #fff; color: #14161a; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(17,18,22,.35); opacity: 0; pointer-events: none; transform: scale(.85); transition: opacity .2s, transform .2s, background .15s, color .15s; }
+.cs-arr svg { width: 18px; height: 18px; }
+.cs-arr.l { left: 0; }
+.cs-arr.r { right: 0; }
+.cs-in.can-l .cs-arr.l, .cs-in.can-r .cs-arr.r { opacity: 1; pointer-events: auto; transform: none; }
+.cs-arr:hover { background: var(--accent, #EC1B24); color: #fff; border-color: transparent; }
+@media (max-width: 760px) {
+  .cs-in::before, .cs-in::after { width: 44px; }
+  .cs-arr { width: 32px; height: 32px; margin-top: -16px; }
+  .cs-arr svg { width: 15px; height: 15px; }
+}
