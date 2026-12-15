@@ -4,7 +4,7 @@
     "slug": "hp-hp-elitebook-845-g7",
     "brand": "HP",
     "series": "HP EliteBook",
-    "model": "HP EliteBook 845 G7",
+    "model": "HP EliteBook 845 G8",
     "processor": "AMD Ryzen 5 5000 Series",
     "ram": "8GB",
     "ssd": "256GB",
@@ -52,7 +52,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:23:13.638Z",
-    "updatedAt": "2026-12-15T15:23:13.638Z"
+    "updatedAt": "2026-12-15T15:23:56.025Z"
   },
   {
     "id": "146626ca0a56",
