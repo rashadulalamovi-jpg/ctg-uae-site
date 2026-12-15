@@ -137,9 +137,8 @@
       const href = `/stock?series=${encodeURIComponent(x.name)}`;
       return `<section class="block srow">
         <div class="srow-h"><span class="srow-ic">${catIcon(x.name)}</span>
-          <div class="srow-t"><span class="srow-k">Series</span><h2>${esc(x.name)}</h2>
-            <div class="srow-m"><span><b>${x.n}</b> model${x.n > 1 ? 's' : ''}</span>${pcs ? `<span><b>${fmt(pcs)}</b> pcs ready</span>` : ''}</div></div>
-          ${from ? `<div class="srow-p"><small>From</small><b><em>${cur()}</em>${fmt(from)}</b><small>per unit</small></div>` : ''}
+          <h2>${esc(x.name)}</h2>
+          <div class="srow-m"><span><b>${x.n}</b> model${x.n > 1 ? 's' : ''}</span>${pcs ? `<span><b>${fmt(pcs)}</b> pcs</span>` : ''}${from ? `<span class="pr">from <b>${cur()} ${fmt(from)}</b></span>` : ''}</div>
           <a class="srow-all" href="${href}" data-link>See all ${x.n}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="rail-in">${arr('15 5l-7 7 7 7', 'l')}<div class="rail">${list.map(card).join('')}</div>${arr('9 5l7 7-7 7', 'r')}</div>
       </section>`;
