@@ -60,19 +60,22 @@
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
   const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
   // WhatsApp enquiry text (WhatsApp shows *text* as bold). qty empty -> "___" for the buyer to fill in
-  const enqText = (p, cond, price, qty) => [
-    `Hello ${S.settings.companyName || 'CTG Click Shop UAE'} 👋`,
-    "I'd like a quotation for:",
-    '',
-    `💻 *${title(p)}*`,
-    [p.processor, p.ram, ssdText(p.ssd)].filter(Boolean).length ? `⚙️ ${[p.processor, p.ram, ssdText(p.ssd)].filter(Boolean).join(' · ')}` : null,
-    cond ? `⭐ Condition: *${cond}*` : null,
-    price ? `💰 Listed: *${cur()} ${fmt(price)}* / unit` : '💰 Please share the wholesale price',
-    '',
-    `📦 Quantity: ${qty ? `*${fmt(qty)} pcs*` : '___ pcs'}`,
-    '',
-    `🔗 ${pageURL(p.slug)}`,
-  ].filter((x) => x !== null).join('\n');
+  const enqText = (p, cond, price, qty) => {
+    const spec = [p.processor, p.ram, ssdText(p.ssd)].filter(Boolean).join(' · ');
+    return [
+      `Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`,
+      "I'd like a quotation for:",
+      '',
+      `*${title(p)}*`,
+      spec || null,
+      '',
+      cond ? `Condition: *${cond}*` : null,
+      price ? `Price: *${cur()} ${fmt(price)}* / unit` : 'Price: please share',
+      `Quantity: ${qty ? `*${fmt(qty)} pcs*` : '___ pcs'}`,
+      '',
+      pageURL(p.slug),
+    ].filter((x) => x !== null).join('\n');
+  };
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
   // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
   const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
