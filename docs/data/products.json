@@ -53,10 +53,10 @@
       }
     },
     "featured": true,
-    "active": false,
+    "active": true,
     "sample": false,
     "createdAt": "2026-12-15T16:08:04.610Z",
-    "updatedAt": "2026-12-15T16:09:34.220Z"
+    "updatedAt": "2026-12-15T16:13:17.227Z"
   },
   {
     "id": "bb7c1852c29c",
