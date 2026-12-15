@@ -1,5 +1,60 @@
 [
   {
+    "id": "24c0aa2e906a",
+    "slug": "hp-probook-445-g9",
+    "brand": "HP",
+    "series": "HP ProBook",
+    "model": "ProBook 445 G9",
+    "processor": "AMD Ryzen 5 5000 Series",
+    "ram": "8GB",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=cdojNuVY0ys"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 750,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": true,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-15T15:37:57.792Z",
+    "updatedAt": "2026-12-15T15:37:57.792Z"
+  },
+  {
     "id": "5f2697c12162",
     "slug": "hp-probook-445-g10",
     "brand": "HP",
