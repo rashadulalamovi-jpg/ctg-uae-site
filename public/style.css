@@ -1257,3 +1257,4 @@ footer .ft-bot .wrap { align-items: center; row-gap: 8px; }
 @media(max-width:760px){.adx-f{flex-direction:column;align-items:flex-start;gap:4px}.adi{grid-template-columns:36px 1fr;padding:11px 12px}.adi .rt{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.adx-t .ar{display:none}}
 .abk{padding-top:10px;border-top:1px dashed rgba(0,0,0,.12)}
 .adx-t:focus-visible,.adst button:focus-visible,.adadd:focus-visible{outline:2px solid #EC1B24;outline-offset:2px}
+.adx-t .tx{flex:1;min-width:0}.adx-t .cnt{margin-left:0}

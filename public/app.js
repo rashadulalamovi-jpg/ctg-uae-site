@@ -303,6 +303,11 @@
     const p = PP.p; const list = addonsFor(p); if (!list.length) return '';
     const adds = ppAdds(); const addT = adds.reduce((a, x) => a + x.q * x.price, 0);
     const open = PP.addOpen;
+    const ra = list.find((a) => a.kind === 'ram'); const sa = list.find((a) => a.kind === 'ssd');
+    const ttl = ra && sa ? 'Increase RAM & SSD' : ra ? 'Increase RAM' : sa ? 'Increase SSD' : 'Add-ons';
+    const rNow = gbNum(p.ram); const sNow = gbNum(p.ssd);
+    const ex = [ra && ra.gb && rNow ? gbText(rNow + ra.gb) : '', sa && sa.gb && sNow ? gbText(sNow + sa.gb) : ''].filter(Boolean);
+    const sub2 = ex.length ? `Need ${ex.join(' or ')}? Add it here` : 'Add extra RAM or storage to every laptop in the lot';
     const rows = list.map((a) => {
       const q = PP.add[a.id] || 0; const on = q > 0;
       const now = a.kind === 'ram' ? gbNum(p.ram) : a.kind === 'ssd' ? gbNum(p.ssd) : 0;
@@ -313,7 +318,7 @@
         <div class="rt"><span class="pr">${cur()} ${fmt(a.price)} <small>/ unit</small></span>${on ? `<span class="adst"><button data-adq="${esc(a.id)}:-1" aria-label="Less">−</button><b>${q}</b><button data-adq="${esc(a.id)}:1" aria-label="More">+</button></span>` : `<button class="adadd" data-adq="${esc(a.id)}:1">+ Add</button>`}</div></div>`;
     }).join('');
     return `<div class="adx${open ? ' open' : ''}">
-      <button class="adx-t" data-adx aria-expanded="${open}"><span class="pl">+</span><span><b>Add-ons</b><span class="s">Extra RAM or SSD for every laptop in the lot</span></span>${addT ? `<span class="cnt">+${cur()} ${fmt(addT)} / unit</span>` : ''}<span class="ar">${open ? 'Hide ▴' : 'Show ▾'}</span></button>
+      <button class="adx-t" data-adx aria-expanded="${open}"><span class="pl">+</span><span class="tx"><b>${esc(ttl)}</b><span class="s">${esc(sub2)}</span></span>${addT ? `<span class="cnt">+${cur()} ${fmt(addT)} / unit</span>` : ''}<span class="ar">${open ? 'Hide ▴' : 'Show ▾'}</span></button>
       ${open ? `<div class="adx-b">${rows}<div class="adx-f"><span>${p.ramType === 'ddr5' && list.some((a) => a.kind === 'ram') ? 'DDR5 model · only DDR5 RAM fits. ' : ''}Price is per laptop.</span><span>Add-ons <b>+${cur()} ${fmt(addT)}</b> / unit</span></div></div>` : ''}
     </div>`;
   }
