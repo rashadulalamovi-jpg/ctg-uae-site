@@ -57,7 +57,7 @@
     const media = (arr) => (Array.isArray(arr) ? arr : []).map((u) => str(u, 300)).filter((u) => u.startsWith('uploads/') || /^https:\/\//.test(u)).slice(0, 30);
     return {
       id: existing ? existing.id : rid(), slug: slugify(p.slug || `${p.brand} ${p.model}`),
-      brand: str(p.brand, 60), series: str(p.series, 60), model: str(p.model, 120), processor: str(p.processor, 120), ram: str(p.ram, 60), ssd: str(p.ssd, 60), screen: str(p.screen, 80), keyboard: str(p.keyboard, 80), notes: str(p.notes, 2000),
+      brand: str(p.brand, 60), series: str(p.series, 60), model: str(p.model, 120), processor: str(p.processor, 120), ram: str(p.ram, 60), ramType: ['ddr4', 'ddr5', 'soldered'].includes(p.ramType) ? p.ramType : '', ssd: str(p.ssd, 60), screen: str(p.screen, 80), keyboard: str(p.keyboard, 80), notes: str(p.notes, 2000),
       images: media(p.images), videos: media(p.videos), videoDate: (/^\d{4}-\d{2}-\d{2}$/.test(String(p.videoDate || '')) ? String(p.videoDate) : ''), grades, featured: !!p.featured, active: p.active !== false, sample: !!p.sample,
       createdAt: existing ? existing.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString(),
     };
@@ -108,6 +108,7 @@
         email: str(body.email, 120), address: str(body.address, 200),
         series: (Array.isArray(body.series) ? body.series : cur.series).map((s) => str(s, 60)).filter(Boolean).slice(0, 40),
         spotlight: { enabled: !!(body.spotlight && body.spotlight.enabled), title: str(body.spotlight && body.spotlight.title, 120), text: str(body.spotlight && body.spotlight.text, 400) },
+        addons: Array.isArray(body.addons) ? body.addons.slice(0, 12).map((x, i) => ({ id: str(x && x.id, 24) || `a${i}`, name: str(x && x.name, 60), tag: str(x && x.tag, 12), price: num(x && x.price), fits: ['all', 'ddr4', 'ddr5'].includes(x && x.fits) ? x.fits : 'all', kind: ['ram', 'ssd', 'other'].includes(x && x.kind) ? x.kind : 'other', gb: Math.floor(num(x && x.gb)) })).filter((x) => x.name) : cur.addons,
         spotItems: Array.isArray(body.spotItems) ? body.spotItems.slice(0, 4).map((x) => ({ slug: str(x && x.slug, 120), label: ['best', 'new', 'sourcing'].includes(x && x.label) ? x.label : 'best', note: str(x && x.note, 60), eta: str(x && x.eta, 40) })).filter((x) => x.slug) : (cur.spotItems || []),
       };
       await writeJSON('settings.json', next, sha, 'Admin: update settings');

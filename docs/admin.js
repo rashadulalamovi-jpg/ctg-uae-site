@@ -26,7 +26,9 @@
     return '<span class="k">DRIVE · Save-এর ১–২ মিনিট পর দ্রুত হবে</span>';
   };
   let tab = 'products';
-  let spot = null; // spotlight draft: { enabled, items: [{ slug, label, note, eta }] }
+  let spot = null;
+  let adDraft = null; // add-ons draft (Settings)
+  const DEF_ADDONS = [{ id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }]; // spotlight draft: { enabled, items: [{ slug, label, note, eta }] }
   let editing = null; // product draft
   let dirty = false;
 
@@ -76,7 +78,7 @@
   // ---------- products ----------
   const blank = () => ({
     id: '', brand: '', series: '', model: '', processor: '', ram: '', ssd: '', screen: '', keyboard: 'US English', notes: '',
-    images: [], videos: [], videoDate: '', featured: false, active: true, sample: false,
+    images: [], videos: [], videoDate: '', ramType: '', featured: false, active: true, sample: false,
     grades: Object.fromEntries(GRADES.map((g) => [g.key, { enabled: true, price: 0, stock: 0, moq: 5, topCover: '', cPanel: '', backCover: '', ramSsd: '', ...(GD[g.key] || {}) }])),
   });
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -116,6 +118,7 @@
       <div class="cpu-row" style="margin-top:12px">${cpuPicker(p.processor)}</div>
       <div class="r3" style="margin-top:12px">
         ${inp('ram', 'RAM', p.ram, 'placeholder="16GB"')}
+        <label class="f">RAM type <span class="bn">Add-ons-এর জন্য</span><select data-f="ramType"><option value="" ${!p.ramType ? 'selected' : ''}>— বাছুন (খালি = RAM add-on দেখাবে না)</option><option value="ddr4" ${p.ramType === 'ddr4' ? 'selected' : ''}>DDR4</option><option value="ddr5" ${p.ramType === 'ddr5' ? 'selected' : ''}>DDR5</option><option value="soldered" ${p.ramType === 'soldered' ? 'selected' : ''}>বোর্ডে লাগানো (upgrade হয় না)</option></select></label>
         ${inp('ssd', 'SSD', p.ssd, 'placeholder="256GB"')}
         ${inp('screen', 'Screen', p.screen, 'placeholder="14&quot; FHD"')}
       </div>
@@ -343,6 +346,38 @@
     } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Save Spotlight'; }
   }
 
+
+
+  function addonsView() {
+    const s = D.settings;
+    if (!adDraft) adDraft = clone(Array.isArray(s.addons) ? s.addons : DEF_ADDONS);
+    return `<div class="wrap" style="padding:16px 0 40px;max-width:980px">
+      <div class="sec"><h3>Add-ons <small>প্রোডাক্ট পেজের নিচে "Add-ons" বক্সে দেখাবে · দাম প্রতি ল্যাপটপে</small></h3>
+        <p class="muted" style="margin:-4px 0 12px;font-size:13px">ক্রেতা Add-ons-এ ক্লিক করে যোগ করলে তবেই দাম বাড়বে। RAM add-on দেখাবে শুধু সেই প্রোডাক্টে, যার "RAM type" মেলে।</p>
+        ${adDraft.map((a, i) => `<div class="adrow">
+          <label class="f">নাম<input data-adf="${i}:name" value="${esc(a.name)}" placeholder="8GB RAM"></label>
+          <label class="f">ছোট ট্যাগ<input data-adf="${i}:tag" value="${esc(a.tag)}" placeholder="DDR4"></label>
+          <label class="f">দাম (AED)<input data-adf="${i}:price" type="number" min="0" value="${a.price}"></label>
+          <label class="f">কোন প্রোডাক্টে<select data-adf="${i}:fits">${[['all', 'সব ল্যাপটপ'], ['ddr4', 'শুধু DDR4 মডেল'], ['ddr5', 'শুধু DDR5 মডেল']].map(([k, l]) => `<option value="${k}" ${a.fits === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="f">ধরন<select data-adf="${i}:kind">${[['ram', 'RAM'], ['ssd', 'SSD'], ['other', 'অন্য']].map(([k, l]) => `<option value="${k}" ${a.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="f">GB<input data-adf="${i}:gb" type="number" min="0" value="${a.gb || ''}" ${a.kind === 'other' ? 'disabled' : ''}></label>
+          <button class="btn ghost" data-addel="${i}" title="সরাও" style="align-self:end">✕</button></div>`).join('') || '<div class="empty" style="margin-bottom:10px">কোনো add-on নেই।</div>'}
+        <div style="display:flex;gap:8px;margin-top:6px">${adDraft.length < 12 ? '<button class="btn" id="adNew">+ নতুন Add-on</button>' : ''}<button class="btn accent" id="adSave">Save Add-ons</button></div>
+      </div>
+    </div>`;
+  }
+  async function adSave() {
+    const btn = document.getElementById('adSave'); btn.disabled = true; btn.textContent = 'Saving…';
+    const s = D.settings;
+    try {
+      await api('/api/admin/settings', { method: 'POST', body: JSON.stringify({
+        companyName: s.companyName, whatsapp: s.whatsapp, tagline: s.tagline, email: s.email, address: s.address, series: s.series,
+        spotlight: s.spotlight || {}, addons: adDraft.map((a, i) => ({ ...a, id: a.id || `a${Date.now().toString(36)}${i}`, price: Number(a.price) || 0, gb: Number(a.gb) || 0 })),
+      }) });
+      dirty = false; adDraft = null; await load(); toast(BE ? 'Add-ons saved ✓ — সাইটে দেখাতে ১–২ মিনিট লাগবে' : 'Add-ons saved ✓');
+    } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Save Add-ons'; }
+  }
+
   // ---------- settings ----------
   function settingsView() {
     const s = D.settings;
@@ -371,7 +406,7 @@
   // ---------- render ----------
   function render() {
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    root.innerHTML = tab === 'products' ? productsView() : tab === 'spotlight' ? spotlightView() : tab === 'requests' ? requestsView() : settingsView();
+    root.innerHTML = tab === 'products' ? productsView() : tab === 'spotlight' ? spotlightView() : tab === 'addons' ? addonsView() : tab === 'requests' ? requestsView() : settingsView();
     const drop = document.getElementById('drop');
     if (drop) {
       drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
@@ -385,7 +420,7 @@
   document.addEventListener('click', async (e) => {
     const t = e.target;
     const tb = t.closest('#tabs button');
-    if (tb) { if (!confirmLeave()) return; dirty = false; spot = null; tab = tb.dataset.tab; render(); return; }
+    if (tb) { if (!confirmLeave()) return; dirty = false; spot = null; adDraft = null; tab = tb.dataset.tab; render(); return; }
     if (t.id === 'logoutBtn') { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); showLogin(); return; }
     if (t.id === 'newBtn') { if (!confirmLeave()) return; editing = blank(); dirty = false; render(); return; }
     const pi = t.closest('[data-pid]');
@@ -393,6 +428,10 @@
     if (t.id === 'saveBtn') { save(); return; }
     if (t.id === 'spAdd') { const v = document.getElementById('spPick').value; if (!v) return toast('একটা product বাছুন', true); spot.items.push({ slug: v, label: 'best', note: '', eta: '' }); markDirty(); render(); return; }
     if (t.id === 'spSave') { spotSave(); return; }
+    if (t.id === 'adNew') { adDraft.push({ id: '', name: '', tag: '', price: 0, fits: 'all', kind: 'other', gb: 0 }); markDirty(); render(); return; }
+    if (t.id === 'adSave') { adSave(); return; }
+    const adl = t.closest('[data-addel]');
+    if (adl) { adDraft.splice(Number(adl.dataset.addel), 1); markDirty(); render(); return; }
     const spm = t.closest('[data-spmv]');
     if (spm) { const [i, d] = spm.dataset.spmv.split(':').map(Number); const a = spot.items; [a[i], a[i + d]] = [a[i + d], a[i]]; markDirty(); render(); return; }
     const spr = t.closest('[data-sprm]');
@@ -424,6 +463,7 @@
   });
   document.addEventListener('input', (e) => {
     if (e.target.dataset && e.target.dataset.spf && spot) { const [i, k] = e.target.dataset.spf.split(':'); spot.items[Number(i)][k] = e.target.value; markDirty(); if (k === 'label') render(); return; }
+    if (e.target.dataset && e.target.dataset.adf && adDraft) { const [i, k] = e.target.dataset.adf.split(':'); adDraft[Number(i)][k] = e.target.type === 'number' ? Number(e.target.value || 0) : e.target.value; markDirty(); if (k === 'kind') render(); return; }
     if (e.target.id === 'spOn' && spot) { spot.enabled = e.target.checked; markDirty(); return; }
     if (e.target.dataset && e.target.dataset.cpu && editing) { if (e.target.dataset.cpu === 'extra') cpuChanged(e.target); return; }
     const f = e.target.dataset && e.target.dataset.f;

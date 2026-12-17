@@ -114,6 +114,7 @@ function cleanProduct(p, existing) {
     model: str(p.model, 120),
     processor: str(p.processor, 120),
     ram: str(p.ram, 60),
+    ramType: ['ddr4', 'ddr5', 'soldered'].includes(p.ramType) ? p.ramType : '',
     ssd: str(p.ssd, 60),
     screen: str(p.screen, 80),
     keyboard: str(p.keyboard, 80),
@@ -233,6 +234,7 @@ const server = http.createServer(async (req, res) => {
           address: str(b.address, 200),
           series: (Array.isArray(b.series) ? b.series : cur.series).map((s) => str(s, 60)).filter(Boolean).slice(0, 40),
           spotlight: { enabled: !!(b.spotlight && b.spotlight.enabled), title: str(b.spotlight && b.spotlight.title, 120), text: str(b.spotlight && b.spotlight.text, 400) },
+        addons: Array.isArray(b.addons) ? b.addons.slice(0, 12).map((x, i) => ({ id: str(x && x.id, 24) || `a${i}`, name: str(x && x.name, 60), tag: str(x && x.tag, 12), price: num(x && x.price), fits: ['all', 'ddr4', 'ddr5'].includes(x && x.fits) ? x.fits : 'all', kind: ['ram', 'ssd', 'other'].includes(x && x.kind) ? x.kind : 'other', gb: Math.floor(num(x && x.gb)) })).filter((x) => x.name) : cur.addons,
         spotItems: Array.isArray(b.spotItems) ? b.spotItems.slice(0, 4).map((x) => ({ slug: str(x && x.slug, 120), label: ['best', 'new', 'sourcing'].includes(x && x.label) ? x.label : 'best', note: str(x && x.note, 60), eta: str(x && x.eta, 40) })).filter((x) => x.slug) : (cur.spotItems || []),
         };
         writeJSON('settings.json', next);

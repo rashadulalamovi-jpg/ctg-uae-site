@@ -80,6 +80,9 @@
     .spadd { display: flex; gap: 8px; }
     .spadd select { flex: 1; }
     @media (max-width: 700px) { .sprow { grid-template-columns: 34px 1fr; } .sprow img, .sprow .ph { display: none; } .sprow .r3 { grid-template-columns: 1fr; } }
+    .adrow { display: grid; grid-template-columns: 1.4fr .8fr .8fr 1.2fr .8fr .6fr auto; gap: 8px; align-items: end; padding: 10px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
+    .adrow select, .adrow input { width: 100%; }
+    @media (max-width: 760px) { .adrow { grid-template-columns: 1fr 1fr; } }
     .login { max-width: 380px; margin: 70px auto; }
     .warn { background: #fff7d6; color: #6b5300; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; }
     @media (max-width: 900px) { .cpu-grid { grid-template-columns: 1fr 1fr; } .alayout { grid-template-columns: 1fr; } .plist { max-height: 260px; } .r3, .r4 { grid-template-columns: 1fr 1fr; } .tabs { margin-left: 0; } .admin-top .logo span:last-child { display: none; } }
@@ -92,6 +95,7 @@
       <div class="tabs hidden" id="tabs">
         <button data-tab="products" class="on">Products</button>
         <button data-tab="spotlight">★ Spotlight</button>
+        <button data-tab="addons">＋ Add-ons</button>
         <button data-tab="requests">Requests<span class="cnt hidden" id="reqCnt"></span></button>
         <button data-tab="settings">Settings</button>
       </div>

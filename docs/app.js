@@ -60,7 +60,8 @@
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
   const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
   // WhatsApp enquiry text (WhatsApp shows *text* as bold). qty empty -> "___" for the buyer to fill in
-  const enqText = (p, cond, price, qty) => {
+  const enqText = (p, cond, price, qty, adds) => {
+    adds = adds || []; const addT = adds.reduce((a, x) => a + x.q * x.price, 0);
     const spec = [p.processor, p.ram, ssdText(p.ssd)].filter(Boolean).join(' · ');
     return [
       `Hello ${S.settings.companyName || 'CTG Click Shop UAE'},`,
@@ -70,7 +71,9 @@
       spec || null,
       '',
       cond ? `Condition: *${cond}*` : null,
-      price ? `Price: *${cur()} ${fmt(price)}* / unit` : 'Price: please share',
+      price ? (adds.length ? `Laptop price: ${cur()} ${fmt(price)} / unit` : `Price: *${cur()} ${fmt(price)}* / unit`) : 'Price: please share',
+      adds.length ? `Add-ons: ${adds.map((x) => `${x.name}${x.tag ? ` ${x.tag}` : ''} x${x.q} (+${cur()} ${fmt(x.q * x.price)})`).join(', ')}` : null,
+      adds.length && price ? `Total per unit: *${cur()} ${fmt(price + addT)}*` : null,
       `Quantity: ${qty ? `*${fmt(qty)} pcs*` : '___ pcs'}`,
       '',
       pageURL(p.slug),
@@ -283,12 +286,44 @@
   // product page state
   let PP = null;
   const gInfo = (k) => GRADES.find((x) => x.key === k);
+
+  // Add-ons (Admin → Add-ons): extra RAM / SSD per laptop. Only added when the buyer adds them on the product page.
+  const DEF_ADDONS = [{ id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }];
+  const addonsFor = (p) => (Array.isArray(S.settings.addons) ? S.settings.addons : DEF_ADDONS).filter((a) => {
+    if (!a || !a.name || !(a.price > 0)) return false;
+    if (a.kind === 'ram') return !!p.ram && (p.ramType === 'ddr4' || p.ramType === 'ddr5') && a.fits === p.ramType;
+    if (a.kind === 'ssd' && !p.ssd) return false;
+    return a.fits === 'all' || a.fits === p.ramType;
+  });
+  const gbNum = (t) => { const m = /(\d+(?:\.\d+)?)\s*(TB|GB)/i.exec(t || ''); return m ? Number(m[1]) * (/TB/i.test(m[2]) ? 1024 : 1) : 0; };
+  const gbText = (n) => (n >= 1024 && n % 1024 === 0 ? `${n / 1024}TB` : `${n}GB`);
+  const ppAdds = () => (PP ? addonsFor(PP.p).filter((a) => (PP.add[a.id] || 0) > 0).map((a) => ({ ...a, q: PP.add[a.id] })) : []);
+  const ADI = { ram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="9" rx="1.5"/><path d="M6 10.5h2M10 10.5h2M14 10.5h2M5 16v2.5M9 16v2.5M15 16v2.5M19 16v2.5"/></svg>', ssd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h3"/></svg>', other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' };
+  function addonBox() {
+    const p = PP.p; const list = addonsFor(p); if (!list.length) return '';
+    const adds = ppAdds(); const addT = adds.reduce((a, x) => a + x.q * x.price, 0);
+    const open = PP.addOpen;
+    const rows = list.map((a) => {
+      const q = PP.add[a.id] || 0; const on = q > 0;
+      const now = a.kind === 'ram' ? gbNum(p.ram) : a.kind === 'ssd' ? gbNum(p.ssd) : 0;
+      const what = a.kind === 'ram' ? 'RAM' : 'storage';
+      const sub = a.kind === 'other' || !a.gb ? (on ? `${q} per laptop` : 'Added to each laptop') : on ? (now ? `Per laptop: ${gbText(now)} → <i>${gbText(now + a.gb * q)}</i> ${what}` : `+${gbText(a.gb * q)} ${what} per laptop`) : `Adds ${gbText(a.gb)} to each laptop${now ? ` (${gbText(now)} now)` : ''}`;
+      return `<div class="adi${on ? ' on' : ''}"><span class="ic">${ADI[a.kind] || ADI.other}</span>
+        <div class="nm"><b>${esc(a.name)}${a.tag ? `<small class="${/ddr5/i.test(a.tag) ? 'd5' : ''}">${esc(a.tag)}</small>` : ''}</b><span>${sub}</span></div>
+        <div class="rt"><span class="pr">${cur()} ${fmt(a.price)} <small>/ unit</small></span>${on ? `<span class="adst"><button data-adq="${esc(a.id)}:-1" aria-label="Less">−</button><b>${q}</b><button data-adq="${esc(a.id)}:1" aria-label="More">+</button></span>` : `<button class="adadd" data-adq="${esc(a.id)}:1">+ Add</button>`}</div></div>`;
+    }).join('');
+    return `<div class="adx${open ? ' open' : ''}">
+      <button class="adx-t" data-adx aria-expanded="${open}"><span class="pl">+</span><span><b>Add-ons</b><span class="s">Extra RAM or SSD for every laptop in the lot</span></span>${addT ? `<span class="cnt">+${cur()} ${fmt(addT)} / unit</span>` : ''}<span class="ar">${open ? 'Hide ▴' : 'Show ▾'}</span></button>
+      ${open ? `<div class="adx-b">${rows}<div class="adx-f"><span>${p.ramType === 'ddr5' && list.some((a) => a.kind === 'ram') ? 'DDR5 model · only DDR5 RAM fits. ' : ''}Price is per laptop.</span><span>Add-ons <b>+${cur()} ${fmt(addT)}</b> / unit</span></div></div>` : ''}
+    </div>`;
+  }
+
   function product(slug) {
     const p = S.products.find((x) => x.slug === slug);
     if (!p) return `<div class="wrap"><div class="empty" style="margin-top:30px">This model is not in stock any more. <a href="#/stock" data-link style="color:var(--accent);font-weight:700">See ready stock</a> or send a <a href="#/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a>.</div></div>`;
     const gs = enabledGrades(p);
     const media = [...(p.videos || []).map((u) => ({ kind: 'video', u })), ...(p.images || []).map((u) => ({ kind: 'image', u }))];
-    PP = { p, grade: gs[0] ? gs[0].key : null, qty: 0, media, mi: 0 };
+    PP = { p, grade: gs[0] ? gs[0].key : null, qty: 0, media, mi: 0, add: {}, addOpen: false };
     PP.qty = PP.grade ? p.grades[PP.grade].moq || 1 : 1;
     document.title = `${title(p)} — ${S.settings.companyName || 'CTG Click Shop UAE'}`;
     const quick = [...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean);
@@ -481,14 +516,17 @@
     const p = PP.p; const g = p.grades[PP.grade]; const gi = gInfo(PP.grade);
     const moq = g.moq || 1; const max = g.stock || 0;
     PP.qty = Math.max(moq, max ? Math.min(PP.qty, max) : PP.qty);
-    const total = g.price ? g.price * PP.qty : 0;
-    const msg = enqText(p, gi.label, g.price, PP.qty);
+    const adds = g.price ? ppAdds() : []; const addT = adds.reduce((a, x) => a + x.q * x.price, 0);
+    const unit = g.price ? g.price + addT : 0;
+    const total = unit * PP.qty;
+    const msg = enqText(p, gi.label, g.price, PP.qty, adds);
     const href = waLink(msg);
     document.getElementById('buyBox').innerHTML = `${g.price ? `
       <div class="pbox2 ${PP.grade}">
-        <div class="pb-top"><div class="pb-price"><span class="pb-cur">${cur()}</span>${fmt(g.price)}<small>/ unit</small></div><span class="pb-tag">${PBI.ok}Wholesale price</span></div>
+        <div class="pb-top"><div class="pb-price"><span class="pb-cur">${cur()}</span>${fmt(unit)}<small>/ unit</small>${addT ? '<span class="pb-inc">incl. add-ons</span>' : ''}</div><span class="pb-tag">${PBI.ok}Wholesale price</span></div>
         <div class="pb-chips"><span>${PBI.moq}Min. order <b>${fmt(moq)} pcs</b></span><span>${PBI.stock}${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>${PBI.lot}Lot basis</span></div>
-        <div class="pb-tot"><span class="pb-tot-l"><em>Lot total</em><span id="lotCalc">${fmt(PP.qty)} pcs × ${cur()} ${fmt(g.price)}</span></span><b id="lotTot">${cur()} ${fmt(total)}</b></div>
+        ${addT ? `<div class="abk"><div><span>Laptop · ${gi.label}</span><b>${cur()} ${fmt(g.price)}</b></div>${adds.map((x) => `<div class="ad"><span>+ ${esc(x.name)}${x.tag ? ` ${esc(x.tag)}` : ''} × ${x.q}</span><b>+${fmt(x.q * x.price)}</b></div>`).join('')}</div>` : ''}
+        <div class="pb-tot"><span class="pb-tot-l"><em>Lot total</em><span id="lotCalc">${fmt(PP.qty)} pcs × ${cur()} ${fmt(unit)}</span></span><b id="lotTot">${cur()} ${fmt(total)}</b></div>
       </div>` : `
       <div class="pbox2 ask ${PP.grade}">
         <div class="pb-ask"><div class="pb-ask-t">Today's price on WhatsApp</div><div class="pb-ask-s">Send the model, grade and quantity. We reply with the current lot price.</div></div>
@@ -498,9 +536,10 @@
         <div class="stepper"><button data-q="-1" aria-label="Less">−</button><input id="qtyIn" inputmode="numeric" value="${PP.qty}" aria-label="Quantity"><button data-q="1" aria-label="More">+</button></div>
         ${href ? `<a class="btn buybtn wabtn" target="_blank" rel="noopener" href="${esc(href)}" aria-label="${g.price ? 'Send wholesale enquiry on WhatsApp' : 'Get today\'s price on WhatsApp'}"><span class="wa-badge"><svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span><span class="wa-txt"><b>${g.price ? 'Send enquiry on WhatsApp' : 'Get today\'s price on WhatsApp'}</b><small>Opens WhatsApp chat · message pre-filled</small></span><span class="wa-go" aria-hidden="true">›</span></a>` : '<button class="btn buybtn" disabled>WhatsApp number not set yet</button>'}
       </div>
-      <div class="note" style="margin-top:8px">Model, grade, condition and quantity are filled in for you. Final price is confirmed by quotation.</div>`;
+      <div class="note" style="margin-top:8px">Model, grade, condition and quantity are filled in for you. Final price is confirmed by quotation.</div>
+      ${g.price ? addonBox() : ''}`;
     const st = document.getElementById('pdSticky');
-    if (st) st.innerHTML = `<div class="ps-info"><span class="ps-g ${PP.grade}">${gi.label}</span><b>${g.price ? `${cur()} ${fmt(g.price)}<small> / unit</small>` : 'Price on WhatsApp'}</b><span class="ps-q">${fmt(PP.qty)} pcs</span></div>${href ? `<a class="btn ps-wa" target="_blank" rel="noopener" href="${esc(href)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>${g.price ? 'Enquire' : 'Get price'}</a>` : ''}`;
+    if (st) st.innerHTML = `<div class="ps-info"><span class="ps-g ${PP.grade}">${gi.label}</span><b>${g.price ? `${cur()} ${fmt(unit)}<small> / unit</small>` : 'Price on WhatsApp'}</b><span class="ps-q">${fmt(PP.qty)} pcs</span></div>${href ? `<a class="btn ps-wa" target="_blank" rel="noopener" href="${esc(href)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>${g.price ? 'Enquire' : 'Get price'}</a>` : ''}`;
   }
 
   // ---------- image lightbox (photos only) ----------
@@ -725,6 +764,9 @@
     if (lbs && PP) { lbStep(Number(lbs.dataset.lbstep)); return; }
     const mb = e.target.closest('[data-mi]');
     if (mb && PP) { PP.mi = Number(mb.dataset.mi); ppMedia(); return; }
+    if (e.target.closest('[data-adx]') && PP) { PP.addOpen = !PP.addOpen; ppBuy(); return; }
+    const aq = e.target.closest('[data-adq]');
+    if (aq && PP) { const [id, d] = aq.dataset.adq.split(':'); PP.add[id] = Math.max(0, Math.min(8, (PP.add[id] || 0) + Number(d))); PP.addOpen = true; ppBuy(); return; }
     const qb = e.target.closest('[data-q]');
     if (qb && PP) {
       const g = PP.p.grades[PP.grade]; const step = Number(qb.dataset.q);
@@ -736,7 +778,8 @@
     if (e.target.id !== 'qtyIn' || !PP) return;
     const g = PP.p.grades[PP.grade]; const q = Math.floor(Number(e.target.value) || 0);
     const c = document.getElementById('lotCalc'); const t = document.getElementById('lotTot');
-    if (c && t && g.price) { c.textContent = `${fmt(q)} pcs × ${cur()} ${fmt(g.price)}`; t.textContent = `${cur()} ${fmt(q * g.price)}`; }
+    const u = g.price ? g.price + ppAdds().reduce((a, x) => a + x.q * x.price, 0) : 0;
+    if (c && t && u) { c.textContent = `${fmt(q)} pcs × ${cur()} ${fmt(u)}`; t.textContent = `${cur()} ${fmt(q * u)}`; }
   });
   document.addEventListener('change', (e) => {
     if (e.target.id === 'qtyIn' && PP) { PP.qty = Math.floor(Number(e.target.value) || 0); ppBuy(); }

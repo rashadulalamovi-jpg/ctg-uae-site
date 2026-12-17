@@ -1218,3 +1218,42 @@ footer .ft-bot .wrap { align-items: center; row-gap: 8px; }
 .sx a.go2{color:#fff}
 .sx-g.n3{grid-template-columns:1.2fr 1fr 1fr}.sx-g.n2 .tk.big,.sx-g.n3 .tk.big{grid-row:auto}.sx-g.n2 .tk.big .xim,.sx-g.n3 .tk.big .xim{flex:none;aspect-ratio:16/10;min-height:0}
 @media(max-width:1000px) and (min-width:761px){.sx-g.n3{grid-template-columns:1fr 1fr}}
+
+/* ===== Product page Add-ons (Admin → Add-ons) ===== */
+.adx{margin-top:14px;border:1.5px dashed #e3c6c8;border-radius:14px;background:#fff;overflow:hidden}
+.adx.open{border-style:solid;border-color:#f1d4d5;box-shadow:0 4px 14px rgba(236,27,36,.06)}
+.adx-t{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:12px 14px;font:inherit;cursor:pointer;text-align:left}
+.adx-t .pl{width:28px;height:28px;border-radius:8px;background:#EC1B24;color:#fff;display:grid;place-items:center;font-weight:900;font-size:17px;flex:none}
+.adx-t b{font-size:14.5px;color:#0f1319}
+.adx-t span.s{display:block;font-size:12px;color:#6b7280;font-weight:500}
+.adx-t .cnt{margin-left:auto;font-size:12px;font-weight:800;color:#EC1B24;background:#fff0f0;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.adx-t .ar{font-size:12.5px;font-weight:800;color:#0f1319;white-space:nowrap;margin-left:6px}
+.adx-b{border-top:1px solid #f3e6e7}
+.adi{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid #f0f1f3}
+.adi:first-child{border-top:0}
+.adi.on{background:#fff7f7}
+.adi .ic{width:38px;height:38px;border-radius:10px;background:#f3f4f6;display:grid;place-items:center;color:#4b5563}
+.adi.on .ic{background:#EC1B24;color:#fff}
+.adi .ic svg{width:20px;height:20px}
+.adi .nm b{display:block;font-size:14px;color:#0f1319}
+.adi .nm b small{font-size:10px;font-weight:800;letter-spacing:.05em;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px;background:#eef3fe;color:#1d4ed8}
+.adi .nm b small.d5{background:#f3e8ff;color:#7e22ce}
+.adi .nm span{display:block;font-size:12px;color:#6b7280;margin-top:2px}
+.adi .nm span i{font-style:normal;color:#08783C;font-weight:700}
+.adi .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.adi .pr{font-size:13.5px;font-weight:800;color:#0f1319;white-space:nowrap}
+.adi .pr small{font-size:11px;color:#9aa0a8;font-weight:600}
+.adadd{border:1.5px solid #0f1319;background:#fff;color:#0f1319;font:inherit;font-weight:800;font-size:12.5px;padding:5px 14px;border-radius:99px;cursor:pointer}
+.adst{display:inline-flex;align-items:center;border:1.5px solid #EC1B24;border-radius:99px;overflow:hidden;background:#fff}
+.adst button{border:0;background:transparent;width:28px;height:26px;font-size:16px;font-weight:800;color:#EC1B24;cursor:pointer}
+.adst b{min-width:20px;text-align:center;font-size:13.5px}
+.adx-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#fafbfc;border-top:1px solid #f0f1f3;font-size:12px;color:#6b7280}
+.adx-f b{font-size:14px;color:#0f1319}
+.abk{margin-top:10px;display:grid;gap:4px;font-size:13px;color:#4b5563}
+.abk div{display:flex;justify-content:space-between;gap:10px}
+.abk b{color:#0f1319}
+.abk .ad b{color:#b4141b}
+.pb-inc{font-size:12px;color:#6b7280;margin-left:8px;font-weight:600}
+@media(max-width:760px){.adx-f{flex-direction:column;align-items:flex-start;gap:4px}.adi{grid-template-columns:36px 1fr;padding:11px 12px}.adi .rt{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.adx-t .ar{display:none}}
+.abk{padding-top:10px;border-top:1px dashed rgba(0,0,0,.12)}
+.adx-t:focus-visible,.adst button:focus-visible,.adadd:focus-visible{outline:2px solid #EC1B24;outline-offset:2px}
