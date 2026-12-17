@@ -350,7 +350,7 @@
           ${media.length ? `<div class="gal-tabs">${(p.videos || []).length ? `<button data-mi="0"><span class="gt-ic">▶</span>${(p.videos || []).length > 1 ? `${p.videos.length} videos` : 'Lot video'}</button>` : ''}${(p.images || []).length ? `<button data-mi="${(p.videos || []).length}"><span class="gt-ic">▦</span>${p.images.length} photo${p.images.length > 1 ? 's' : ''}</button>` : ''}</div>` : ''}
         </div>
         <div class="pd-right">
-          <div class="pd-badges"><span class="pd-avail"><i></i>Sharjah Ready Stock</span>${filmed(p) ? `<span class="pd-filmed">▶ Lot filmed ${esc(filmed(p))}</span>` : ''}</div>
+          <div class="pd-badges"><span class="pd-avail"><i></i>UAE Ready Stock</span>${filmed(p) ? `<span class="pd-filmed">▶ Lot filmed ${esc(filmed(p))}</span>` : ''}</div>
           ${gs.length ? `
           <h2 class="pd-h2">Choose Condition</h2>
           <div class="gseg${gs.length === 1 ? ' one' : ''}" id="gcards" role="radiogroup" aria-label="Condition" style="--n:${gs.length}"></div>
@@ -404,7 +404,7 @@
       cp[0] ? `• Processor: ${cp.filter(Boolean).join(' · ')}` : '', p.ram ? `• RAM: ${p.ram}` : '', ssd ? `• Storage: ${ssd} SSD` : '',
       p.screen ? `• Display: ${p.screen}` : '', p.keyboard ? `• Keyboard: ${p.keyboard}` : '',
       gs.length ? `• Grades: ${gs.map((x) => `${x.label}${p.grades[x.key].price ? ` ${cur()} ${fmt(p.grades[x.key].price)}` : ''}`).join(' | ')}` : '',
-      `• Ready stock in Sharjah, UAE`,
+      `• UAE Ready Stock`,
       pageURL(p.slug),
     ].filter(Boolean).join('\n');
   }
