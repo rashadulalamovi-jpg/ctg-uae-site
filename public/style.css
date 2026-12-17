@@ -1266,3 +1266,4 @@ footer .ft-bot .wrap { align-items: center; row-gap: 8px; }
   .pd-left .gal.has-rail{grid-template-rows:minmax(0,1fr) auto}
   .pd-left .gal.has-rail .gal-rail{max-height:none;align-items:flex-start}
 }
+.dd-o b em{font-style:normal;font-weight:600;font-size:11.5px;color:#6b7280;margin-left:6px}

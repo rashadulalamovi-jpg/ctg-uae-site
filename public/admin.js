@@ -28,7 +28,7 @@
   let tab = 'products';
   let spot = null;
   let adDraft = null; // add-ons draft (Settings)
-  const DEF_ADDONS = [{ id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }]; // spotlight draft: { enabled, items: [{ slug, label, note, eta }] }
+  const DEF_ADDONS = [{ id: 'ram4s', name: '4GB RAM', tag: 'DDR4', price: 70, fits: 'ddr4', kind: 'ram', gb: 4 }, { id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram4l', name: '16GB RAM', tag: 'DDR4', price: 200, fits: 'ddr4', kind: 'ram', gb: 16 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ram5l', name: '16GB RAM', tag: 'DDR5', price: 700, fits: 'ddr5', kind: 'ram', gb: 16 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }]; // spotlight draft: { enabled, items: [{ slug, label, note, eta }] }
   let editing = null; // product draft
   let dirty = false;
 
@@ -352,9 +352,10 @@
     const s = D.settings;
     if (!adDraft) adDraft = clone(Array.isArray(s.addons) ? s.addons : DEF_ADDONS);
     return `<div class="wrap" style="padding:16px 0 40px;max-width:980px">
-      <div class="sec"><h3>Add-ons <small>প্রোডাক্ট পেজের নিচে "Add-ons" বক্সে দেখাবে · দাম প্রতি ল্যাপটপে</small></h3>
-        <p class="muted" style="margin:-4px 0 12px;font-size:13px">ক্রেতা Add-ons-এ ক্লিক করে যোগ করলে তবেই দাম বাড়বে। RAM add-on দেখাবে শুধু সেই প্রোডাক্টে, যার "RAM type" মেলে।</p>
-        ${adDraft.map((a, i) => `<div class="adrow">
+      <div class="sec"><h3>Add-ons <small>প্রোডাক্ট পেজে "Choose Condition"-এর নিচে RAM / SSD ড্রপডাউনে দেখাবে · দাম প্রতি ল্যাপটপে</small></h3>
+        <p class="muted" style="margin:-4px 0 12px;font-size:13px">ক্রেতা ড্রপডাউন থেকে বাছলে তবেই দাম বাড়বে। RAM দেখাবে শুধু সেই প্রোডাক্টে, যার "RAM type" মেলে। স্টকে না থাকলে "চালু" সুইচ বন্ধ করুন, সাইট থেকে লুকিয়ে যাবে।</p>
+        ${adDraft.map((a, i) => `<div class="adrow${a.on === false ? ' off' : ''}">
+          <label class="f adon">চালু<input type="checkbox" data-adf="${i}:on" ${a.on === false ? '' : 'checked'}></label>
           <label class="f">নাম<input data-adf="${i}:name" value="${esc(a.name)}" placeholder="8GB RAM"></label>
           <label class="f">ছোট ট্যাগ<input data-adf="${i}:tag" value="${esc(a.tag)}" placeholder="DDR4"></label>
           <label class="f">দাম (AED)<input data-adf="${i}:price" type="number" min="0" value="${a.price}"></label>
@@ -463,7 +464,7 @@
   });
   document.addEventListener('input', (e) => {
     if (e.target.dataset && e.target.dataset.spf && spot) { const [i, k] = e.target.dataset.spf.split(':'); spot.items[Number(i)][k] = e.target.value; markDirty(); if (k === 'label') render(); return; }
-    if (e.target.dataset && e.target.dataset.adf && adDraft) { const [i, k] = e.target.dataset.adf.split(':'); adDraft[Number(i)][k] = e.target.type === 'number' ? Number(e.target.value || 0) : e.target.value; markDirty(); if (k === 'kind') render(); return; }
+    if (e.target.dataset && e.target.dataset.adf && adDraft) { const [i, k] = e.target.dataset.adf.split(':'); adDraft[Number(i)][k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? Number(e.target.value || 0) : e.target.value; markDirty(); if (k === 'kind' || k === 'on') render(); return; }
     if (e.target.id === 'spOn' && spot) { spot.enabled = e.target.checked; markDirty(); return; }
     if (e.target.dataset && e.target.dataset.cpu && editing) { if (e.target.dataset.cpu === 'extra') cpuChanged(e.target); return; }
     const f = e.target.dataset && e.target.dataset.f;

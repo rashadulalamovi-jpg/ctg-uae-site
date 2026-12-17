@@ -108,7 +108,7 @@
         email: str(body.email, 120), address: str(body.address, 200),
         series: (Array.isArray(body.series) ? body.series : cur.series).map((s) => str(s, 60)).filter(Boolean).slice(0, 40),
         spotlight: { enabled: !!(body.spotlight && body.spotlight.enabled), title: str(body.spotlight && body.spotlight.title, 120), text: str(body.spotlight && body.spotlight.text, 400) },
-        addons: Array.isArray(body.addons) ? body.addons.slice(0, 12).map((x, i) => ({ id: str(x && x.id, 24) || `a${i}`, name: str(x && x.name, 60), tag: str(x && x.tag, 12), price: num(x && x.price), fits: ['all', 'ddr4', 'ddr5'].includes(x && x.fits) ? x.fits : 'all', kind: ['ram', 'ssd', 'other'].includes(x && x.kind) ? x.kind : 'other', gb: Math.floor(num(x && x.gb)) })).filter((x) => x.name) : cur.addons,
+        addons: Array.isArray(body.addons) ? body.addons.slice(0, 12).map((x, i) => ({ id: str(x && x.id, 24) || `a${i}`, name: str(x && x.name, 60), tag: str(x && x.tag, 12), price: num(x && x.price), fits: ['all', 'ddr4', 'ddr5'].includes(x && x.fits) ? x.fits : 'all', kind: ['ram', 'ssd', 'other'].includes(x && x.kind) ? x.kind : 'other', gb: Math.floor(num(x && x.gb)), on: !(x && x.on === false) })).filter((x) => x.name) : cur.addons,
         spotItems: Array.isArray(body.spotItems) ? body.spotItems.slice(0, 4).map((x) => ({ slug: str(x && x.slug, 120), label: ['best', 'new', 'sourcing'].includes(x && x.label) ? x.label : 'best', note: str(x && x.note, 60), eta: str(x && x.eta, 40) })).filter((x) => x.slug) : (cur.spotItems || []),
       };
       await writeJSON('settings.json', next, sha, 'Admin: update settings');

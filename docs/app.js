@@ -72,7 +72,7 @@
       '',
       cond ? `Condition: *${cond}*` : null,
       price ? (adds.length ? `Laptop price: ${cur()} ${fmt(price)} / unit` : `Price: *${cur()} ${fmt(price)}* / unit`) : 'Price: please share',
-      adds.length ? `Upgrade: ${adds.map((x) => `${addLabel(p, x, x.q)} (+${cur()} ${fmt(x.q * x.price)})`).join(', ')}` : null,
+      adds.length ? `Upgrade: ${adds.map((x) => `${addLabel(p, x)}: +${cur()} ${fmt(x.q * x.price)}`).join(', ')}` : null,
       adds.length && price ? `Total per unit: *${cur()} ${fmt(price + addT)}*` : null,
       `Quantity: ${qty ? `*${fmt(qty)} pcs*` : '___ pcs'}`,
       '',
@@ -288,9 +288,9 @@
   const gInfo = (k) => GRADES.find((x) => x.key === k);
 
   // Add-ons (Admin → Add-ons): extra RAM / SSD per laptop. Only added when the buyer adds them on the product page.
-  const DEF_ADDONS = [{ id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }];
+  const DEF_ADDONS = [{ id: 'ram4s', name: '4GB RAM', tag: 'DDR4', price: 70, fits: 'ddr4', kind: 'ram', gb: 4 }, { id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram4l', name: '16GB RAM', tag: 'DDR4', price: 200, fits: 'ddr4', kind: 'ram', gb: 16 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ram5l', name: '16GB RAM', tag: 'DDR5', price: 700, fits: 'ddr5', kind: 'ram', gb: 16 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }];
   const addonsFor = (p) => (Array.isArray(S.settings.addons) ? S.settings.addons : DEF_ADDONS).filter((a) => {
-    if (!a || !a.name || !(a.price > 0)) return false;
+    if (!a || !a.name || !(a.price > 0) || a.on === false) return false;
     if (a.kind === 'ram') return !!p.ram && (p.ramType === 'ddr4' || p.ramType === 'ddr5') && a.fits === p.ramType;
     if (a.kind === 'ssd' && !p.ssd) return false;
     return a.fits === 'all' || a.fits === p.ramType;
@@ -299,23 +299,26 @@
   const gbText = (n) => (n >= 1024 && n % 1024 === 0 ? `${n / 1024}TB` : `${n}GB`);
   const ppAdds = () => (PP ? addonsFor(PP.p).filter((a) => (PP.add[a.id] || 0) > 0).map((a) => ({ ...a, q: PP.add[a.id] })) : []);
   const ADI = { ram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="9" rx="1.5"/><path d="M6 10.5h2M10 10.5h2M14 10.5h2M5 16v2.5M9 16v2.5M15 16v2.5M19 16v2.5"/></svg>', ssd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h3"/></svg>', other: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' };
-  // RAM / SSD dropdowns under Choose Condition: steps of the add-on size (8GB, 256GB). Nothing changes until the buyer picks a bigger size.
-  const ADD_STEPS = 3;
-  const addLabel = (p, a, q) => { const now = a.kind === 'ram' ? gbNum(p.ram) : a.kind === 'ssd' ? gbNum(p.ssd) : 0; return a.gb && now ? `${a.kind === 'ram' ? 'RAM' : 'SSD'} ${gbText(now)} → ${gbText(now + a.gb * q)}${a.tag ? ` ${a.tag}` : ''}` : `${a.name}${a.tag ? ` ${a.tag}` : ''} × ${q}`; };
+  // RAM / SSD dropdowns under Choose Condition: the buyer picks one RAM stick and/or one SSD (Admin → Add-ons). Nothing changes until they pick.
+  const addLabel = (p, a) => { const now = a.kind === 'ram' ? gbNum(p.ram) : a.kind === 'ssd' ? gbNum(p.ssd) : 0; return a.gb && now ? `${a.kind === 'ram' ? 'RAM' : 'SSD'} ${gbText(now)} → ${gbText(now + a.gb)}${a.tag ? ` ${a.tag}` : ''}${a.kind === 'ram' ? ` (+${gbText(a.gb)} stick)` : ''}` : `${a.name}${a.tag ? ` ${a.tag}` : ''}`; };
   function addRow() {
-    const p = PP.p; const list = addonsFor(p).filter((a) => a.kind === 'ram' || a.kind === 'ssd');
-    const ra = list.find((a) => a.kind === 'ram'); const sa = list.find((a) => a.kind === 'ssd');
-    const box = (a) => {
-      const now = a.kind === 'ram' ? gbNum(p.ram) : gbNum(p.ssd); const q = PP.add[a.id] || 0;
-      const size = (n) => (now ? gbText(now + a.gb * n) : n ? `+${gbText(a.gb * n)}` : 'As listed');
-      const tg = a.tag ? `<small class="${/ddr5/i.test(a.tag) ? 'd5' : 'd4'}">${esc(a.tag)}</small>` : '';
-      const open = PP.dd === a.id;
-      const opts = Array.from({ length: ADD_STEPS + 1 }, (_, n) => `<button class="dd-o${n === q ? ' sel' : ''}" data-ddo="${esc(a.id)}:${n}" role="option" aria-selected="${n === q}"><b>${size(n)}</b>${n ? `<span>+${cur()} ${fmt(a.price * n)}</span>` : '<span class="inc">included</span>'}</button>`).join('');
-      return `<div class="dd"><button class="dd-b${q ? ' on' : ''}" data-dd="${esc(a.id)}" aria-haspopup="listbox" aria-expanded="${open}"><span><span class="k">${a.kind === 'ram' ? 'RAM' : 'SSD'}${tg}</span><span class="v">${size(q)}</span></span><span class="p">${q ? `+${cur()} ${fmt(a.price * q)}` : 'included'}</span><span class="cv">▾</span></button>${open ? `<div class="dd-l" role="listbox">${opts}</div>` : ''}</div>`;
+    const p = PP.p; const all = addonsFor(p);
+    const box = (kind) => {
+      const list = all.filter((a) => a.kind === kind).sort((x, y) => (x.gb || 0) - (y.gb || 0)); if (!list.length) return '';
+      const now = kind === 'ram' ? gbNum(p.ram) : gbNum(p.ssd);
+      const sel = list.find((a) => PP.add[a.id]);
+      const size = (a) => (!a ? (now ? gbText(now) : 'As listed') : now && a.gb ? gbText(now + a.gb) : a.name);
+      const hint = (a) => (now && a.gb ? `<em>+${esc(a.name.replace(/\s*(RAM|SSD)$/i, ''))}</em>` : '');
+      const tag = list.find((a) => a.tag); const tg = kind === 'ram' && tag ? `<small class="${/ddr5/i.test(tag.tag) ? 'd5' : 'd4'}">${esc(tag.tag)}</small>` : '';
+      const open = PP.dd === kind;
+      const opts = [`<button class="dd-o${!sel ? ' sel' : ''}" data-ddo="${kind}:" role="option" aria-selected="${!sel}"><b>${size(null)}</b><span class="inc">included</span></button>`]
+        .concat(list.map((a) => `<button class="dd-o${sel === a ? ' sel' : ''}" data-ddo="${kind}:${esc(a.id)}" role="option" aria-selected="${sel === a}"><b>${size(a)}${hint(a)}</b><span>+${cur()} ${fmt(a.price)}</span></button>`)).join('');
+      return `<div class="dd"><button class="dd-b${sel ? ' on' : ''}" data-dd="${kind}" aria-haspopup="listbox" aria-expanded="${open}"><span><span class="k">${kind === 'ram' ? 'RAM' : 'SSD'}${tg}</span><span class="v">${size(sel)}</span></span><span class="p">${sel ? `+${cur()} ${fmt(sel.price)}` : 'included'}</span><span class="cv">▾</span></button>${open ? `<div class="dd-l" role="listbox">${opts}</div>` : ''}</div>`;
     };
-    const items = [ra, sa].filter(Boolean);
+    const items = ['ram', 'ssd'].map(box).filter(Boolean);
     if (!items.length) return '';
-    return `<div class="ddr${items.length === 1 ? ' one' : ''}">${items.map(box).join('')}</div><div class="ddn">Optional · extra ${items.map((a) => (a.kind === 'ram' ? 'RAM' : 'SSD')).join(' / ')} price is added per laptop</div>`;
+    const kinds = ['ram', 'ssd'].filter((k) => all.some((a) => a.kind === k)).map((k) => k.toUpperCase());
+    return `<div class="ddr">${items.join('')}</div><div class="ddn">Optional · extra ${kinds.join(' / ')} price is added per laptop</div>`;
   }
 
   function product(slug) {
@@ -526,7 +529,7 @@
       <div class="pbox2 ${PP.grade}">
         <div class="pb-top"><div class="pb-price"><span class="pb-cur">${cur()}</span>${fmt(unit)}<small>/ unit</small>${addT ? '<span class="pb-inc">incl. add-ons</span>' : ''}</div><span class="pb-tag">${PBI.ok}Wholesale price</span></div>
         <div class="pb-chips"><span>${PBI.moq}Min. order <b>${fmt(moq)} pcs</b></span><span>${PBI.stock}${max ? `<b>${fmt(max)} pcs</b> in stock` : 'Stock on request'}</span><span>${PBI.lot}Lot basis</span></div>
-        ${addT ? `<div class="abk"><div><span>Laptop · ${gi.label}</span><b>${cur()} ${fmt(g.price)}</b></div>${adds.map((x) => `<div class="ad"><span>+ ${esc(addLabel(p, x, x.q))}</span><b>+${fmt(x.q * x.price)}</b></div>`).join('')}</div>` : ''}
+        ${addT ? `<div class="abk"><div><span>Laptop · ${gi.label}</span><b>${cur()} ${fmt(g.price)}</b></div>${adds.map((x) => `<div class="ad"><span>+ ${esc(addLabel(p, x))}</span><b>+${fmt(x.q * x.price)}</b></div>`).join('')}</div>` : ''}
         <div class="pb-tot"><span class="pb-tot-l"><em>Lot total</em><span id="lotCalc">${fmt(PP.qty)} pcs × ${cur()} ${fmt(unit)}</span></span><b id="lotTot">${cur()} ${fmt(total)}</b></div>
       </div>` : `
       <div class="pbox2 ask ${PP.grade}">
@@ -767,7 +770,7 @@
     const mb = e.target.closest('[data-mi]');
     if (mb && PP) { PP.mi = Number(mb.dataset.mi); ppMedia(); return; }
     const ddo = e.target.closest('[data-ddo]');
-    if (ddo && PP) { const [id, n] = ddo.dataset.ddo.split(':'); PP.add[id] = Math.max(0, Math.min(ADD_STEPS, Number(n) || 0)); PP.dd = ''; ppBuy(); return; }
+    if (ddo && PP) { const [kind, id] = ddo.dataset.ddo.split(':'); addonsFor(PP.p).filter((a) => a.kind === kind).forEach((a) => { delete PP.add[a.id]; }); if (id) PP.add[id] = 1; PP.dd = ''; ppBuy(); return; }
     const ddb = e.target.closest('[data-dd]');
     if (ddb && PP) { PP.dd = PP.dd === ddb.dataset.dd ? '' : ddb.dataset.dd; ppBuy(); return; }
     if (PP && PP.dd) { PP.dd = ''; ppBuy(); }
