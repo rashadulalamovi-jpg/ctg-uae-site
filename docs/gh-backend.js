@@ -108,6 +108,7 @@
         email: str(body.email, 120), address: str(body.address, 200),
         series: (Array.isArray(body.series) ? body.series : cur.series).map((s) => str(s, 60)).filter(Boolean).slice(0, 40),
         spotlight: { enabled: !!(body.spotlight && body.spotlight.enabled), title: str(body.spotlight && body.spotlight.title, 120), text: str(body.spotlight && body.spotlight.text, 400) },
+        spotItems: Array.isArray(body.spotItems) ? body.spotItems.slice(0, 4).map((x) => ({ slug: str(x && x.slug, 120), label: ['best', 'new', 'sourcing'].includes(x && x.label) ? x.label : 'best', note: str(x && x.note, 60), eta: str(x && x.eta, 40) })).filter((x) => x.slug) : (cur.spotItems || []),
       };
       await writeJSON('settings.json', next, sha, 'Admin: update settings');
       return { ok: true, settings: next };

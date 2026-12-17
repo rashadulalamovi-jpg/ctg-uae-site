@@ -26,6 +26,7 @@
     return '<span class="k">DRIVE · Save-এর ১–২ মিনিট পর দ্রুত হবে</span>';
   };
   let tab = 'products';
+  let spot = null; // spotlight draft: { enabled, items: [{ slug, label, note, eta }] }
   let editing = null; // product draft
   let dirty = false;
 
@@ -121,7 +122,6 @@
       <div class="r3" style="margin-top:12px">
         ${inp('keyboard', 'Keyboard', p.keyboard)}
         <label class="switch dark" style="align-self:end;padding-bottom:10px"><input type="checkbox" data-f="active" ${p.active ? 'checked' : ''}>Show on site <span class="bn">সাইটে দেখাবে</span></label>
-        <label class="switch dark" style="align-self:end;padding-bottom:10px"><input type="checkbox" data-f="featured" ${p.featured ? 'checked' : ''}>Featured on home</label>
       </div>
       <label class="f" style="margin-top:12px">Notes <span class="bn">ঐচ্ছিক, product page-এ দেখাবে</span><textarea data-f="notes" rows="2">${esc(p.notes)}</textarea></label>
       ${p.sample ? `<label class="switch dark" style="margin-top:10px"><input type="checkbox" data-f="sample" checked>Sample listing <span class="bn">আসল তথ্য দিলে এটা বন্ধ করুন</span></label>` : ''}
@@ -300,6 +300,49 @@
     </div>`;
   }
 
+
+  // ---------- spotlight ----------
+  const SPL = [['best', '★ Best Offer'], ['new', 'New Arrival'], ['sourcing', 'Sourcing Now']];
+  const spotDraft = () => ({ enabled: !(D.settings.spotlight && D.settings.spotlight.enabled === false), items: clone(D.settings.spotItems || []) });
+  function spotlightView() {
+    if (!spot) spot = spotDraft();
+    const bySlug = (sl) => D.products.find((p) => p.slug === sl);
+    const used = new Set(spot.items.map((x) => x.slug));
+    const avail = D.products.filter((p) => p.active && !used.has(p.slug));
+    const rows = spot.items.map((x, i) => {
+      const p = bySlug(x.slug);
+      const name = p ? `${p.brand} ${p.model}` : `${x.slug} (product নেই)`;
+      const warn = !p ? '<span class="off">এই product আর নেই — সরিয়ে দিন</span>' : !p.active ? '<span class="off">product hidden — সাইটে দেখাবে না</span>' : '';
+      return `<div class="sprow ${i === 0 ? 'big' : ''}"><span class="num">${i + 1}</span>
+        ${p && p.images[0] ? `<img src="${esc(imgSrc(p.images[0], 200))}" alt="">` : p && ytId((p.videos || [])[0]) ? `<img src="https://i.ytimg.com/vi/${ytId(p.videos[0])}/mqdefault.jpg" alt="">` : '<span class="ph"></span>'}
+        <div><div class="top"><b>${esc(name)}${i === 0 ? ' <span class="bn">· বড় কার্ড</span>' : ''}</b>${warn}
+          <span class="ctl"><button data-spmv="${i}:-1" title="উপরে" ${i ? '' : 'disabled'}>↑</button> <button data-spmv="${i}:1" title="নিচে" ${i < spot.items.length - 1 ? '' : 'disabled'}>↓</button> <button class="rm" data-sprm="${i}" title="সরাও">✕</button></span></div>
+        <div class="r3"><label class="f">Label<select data-spf="${i}:label">${SPL.map(([k, l]) => `<option value="${k}" ${x.label === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label class="f">ছোট লেখা (ঐচ্ছিক)<input data-spf="${i}:note" maxlength="60" value="${esc(x.note)}" placeholder="${x.label === 'sourcing' ? 'Reserve your qty before arrival' : 'Lowest price this week'}"></label>
+          ${x.label === 'sourcing' ? `<label class="f">ETA (কবে আসবে)<input data-spf="${i}:eta" maxlength="40" value="${esc(x.eta)}" placeholder="~10 days"></label>` : '<span></span>'}</div></div></div>`;
+    }).join('');
+    return `<div class="wrap" style="padding:16px 0 40px;max-width:860px">
+      <div class="sec"><h3>★ Spotlight <small>হোম পেজের উপরে আলাদা ডিজাইনে দেখাবে · সর্বোচ্চ ৪টা</small></h3>
+        <label class="switch dark"><input type="checkbox" id="spOn" ${spot.enabled ? 'checked' : ''}>হোম পেজে Spotlight দেখাও</label>
+        <p class="muted" style="margin:8px 0 14px;font-size:13.5px">১ নম্বরটা বড় কার্ড হবে। ↑ ↓ দিয়ে ক্রম বদলান। দাম, ছবি আর pcs product থেকে নিজে আসবে।</p>
+        ${rows || '<div class="empty" style="margin-bottom:12px">এখনো কোনো মডেল নেই — নিচ থেকে বাছুন।</div>'}
+        ${spot.items.length < 4 ? `<div class="spadd"><select id="spPick"><option value="">— সাইটের product বাছুন (${avail.length}টা) —</option>${avail.map((p) => `<option value="${esc(p.slug)}">${esc(p.brand)} ${esc(p.model)}${p.processor ? ` · ${esc(p.processor)}` : ''}</option>`).join('')}</select><button class="btn" id="spAdd">+ যোগ করো</button></div>` : '<div class="warn" style="margin:0">৪টা হয়ে গেছে। নতুন যোগ করতে একটা সরান।</div>'}
+      </div>
+      <div class="savebar"><button class="btn accent" id="spSave">Save Spotlight</button><span class="muted" id="dirtyMsg"></span></div>
+    </div>`;
+  }
+  async function spotSave() {
+    const btn = document.getElementById('spSave'); btn.disabled = true; btn.textContent = 'Saving…';
+    const s = D.settings;
+    try {
+      await api('/api/admin/settings', { method: 'POST', body: JSON.stringify({
+        companyName: s.companyName, whatsapp: s.whatsapp, tagline: s.tagline, email: s.email, address: s.address, series: s.series,
+        spotlight: { ...(s.spotlight || {}), enabled: spot.enabled }, spotItems: spot.items,
+      }) });
+      dirty = false; spot = null; await load(); toast(BE ? 'Spotlight saved ✓ — সাইটে দেখাতে ১–২ মিনিট লাগবে' : 'Spotlight saved ✓');
+    } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Save Spotlight'; }
+  }
+
   // ---------- settings ----------
   function settingsView() {
     const s = D.settings;
@@ -316,9 +359,6 @@
             <label class="f">Address<input name="address" value="${esc(s.address)}"></label>
           </div>
           <label class="f">Series list <span class="bn">হোমপেজে দেখাবে, প্রতি লাইনে একটা</span><textarea name="series" rows="6">${esc((s.series || []).join('\n'))}</textarea></label>
-          <label class="switch dark"><input type="checkbox" name="spotEnabled" ${s.spotlight && s.spotlight.enabled ? 'checked' : ''}>Show spotlight on home</label>
-          <label class="f">Spotlight title<input name="spotTitle" value="${esc(s.spotlight && s.spotlight.title)}"></label>
-          <label class="f">Spotlight text<input name="spotText" value="${esc(s.spotlight && s.spotlight.text)}"></label>
           <button class="btn accent">Save settings</button>
         </form>
       </div>
@@ -331,7 +371,7 @@
   // ---------- render ----------
   function render() {
     document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    root.innerHTML = tab === 'products' ? productsView() : tab === 'requests' ? requestsView() : settingsView();
+    root.innerHTML = tab === 'products' ? productsView() : tab === 'spotlight' ? spotlightView() : tab === 'requests' ? requestsView() : settingsView();
     const drop = document.getElementById('drop');
     if (drop) {
       drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
@@ -345,12 +385,19 @@
   document.addEventListener('click', async (e) => {
     const t = e.target;
     const tb = t.closest('#tabs button');
-    if (tb) { if (!confirmLeave()) return; dirty = false; tab = tb.dataset.tab; render(); return; }
+    if (tb) { if (!confirmLeave()) return; dirty = false; spot = null; tab = tb.dataset.tab; render(); return; }
     if (t.id === 'logoutBtn') { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); showLogin(); return; }
     if (t.id === 'newBtn') { if (!confirmLeave()) return; editing = blank(); dirty = false; render(); return; }
     const pi = t.closest('[data-pid]');
     if (pi) { if (!confirmLeave()) return; editing = clone(D.products.find((x) => x.id === pi.dataset.pid)); dirty = false; render(); return; }
     if (t.id === 'saveBtn') { save(); return; }
+    if (t.id === 'spAdd') { const v = document.getElementById('spPick').value; if (!v) return toast('একটা product বাছুন', true); spot.items.push({ slug: v, label: 'best', note: '', eta: '' }); markDirty(); render(); return; }
+    if (t.id === 'spSave') { spotSave(); return; }
+    const spm = t.closest('[data-spmv]');
+    if (spm) { const [i, d] = spm.dataset.spmv.split(':').map(Number); const a = spot.items; [a[i], a[i + d]] = [a[i + d], a[i]]; markDirty(); render(); return; }
+    const spr = t.closest('[data-sprm]');
+    if (spr) { spot.items.splice(Number(spr.dataset.sprm), 1); markDirty(); render(); return; }
+
     if (t.id === 'imgAdd') {
       const links = document.getElementById('imgIn').value.split(/[\s,]+/).filter(Boolean);
       const ok = []; const bad = [];
@@ -376,6 +423,8 @@
     if (rd) { if (!confirm('Delete this request?')) return; await api(`/api/admin/requests/${rd.dataset.rdel}`, { method: 'POST', body: JSON.stringify({ delete: true }) }); await load(); return; }
   });
   document.addEventListener('input', (e) => {
+    if (e.target.dataset && e.target.dataset.spf && spot) { const [i, k] = e.target.dataset.spf.split(':'); spot.items[Number(i)][k] = e.target.value; markDirty(); if (k === 'label') render(); return; }
+    if (e.target.id === 'spOn' && spot) { spot.enabled = e.target.checked; markDirty(); return; }
     if (e.target.dataset && e.target.dataset.cpu && editing) { if (e.target.dataset.cpu === 'extra') cpuChanged(e.target); return; }
     const f = e.target.dataset && e.target.dataset.f;
     if (f && editing) {
@@ -404,7 +453,7 @@
         await api('/api/admin/settings', { method: 'POST', body: JSON.stringify({
           companyName: fd.companyName, whatsapp: fd.whatsapp, tagline: fd.tagline, email: fd.email, address: fd.address,
           series: fd.series.split('\n').map((x) => x.trim()).filter(Boolean),
-          spotlight: { enabled: !!fd.spotEnabled, title: fd.spotTitle, text: fd.spotText },
+          spotlight: D.settings.spotlight || {},
         }) });
         await load(); toast('Settings saved ✓');
       } else if (e.target.id === 'pwForm') {

@@ -7,7 +7,7 @@
   <title>Admin — CTG Click Shop UAE</title>
   <link rel="icon" href="https://www.ctgclickshop.com/app-icon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12dff73034">
+  <link rel="stylesheet" href="style.css?v=18846c1fdf">
   <style>
     .admin-top .wrap { height: 58px; }
     .tabs { display: flex; gap: 4px; margin-left: 18px; }
@@ -66,6 +66,20 @@
     .linkrow input:focus, .linkrow textarea:focus { border-color: var(--accent); }
     .lk-ic { flex: none; width: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; color: #fff; }
     .lk-ic.yt { background: #e62117; } .lk-ic.dr { background: #1a73e8; }
+    .sprow { display: grid; grid-template-columns: 34px 64px 1fr; gap: 12px; align-items: start; border: 2px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .sprow.big { border-color: var(--accent); }
+    .sprow .num { width: 34px; height: 34px; border-radius: 9px; background: #11151c; color: #fff; display: grid; place-items: center; font-weight: 900; }
+    .sprow.big .num { background: var(--accent); }
+    .sprow img, .sprow .ph { width: 64px; height: 46px; border-radius: 8px; object-fit: cover; background: var(--bg); }
+    .sprow .top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .sprow .top b { font-size: 15px; margin-right: auto; }
+    .sprow .ctl button { border: 1px solid var(--line); background: #fff; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: 800; }
+    .sprow .ctl button.rm { color: #b42318; }
+    .sprow .r3 { margin-top: 10px; }
+    .sprow select, .sprow input, .spadd select { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 11px; background: #fff; outline: 0; width: 100%; font: inherit; }
+    .spadd { display: flex; gap: 8px; }
+    .spadd select { flex: 1; }
+    @media (max-width: 700px) { .sprow { grid-template-columns: 34px 1fr; } .sprow img, .sprow .ph { display: none; } .sprow .r3 { grid-template-columns: 1fr; } }
     .login { max-width: 380px; margin: 70px auto; }
     .warn { background: #fff7d6; color: #6b5300; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; }
     @media (max-width: 900px) { .cpu-grid { grid-template-columns: 1fr 1fr; } .alayout { grid-template-columns: 1fr; } .plist { max-height: 260px; } .r3, .r4 { grid-template-columns: 1fr 1fr; } .tabs { margin-left: 0; } .admin-top .logo span:last-child { display: none; } }
@@ -77,6 +91,7 @@
       <a class="logo" href="./" target="_blank"><img src="https://www.ctgclickshop.com/ctg-click-shop-logo-v2.webp" alt="CTG Click Shop" width="74" height="40"><span class="uae">UAE · Admin</span></a>
       <div class="tabs hidden" id="tabs">
         <button data-tab="products" class="on">Products</button>
+        <button data-tab="spotlight">★ Spotlight</button>
         <button data-tab="requests">Requests<span class="cnt hidden" id="reqCnt"></span></button>
         <button data-tab="settings">Settings</button>
       </div>
@@ -87,8 +102,8 @@
     </div>
   </header>
   <main id="admin"></main>
-  <script src="grade-defaults.js?v=9ac5c5f788"></script>
-  <script src="gh-backend.js?v=a7f53540ea"></script>
-  <script src="admin.js?v=00dbb4b5f3"></script>
+  <script src="grade-defaults.js?v=a45b4215a2"></script>
+  <script src="gh-backend.js?v=eadd1501d1"></script>
+  <script src="admin.js?v=45146fb870"></script>
 </body>
 </html>

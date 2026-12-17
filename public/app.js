@@ -106,6 +106,7 @@
     const wa = waLink(msg);
     let media;
     const fd = filmed(p);
+    const spb = spotOf(p.slug);
     if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Lot video</span>`;
     else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">`;
     else media = `<span class="ph2"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="32" height="21" rx="2.5"/><path d="M3 28h42l-3-4H6z"/></svg><b>${esc(p.brand || '')}</b><small>Lot photos &amp; video soon</small></span>`;
@@ -116,7 +117,7 @@
     return `<div class="card">
       <a class="thumb ${yt ? 'is-video' : ''} ${!yt && !img ? 'is-name' : ''}" href="${href}" data-link>
         ${media}
-        <span class="tl"><span class="avail">● In stock · Sharjah</span></span>
+        <span class="tl"><span class="avail">● In stock · Sharjah</span>${spb ? `<span class="cbadge ${SPOTL[spb.label] ? SPOTL[spb.label][0] : 'r'}">${(SPOTL[spb.label] || SPOTL.best)[1]}</span>` : ''}</span>
         ${(yt || img) && fd ? `<span class="mmeta"><span>Filmed ${esc(fd)}</span></span>` : ''}
       </a>
       <button class="pick ${ENQ.has(p.slug) ? 'on' : ''}" data-pick="${esc(p.slug)}" aria-pressed="${ENQ.has(p.slug)}" title="Add to multi-lot enquiry"><span class="pk-box"></span><span class="pk-t">${ENQ.has(p.slug) ? 'Added' : 'Select'}</span></button>
@@ -163,6 +164,53 @@
   function railArrows(r) { const box = r.parentElement; const max = r.scrollWidth - r.clientWidth; box.classList.toggle('can-l', r.scrollLeft > 4); box.classList.toggle('can-r', r.scrollLeft < max - 4); }
   function railsInit() { document.querySelectorAll('.rail').forEach((r) => { r.addEventListener('scroll', () => railArrows(r), { passive: true }); railArrows(r); }); }
 
+
+  // Spotlight: up to 4 lots picked in Admin (settings.spotItems), shown as ticket cards above the series rows
+  const SPOTL = { best: ['r', '★ BEST OFFER'], new: ['g', 'NEW ARRIVAL'], sourcing: ['y', 'SOURCING NOW'] };
+  const spotList = () => {
+    const sp = S.settings.spotlight || {};
+    if (sp.enabled === false) return [];
+    return (S.settings.spotItems || []).map((x) => ({ x, p: S.products.find((p) => p.slug === x.slug && p.active !== false) })).filter((o) => o.p).slice(0, 4);
+  };
+  const spotOf = (slug) => { const o = spotList().find((y) => y.p.slug === slug); return o ? o.x : null; };
+  function weekRange() {
+    const d = new Date(); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const m = (x) => x.toLocaleString('en-GB', { month: 'short' });
+    return mon.getMonth() === sun.getMonth() ? `${mon.getDate()} – ${sun.getDate()} ${m(sun)}` : `${mon.getDate()} ${m(mon)} – ${sun.getDate()} ${m(sun)}`;
+  }
+  function spotSection() {
+    const L = spotList(); if (!L.length) return '';
+    const n = L.length;
+    const WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+    const tiles = L.map(({ x, p }, i) => {
+      const [lc, lt] = SPOTL[x.label] || SPOTL.best;
+      const src = x.label === 'sourcing';
+      const href = `/p/${esc(p.slug)}`;
+      const yt = (p.videos || []).map(ytId).find(Boolean);
+      const img = (p.images && p.images[0] && imgSrc(p.images[0], 1200)) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
+      const gs = enabledGrades(p);
+      const q = gs.reduce((a, g) => a + (p.grades[g.key].stock || 0), 0);
+      const mp = minPrice(p);
+      const moqs = gs.map((g) => p.grades[g.key].moq || 0).filter(Boolean);
+      const best = gs.filter((g) => p.grades[g.key].price > 0).sort((a, b) => p.grades[a.key].price - p.grades[b.key].price)[0] || gs[0];
+      const wa = waLink(enqText(p, best ? best.label : '', mp, 0));
+      const spec = [...cpuParts(p.processor), p.ram, ssdText(p.ssd)].filter(Boolean).join(' · ');
+      const cls = `tk${i === 0 && n > 1 ? ' big' : ''}${(n === 4 && i === 3) || n === 1 ? ' wide' : ''}`;
+      const meter = q ? `<div class="xmt">${gs.map((g) => `<span class="${g.key}" style="width:${(100 * (p.grades[g.key].stock || 0)) / q}%"></span>`).join('')}</div><div class="xml"><span><b>${fmt(q)} pcs</b> ${src ? 'expected' : 'ready in Sharjah'}</span>${moqs.length ? `<span>MOQ ${fmt(Math.min(...moqs))} pcs</span>` : ''}</div>` : '<div class="xml"><span><b>Stock on request</b></span></div>';
+      return `<div class="${cls}">
+        <a class="xim" href="${href}" data-link>${img ? `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">` : `<span class="xph">${esc(p.brand || '')}</span>`}
+          <span class="xlb ${lc}">${lt}</span><span class="xno">0${i + 1}</span>
+          ${src && x.eta ? `<span class="xstamp"><span>ETA<b>${esc(x.eta)}</b></span></span>` : ''}
+          <span class="xptag${src ? ' y' : ''}">${mp ? `<small>${src ? 'PRE-BOOK' : 'FROM / UNIT'}</small><b><i>${cur()}</i>${fmt(mp)}</b>` : '<small>PRICE</small><b>Ask</b>'}</span></a>
+        <div class="xcut"></div>
+        <div class="xbd"><a href="${href}" data-link><h4>${esc(title(p))}</h4></a>${spec ? `<div class="xsp">${esc(spec)}</div>` : ''}${meter}
+          <div class="xft">${x.note ? `<span class="xnote ${lc}">${esc(x.note)}</span>` : ''}${wa ? `<a class="go2" href="${esc(wa)}" target="_blank" rel="noopener">${WAI}${src ? 'Pre-book' : 'Get offer'}</a>` : ''}</div></div></div>`;
+    }).join('');
+    return `<section class="block sx"><div class="sx-in">
+      <div class="sx-h"><span class="sx-badge">✦ SPOTLIGHT</span><div><b>This week's highlights</b><span class="s">${n} lot${n > 1 ? 's' : ''} picked by our team · best prices &amp; new arrivals</span></div><span class="gap"></span><span class="sx-wk">${weekRange()}</span></div>
+      <div class="sx-g n${n}">${tiles}</div></div></section>`;
+  }
+
   function home() {
     const s = S.settings;
     return `
@@ -183,7 +231,7 @@
         <div class="head"><h2>Browse by series</h2><a href="/stock" data-link>All stock →</a></div>
         <div class="cats">${seriesList().map((x) => `<a class="cat" href="/stock?series=${encodeURIComponent(x.name)}" data-link><span class="cat-ic">${catIcon(x.name)}</span><span class="cat-tx"><b>${esc(x.name)}</b><small>${x.n ? `${x.n} lot${x.n > 1 ? 's' : ''} ready` : catSub(x.name)}</small></span>${x.n ? `<span class="cat-n">${x.n}</span>` : ''}</a>`).join('')}</div>
       </section>
-      ${s.spotlight && s.spotlight.enabled && s.spotlight.title ? `<section class="block"><div class="spot"><div><div class="tag">✦ Spotlight</div><b>${esc(s.spotlight.title)}</b><div class="muted">${esc(s.spotlight.text)}</div></div></div></section>` : ''}
+      ${spotSection()}
       ${seriesRows()}
       <section class="block">
         <div class="spot" style="border-left-color:var(--g-verygood)"><div style="flex:1"><div class="tag" style="color:var(--g-verygood)">Can't find your model?</div><b>Send a sourcing request — model, specs and quantity.</b><div class="muted">We check our supply and come back with stock and a quotation.</div></div><a class="btn" href="/sourcing" data-link>Request</a></div>

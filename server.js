@@ -233,6 +233,7 @@ const server = http.createServer(async (req, res) => {
           address: str(b.address, 200),
           series: (Array.isArray(b.series) ? b.series : cur.series).map((s) => str(s, 60)).filter(Boolean).slice(0, 40),
           spotlight: { enabled: !!(b.spotlight && b.spotlight.enabled), title: str(b.spotlight && b.spotlight.title, 120), text: str(b.spotlight && b.spotlight.text, 400) },
+        spotItems: Array.isArray(b.spotItems) ? b.spotItems.slice(0, 4).map((x) => ({ slug: str(x && x.slug, 120), label: ['best', 'new', 'sourcing'].includes(x && x.label) ? x.label : 'best', note: str(x && x.note, 60), eta: str(x && x.eta, 40) })).filter((x) => x.slug) : (cur.spotItems || []),
         };
         writeJSON('settings.json', next);
         return send(res, 200, { ok: true, settings: next });
