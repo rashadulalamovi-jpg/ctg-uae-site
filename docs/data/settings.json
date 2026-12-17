@@ -25,5 +25,25 @@
     "enabled": true,
     "title": "Ready stock in Sharjah",
     "text": "Graded laptops with clear condition details. Choose a lot and enquire on WhatsApp."
-  }
+  },
+  "spotItems": [
+    {
+      "slug": "hp-elitebook-845-g9",
+      "label": "best",
+      "note": "",
+      "eta": ""
+    },
+    {
+      "slug": "hp-probook-445-g9",
+      "label": "best",
+      "note": "",
+      "eta": ""
+    },
+    {
+      "slug": "hp-probook-640-g8",
+      "label": "best",
+      "note": "",
+      "eta": ""
+    }
+  ]
 }
