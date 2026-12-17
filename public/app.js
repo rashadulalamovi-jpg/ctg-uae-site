@@ -288,7 +288,7 @@
   const gInfo = (k) => GRADES.find((x) => x.key === k);
 
   // Add-ons (Admin → Add-ons): extra RAM / SSD per laptop. Only added when the buyer adds them on the product page.
-  const DEF_ADDONS = [{ id: 'ram4s', name: '4GB RAM', tag: 'DDR4', price: 70, fits: 'ddr4', kind: 'ram', gb: 4 }, { id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram4l', name: '16GB RAM', tag: 'DDR4', price: 200, fits: 'ddr4', kind: 'ram', gb: 16 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ram5l', name: '16GB RAM', tag: 'DDR5', price: 700, fits: 'ddr5', kind: 'ram', gb: 16 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }];
+  const DEF_ADDONS = [{ id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }];
   const addonsFor = (p) => (Array.isArray(S.settings.addons) ? S.settings.addons : DEF_ADDONS).filter((a) => {
     if (!a || !a.name || !(a.price > 0) || a.on === false) return false;
     if (a.kind === 'ram') return !!p.ram && (p.ramType === 'ddr4' || p.ramType === 'ddr5') && a.fits === p.ramType;
