@@ -52,7 +52,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T17:14:01.479Z",
-    "updatedAt": "2026-12-15T17:14:01.479Z"
+    "updatedAt": "2026-12-15T17:14:01.479Z",
+    "ramType": "soldered"
   },
   {
     "id": "fd66acff8128",
@@ -107,7 +108,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T17:09:56.909Z",
-    "updatedAt": "2026-12-15T17:10:56.702Z"
+    "updatedAt": "2026-12-15T17:10:56.702Z",
+    "ramType": "soldered"
   },
   {
     "id": "52bde5674861",
@@ -162,7 +164,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T17:07:09.344Z",
-    "updatedAt": "2026-12-15T17:08:59.920Z"
+    "updatedAt": "2026-12-15T17:08:59.920Z",
+    "ramType": "soldered"
   },
   {
     "id": "a281c2585c8a",
@@ -333,7 +336,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:43:04.979Z",
-    "updatedAt": "2026-12-15T15:43:04.979Z"
+    "updatedAt": "2026-12-15T15:43:04.979Z",
+    "ramType": "soldered"
   },
   {
     "id": "e8dd660db62c",
@@ -388,7 +392,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:40:13.840Z",
-    "updatedAt": "2026-12-15T15:40:21.291Z"
+    "updatedAt": "2026-12-15T15:40:21.291Z",
+    "ramType": "ddr4"
   },
   {
     "id": "24c0aa2e906a",
@@ -443,7 +448,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:37:57.792Z",
-    "updatedAt": "2026-12-15T15:38:02.153Z"
+    "updatedAt": "2026-12-15T15:38:02.153Z",
+    "ramType": "ddr4"
   },
   {
     "id": "5f2697c12162",
@@ -553,7 +559,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:27:29.629Z",
-    "updatedAt": "2026-12-15T15:27:40.115Z"
+    "updatedAt": "2026-12-15T15:27:40.115Z",
+    "ramType": "ddr4"
   },
   {
     "id": "f329eb3fe70b",
@@ -608,7 +615,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:23:13.638Z",
-    "updatedAt": "2026-12-15T15:24:00.586Z"
+    "updatedAt": "2026-12-15T15:24:00.586Z",
+    "ramType": "ddr4"
   },
   {
     "id": "146626ca0a56",
@@ -663,7 +671,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:16:15.397Z",
-    "updatedAt": "2026-12-15T15:16:15.397Z"
+    "updatedAt": "2026-12-15T15:16:15.397Z",
+    "ramType": "ddr4"
   },
   {
     "id": "059e7f4102b9",
@@ -773,7 +782,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:07:49.716Z",
-    "updatedAt": "2026-12-15T15:08:13.487Z"
+    "updatedAt": "2026-12-15T15:08:13.487Z",
+    "ramType": "ddr4"
   },
   {
     "id": "bf96cd847368",
@@ -828,7 +838,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:02:42.141Z",
-    "updatedAt": "2026-12-15T15:02:42.141Z"
+    "updatedAt": "2026-12-15T15:02:42.141Z",
+    "ramType": "ddr4"
   },
   {
     "id": "27a30ffc490c",
@@ -883,7 +894,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:59:09.136Z",
-    "updatedAt": "2026-12-15T14:59:58.897Z"
+    "updatedAt": "2026-12-15T14:59:58.897Z",
+    "ramType": "ddr4"
   },
   {
     "id": "f69a70adfb97",
@@ -938,7 +950,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:55:51.189Z",
-    "updatedAt": "2026-12-15T14:56:45.422Z"
+    "updatedAt": "2026-12-15T14:56:45.422Z",
+    "ramType": "ddr4"
   },
   {
     "id": "101734983ede",
@@ -993,7 +1006,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:52:20.500Z",
-    "updatedAt": "2026-12-15T14:52:59.869Z"
+    "updatedAt": "2026-12-15T14:52:59.869Z",
+    "ramType": "ddr4"
   },
   {
     "id": "0cecc4f7de27",
@@ -1048,7 +1062,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:44:58.039Z",
-    "updatedAt": "2026-12-15T14:46:01.308Z"
+    "updatedAt": "2026-12-15T14:46:01.308Z",
+    "ramType": "ddr4"
   },
   {
     "id": "cdf1311b0152",
@@ -1103,7 +1118,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:36:08.744Z",
-    "updatedAt": "2026-12-15T14:38:56.727Z"
+    "updatedAt": "2026-12-15T14:38:56.727Z",
+    "ramType": "ddr4"
   },
   {
     "id": "90661055bf44",
@@ -1158,7 +1174,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:27:41.911Z",
-    "updatedAt": "2026-12-15T14:29:03.052Z"
+    "updatedAt": "2026-12-15T14:29:03.052Z",
+    "ramType": "ddr4"
   },
   {
     "id": "efd901ceef7f",
@@ -1213,7 +1230,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:02:27.070Z",
-    "updatedAt": "2026-12-15T14:03:31.187Z"
+    "updatedAt": "2026-12-15T14:03:31.187Z",
+    "ramType": "ddr5"
   },
   {
     "id": "49b68fc80cf9",
@@ -1268,7 +1286,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T13:57:44.639Z",
-    "updatedAt": "2026-12-15T13:58:45.239Z"
+    "updatedAt": "2026-12-15T13:58:45.239Z",
+    "ramType": "ddr4"
   },
   {
     "id": "bf0d96dad178",
@@ -1323,7 +1342,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T13:53:37.056Z",
-    "updatedAt": "2026-12-15T13:53:37.056Z"
+    "updatedAt": "2026-12-15T13:53:37.056Z",
+    "ramType": "ddr5"
   },
   {
     "id": "s00000000001",
@@ -1382,7 +1402,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-14T11:22:45.083Z"
+    "updatedAt": "2026-12-14T11:22:45.083Z",
+    "ramType": "ddr4"
   },
   {
     "id": "s00000000002",
@@ -1492,7 +1513,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-15T13:49:57.437Z"
+    "updatedAt": "2026-12-15T13:49:57.437Z",
+    "ramType": "ddr4"
   },
   {
     "id": "s00000000004",
@@ -1547,7 +1569,8 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:59:26.774Z",
-    "updatedAt": "2026-12-14T18:54:56.303Z"
+    "updatedAt": "2026-12-14T18:54:56.303Z",
+    "ramType": "ddr4"
   },
   {
     "id": "s00000000005",
@@ -1602,6 +1625,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:59:26.774Z",
-    "updatedAt": "2026-12-14T18:59:32.039Z"
+    "updatedAt": "2026-12-14T18:59:32.039Z",
+    "ramType": "ddr5"
   }
 ]
