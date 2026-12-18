@@ -291,6 +291,7 @@
     "model": "Lenovo T495s",
     "processor": "AMD Ryzen 5 3000 Series",
     "ram": "16GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
@@ -336,8 +337,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:43:04.979Z",
-    "updatedAt": "2026-12-15T15:43:04.979Z",
-    "ramType": "soldered"
+    "updatedAt": "2026-12-18T18:09:13.311Z"
   },
   {
     "id": "e8dd660db62c",
