@@ -683,6 +683,7 @@
     "model": "EliteBook 645 G10",
     "processor": "AMD Ryzen 5 7000 Series",
     "ram": "8GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
@@ -728,7 +729,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:13:23.702Z",
-    "updatedAt": "2026-12-15T15:13:23.702Z"
+    "updatedAt": "2026-12-18T18:10:12.396Z"
   },
   {
     "id": "f9e26bbde3dd",
