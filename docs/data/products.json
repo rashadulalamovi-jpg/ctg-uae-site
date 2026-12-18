@@ -1582,6 +1582,7 @@
     "model": "EliteBook 845 G9",
     "processor": "AMD Ryzen 5 PRO 6000 Series",
     "ram": "8GB",
+    "ramType": "ddr5",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
@@ -1627,7 +1628,6 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:59:26.774Z",
-    "updatedAt": "2026-12-14T18:59:32.039Z",
-    "ramType": "ddr5"
+    "updatedAt": "2026-12-18T18:11:53.349Z"
   }
 ]
