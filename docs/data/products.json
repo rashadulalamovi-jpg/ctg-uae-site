@@ -30,7 +30,7 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 569,
+        "price": 470,
         "stock": 100,
         "moq": 5,
         "topCover": "Premium refinished top cover",
@@ -53,7 +53,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-19T10:53:47.544Z",
-    "updatedAt": "2026-12-19T10:55:49.726Z"
+    "updatedAt": "2026-12-19T10:56:17.433Z"
   },
   {
     "id": "a651efb1fa81",
