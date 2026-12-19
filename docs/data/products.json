@@ -1,5 +1,61 @@
 [
   {
+    "id": "0ea38c9a71fe",
+    "slug": "dell-latitude-7400",
+    "brand": "Dell",
+    "series": "Dell Latitude",
+    "model": "Latitude 7400",
+    "processor": "Intel Core i5 7th Gen",
+    "ram": "8GB",
+    "ramType": "ddr4",
+    "ssd": "256",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=enhTBA7y0FQ"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 500,
+        "stock": 50,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 569,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-19T10:53:47.544Z",
+    "updatedAt": "2026-12-19T10:53:47.544Z"
+  },
+  {
     "id": "a651efb1fa81",
     "slug": "microsoft-surface-laptop-4",
     "brand": "Microsoft",
