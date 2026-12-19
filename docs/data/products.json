@@ -1523,6 +1523,7 @@
     "model": "EliteBook 840 G8",
     "processor": "Intel Core i5 11th Gen",
     "ram": "8GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
@@ -1533,6 +1534,7 @@
       "https://drive.google.com/file/d/1bQPDqrSG4LjCI8dw3zZCT9GVo-Vkwmne/view"
     ],
     "videos": [
+      "https://www.youtube.com/watch?v=w8gRRpu3uH4",
       "https://www.youtube.com/watch?v=TmrNoPWpcP8"
     ],
     "videoDate": "",
@@ -1572,8 +1574,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-14T11:22:45.083Z",
-    "ramType": "ddr4"
+    "updatedAt": "2026-12-19T20:09:05.656Z"
   },
   {
     "id": "s00000000002",
