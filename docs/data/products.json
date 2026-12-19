@@ -4,12 +4,12 @@
     "slug": "hp-elitebook-840-g8-2",
     "brand": "HP",
     "series": "HP EliteBook",
-    "model": "EliteBook 840 G8",
+    "model": "EliteBook 850 G8",
     "processor": "Intel Core i5 11th Gen",
     "ram": "8GB",
     "ramType": "ddr4",
     "ssd": "256GB",
-    "screen": "14\"FHD",
+    "screen": "15.5\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
@@ -53,7 +53,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-19T20:00:55.879Z",
-    "updatedAt": "2026-12-19T20:00:55.879Z"
+    "updatedAt": "2026-12-19T20:03:18.320Z"
   },
   {
     "id": "9f8139c6795d",
