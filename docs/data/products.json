@@ -1533,8 +1533,7 @@
       "https://drive.google.com/file/d/1bQPDqrSG4LjCI8dw3zZCT9GVo-Vkwmne/view"
     ],
     "videos": [
-      "https://www.youtube.com/watch?v=w8gRRpu3uH4",
-      "https://www.youtube.com/watch?v=TmrNoPWpcP8"
+      "https://www.youtube.com/watch?v=w8gRRpu3uH4"
     ],
     "videoDate": "",
     "grades": {
@@ -1573,7 +1572,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-19T20:10:50.177Z"
+    "updatedAt": "2026-12-19T20:12:04.411Z"
   },
   {
     "id": "s00000000002",
