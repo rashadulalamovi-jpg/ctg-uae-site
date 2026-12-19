@@ -7,7 +7,7 @@
   <title>Admin — CTG Click Shop UAE</title>
   <link rel="icon" href="https://www.ctgclickshop.com/app-icon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=08a5494286">
+  <link rel="stylesheet" href="style.css?v=7b9e88a588">
   <style>
     .admin-top .wrap { height: 58px; }
     .tabs { display: flex; gap: 4px; margin-left: 18px; }
@@ -16,6 +16,7 @@
     .tabs .cnt { background: var(--accent); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
     .alayout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; padding: 16px 0 40px; align-items: start; }
     .plist { display: grid; gap: 6px; max-height: calc(100vh - 170px); overflow: auto; }
+    @media (min-width: 901px) { .alayout > div:first-child { position: sticky; top: 76px; } .plist { max-height: calc(100vh - 160px); } }
     .pitem { background: #fff; border: 2px solid transparent; border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; display: flex; gap: 10px; align-items: center; width: 100%; }
     .pitem.on { border-color: var(--accent); }
     .pitem img, .pitem .ph { width: 46px; height: 34px; border-radius: 6px; object-fit: cover; background: var(--bg); flex: none; }
@@ -108,8 +109,8 @@
     </div>
   </header>
   <main id="admin"></main>
-  <script src="grade-defaults.js?v=9ac5c5f788"></script>
-  <script src="gh-backend.js?v=347fbb4157"></script>
-  <script src="admin.js?v=e2eceecd0e"></script>
+  <script src="grade-defaults.js?v=a45b4215a2"></script>
+  <script src="gh-backend.js?v=f15899492e"></script>
+  <script src="admin.js?v=7fbdd8f24a"></script>
 </body>
 </html>
