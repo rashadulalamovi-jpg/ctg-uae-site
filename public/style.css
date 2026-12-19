@@ -808,6 +808,9 @@ footer.ft a { color: var(--ink-2); }
 footer.ft a:hover { color: var(--accent); }
 footer.ft h4 { color: var(--ink); }
 .ft-trust { border-bottom-color: var(--line); }
+.ft-trust span { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.25; }
+.ft-trust span b { font-weight: 700; }
+.ft-trust span small { font-size: 12px; font-weight: 500; color: var(--muted); }
 .ft-trust div { color: var(--ink); }
 .ft-trust svg { background: var(--accent-soft); color: var(--accent); }
 .ft-tag { color: var(--muted); }
