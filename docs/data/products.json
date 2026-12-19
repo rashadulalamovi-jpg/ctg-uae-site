@@ -5,10 +5,10 @@
     "brand": "Dell",
     "series": "Dell Latitude",
     "model": "Latitude 7400",
-    "processor": "Intel Core i5 7th Gen",
+    "processor": "Intel Core i5 8th Gen",
     "ram": "8GB",
     "ramType": "ddr4",
-    "ssd": "256",
+    "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
@@ -53,7 +53,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-19T10:53:47.544Z",
-    "updatedAt": "2026-12-19T10:53:47.544Z"
+    "updatedAt": "2026-12-19T10:55:49.726Z"
   },
   {
     "id": "a651efb1fa81",
