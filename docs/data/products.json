@@ -1530,7 +1530,6 @@
     "notes": "",
     "images": [
       "https://drive.google.com/file/d/1OMEwsAIMWCt5wHXM1Edj2z_lq4lecbPr/view",
-      "https://drive.google.com/file/d/1bQPDqrSG4LjCI8dw3zZCT9GVo-Vkwmne/view",
       "https://drive.google.com/file/d/1bQPDqrSG4LjCI8dw3zZCT9GVo-Vkwmne/view"
     ],
     "videos": [
@@ -1574,7 +1573,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-13T11:02:50.266Z",
-    "updatedAt": "2026-12-19T20:10:42.575Z"
+    "updatedAt": "2026-12-19T20:10:50.177Z"
   },
   {
     "id": "s00000000002",
