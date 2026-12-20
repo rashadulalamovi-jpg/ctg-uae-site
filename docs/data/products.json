@@ -1251,13 +1251,14 @@
     "model": "Zbook Firefly 14 G7",
     "processor": "Intel Core i5 10th Gen",
     "ram": "8GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
     "videos": [
-      "https://www.youtube.com/watch?v=HhUdxN1rHnY"
+      "https://www.youtube.com/watch?v=WRAkE9OUzcI"
     ],
     "videoDate": "",
     "grades": {
@@ -1296,8 +1297,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T14:52:20.500Z",
-    "updatedAt": "2026-12-15T14:52:59.869Z",
-    "ramType": "ddr4"
+    "updatedAt": "2026-12-20T15:52:25.599Z"
   },
   {
     "id": "0cecc4f7de27",
