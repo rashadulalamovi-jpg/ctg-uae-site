@@ -80,7 +80,7 @@
     "grades": {
       "excellent": {
         "enabled": true,
-        "price": 800,
+        "price": 780,
         "stock": 100,
         "moq": 5,
         "topCover": "Original factory finish",
@@ -90,7 +90,7 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 770,
+        "price": 750,
         "stock": 200,
         "moq": 5,
         "topCover": "Premium refinished top cover",
@@ -113,7 +113,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-19T20:25:52.528Z",
-    "updatedAt": "2026-12-19T20:26:35.774Z"
+    "updatedAt": "2026-12-20T14:38:54.468Z"
   },
   {
     "id": "27cc441d4044",
