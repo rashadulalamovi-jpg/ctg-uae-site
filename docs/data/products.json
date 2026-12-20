@@ -799,13 +799,14 @@
     "model": "EliteBook 845 G7",
     "processor": "AMD Ryzen 5 4000 Series",
     "ram": "8GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
     "videos": [
-      "https://www.youtube.com/watch?v=xfwlWyimy8s"
+      "https://www.youtube.com/watch?v=kQoaRtLYT9w"
     ],
     "videoDate": "",
     "grades": {
@@ -844,8 +845,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:27:29.629Z",
-    "updatedAt": "2026-12-15T15:27:40.115Z",
-    "ramType": "ddr4"
+    "updatedAt": "2026-12-20T16:03:24.711Z"
   },
   {
     "id": "f329eb3fe70b",
