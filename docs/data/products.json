@@ -687,13 +687,14 @@
     "model": "ProBook 445 G9",
     "processor": "AMD Ryzen 5 5000 Series",
     "ram": "8GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
     "videos": [
-      "https://www.youtube.com/watch?v=cdojNuVY0ys"
+      "https://www.youtube.com/watch?v=EmzqGGwleGg"
     ],
     "videoDate": "",
     "grades": {
@@ -732,8 +733,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:37:57.792Z",
-    "updatedAt": "2026-12-15T15:38:02.153Z",
-    "ramType": "ddr4"
+    "updatedAt": "2026-12-20T14:29:22.034Z"
   },
   {
     "id": "5f2697c12162",
