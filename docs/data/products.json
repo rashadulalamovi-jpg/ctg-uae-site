@@ -1023,13 +1023,18 @@
     "model": "EliteBook 840 G6",
     "processor": "Intel Core i5 8th Gen",
     "ram": "8GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
-    "images": [],
+    "images": [
+      "https://drive.google.com/file/d/1QleSOVvbuEMMcRILG-nguLWJ1u9uc53R/view",
+      "https://drive.google.com/file/d/10vey8oWAEIRHq9YN0Il66-o90m0t41qT/view"
+    ],
     "videos": [
-      "https://www.youtube.com/watch?v=PoJzU8zhIak"
+      "https://www.youtube.com/watch?v=B22aZz3JckM",
+      "https://www.youtube.com/watch?v=4vis7HtDYEA"
     ],
     "videoDate": "",
     "grades": {
@@ -1068,8 +1073,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:02:42.141Z",
-    "updatedAt": "2026-12-15T15:02:42.141Z",
-    "ramType": "ddr4"
+    "updatedAt": "2026-12-20T07:11:34.408Z"
   },
   {
     "id": "27a30ffc490c",
