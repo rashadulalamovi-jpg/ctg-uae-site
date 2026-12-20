@@ -852,16 +852,17 @@
     "slug": "hp-hp-elitebook-845-g7",
     "brand": "HP",
     "series": "HP EliteBook",
-    "model": "HP EliteBook 845 G8",
+    "model": "EliteBook 845 G8",
     "processor": "AMD Ryzen 5 5000 Series",
     "ram": "8GB",
+    "ramType": "ddr4",
     "ssd": "256GB",
     "screen": "14\" FHD",
     "keyboard": "US English",
     "notes": "",
     "images": [],
     "videos": [
-      "https://www.youtube.com/watch?v=lDdwGi1SQGU"
+      "https://www.youtube.com/watch?v=6RwENSCVlGY"
     ],
     "videoDate": "",
     "grades": {
@@ -900,8 +901,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-15T15:23:13.638Z",
-    "updatedAt": "2026-12-15T15:24:00.586Z",
-    "ramType": "ddr4"
+    "updatedAt": "2026-12-20T14:43:34.758Z"
   },
   {
     "id": "146626ca0a56",
