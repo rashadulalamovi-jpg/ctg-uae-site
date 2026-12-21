@@ -239,7 +239,6 @@
       <section class="block">
         <div class="spot" style="border-left-color:var(--g-verygood)"><div style="flex:1"><div class="tag" style="color:var(--g-verygood)">Can't find your model?</div><b>Send a sourcing request — model, specs and quantity.</b><div class="muted">We check our supply and come back with stock and a quotation.</div></div><a class="btn" href="/sourcing" data-link>Request</a></div>
       </section>
-      ${visitBlock()}
     </div>`;
   }
 
@@ -417,16 +416,6 @@
     stock: PBSVG('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     lot: PBSVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   };
-  const MAP_URL = 'https://share.google/aViLQCxcoeHrMHIas';
-  const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-  function visitBlock() {
-    return `<section class="visit">
-      <div class="vs-ic">${PIN}</div>
-      <div class="vs-tx"><span class="vs-k">Visit our UAE office</span><b>Industrial Area 5, Sharjah, UAE</b><span>Our office is inside Shuaa Al Shams warehouse (blue signboard) · Ready stock &amp; lot handover</span></div>
-      <div class="vs-btns"><a class="btn vs-map" href="${MAP_URL}" target="_blank" rel="noopener">${PIN}Open in Google Maps</a><a class="btn vs-wa js-wa" href="#" target="_blank" rel="noopener">Message before visiting</a></div>
-    </section>`;
-  }
-
   function hbwBlock() {
     return `<section class="hbw">
         <div class="hbw-head"><div><span class="hbw-kick">Simple, transparent process</span><h2>How Buying Works</h2></div><p class="hbw-sub">From choosing a lot to handover in Dubai, in 5 steps.</p></div>
@@ -645,7 +634,7 @@
         <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">WhatsApp us</a>
       </div>
     </div>
-    <div class="wrap">${visitBlock()}</div>`;
+`;
   }
 
   // ---------- router ----------
