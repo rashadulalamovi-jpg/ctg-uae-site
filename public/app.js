@@ -417,7 +417,7 @@
     stock: PBSVG('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     lot: PBSVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
   };
-  const MAP_URL = 'https://maps.app.goo.gl/tn3QRGSHaUCwGWmg6';
+  const MAP_URL = 'https://share.google/aViLQCxcoeHrMHIas';
   const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   function visitBlock() {
     return `<section class="visit">
