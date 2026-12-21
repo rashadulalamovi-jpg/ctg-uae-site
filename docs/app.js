@@ -80,6 +80,31 @@
     ].filter((x) => x !== null).join('\n');
   };
   const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : ''; };
+  // YouTube pictures: try the best size first. A missing size comes back as a 120px grey placeholder, so onYtPic moves to the next one.
+  // On phones a vertical video uses its own vertical picture (oardefault), so there are no black sides.
+  const YTOK = {};
+  const isPhone = () => window.innerWidth <= 760;
+  function ytPic(id, kind, alt, lazy) {
+    const chain = isPhone() ? { card: ['oardefault', 'hq720', 'mqdefault'], main: ['oardefault', 'maxresdefault', 'hqdefault'], thumb: ['oardefault', 'mqdefault'] }[kind]
+      : { card: ['hqdefault'], main: ['maxresdefault', 'hqdefault'], thumb: ['mqdefault'] }[kind];
+    const from = Math.max(0, chain.indexOf(YTOK[id + kind]));
+    return `<img src="https://i.ytimg.com/vi/${id}/${chain[from]}.jpg" data-yt="${id}" data-ytk="${kind}" data-next="${chain.slice(from + 1).join(',')}" alt="${esc(alt || '')}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
+  }
+  function onPic(e) {
+    const im = e.target; if (!im || im.tagName !== 'IMG') return;
+    if (im.dataset.yt) {
+      const next = (im.dataset.next || '').split(',').filter(Boolean);
+      if ((e.type === 'error' || im.naturalWidth <= 120) && next.length) { im.dataset.next = next.slice(1).join(','); im.src = `https://i.ytimg.com/vi/${im.dataset.yt}/${next[0]}.jpg`; return; }
+      YTOK[im.dataset.yt + im.dataset.ytk] = /\/(\w+)\.jpg/.exec(im.src)[1];
+      im.classList.add('ok');
+    }
+    // phones: the product page frame follows the shape of the video or photo
+    const box = im.closest('#mediaMain'); if (!box || e.type === 'error' || !PP) return;
+    const shape = im.naturalHeight > im.naturalWidth ? 'tall' : im.dataset.yt ? 'wide' : '';
+    PP.shape = PP.shape || {}; PP.shape[PP.mi] = shape; box.classList.remove('tall', 'wide'); if (shape) box.classList.add(shape);
+    const bg = box.querySelector('.yt-bg'); if (bg) bg.style.backgroundImage = `url('${im.src}')`;
+  }
+  document.addEventListener('load', onPic, true); document.addEventListener('error', onPic, true);
   // Google Drive share link -> light thumbnail URL at the needed width (keeps the site fast)
   const driveId = (u) => { const m = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)|docs\.google\.com\/uc\?(?:export=\w+&)?id=|lh3\.googleusercontent\.com\/d\/)([\w-]{20,})/.exec(u || ''); return m ? m[1] : ''; };
   // Drive photos: the site's own small WebP copy when GitHub has made one (docs/img, see tools/mirror_images.py), else Google's image server
@@ -110,7 +135,7 @@
     let media;
     const fd = filmed(p);
     const spb = spotOf(p.slug);
-    if (yt) media = `<img src="https://i.ytimg.com/vi/${yt}/hqdefault.jpg" alt="${esc(title(p))} stock video" loading="lazy"><span class="watch"><span class="pl">▶</span>Lot video</span>`;
+    if (yt) media = `${ytPic(yt, 'card', `${title(p)} stock video`, true)}<span class="watch"><span class="pl">▶</span>Lot video</span>`;
     else if (img) media = `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">`;
     else media = `<span class="ph2"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="32" height="21" rx="2.5"/><path d="M3 28h42l-3-4H6z"/></svg><b>${esc(p.brand || '')}</b><small>Lot photos &amp; video soon</small></span>`;
     const gchips = gs.map((g) => { const s = p.grades[g.key].stock || 0; return `<span class="gs ${g.key}" title="${g.label}${s ? ` · ${fmt(s)} pcs` : ''}"><i>${g.label}</i><b>${s ? `${fmt(s)}<small>pcs</small>` : '<small>Ask</small>'}</b></span>`; }).join('');
@@ -190,7 +215,7 @@
       const src = x.label === 'sourcing';
       const href = `#/p/${esc(p.slug)}`;
       const yt = (p.videos || []).map(ytId).find(Boolean);
-      const img = (p.images && p.images[0] && imgSrc(p.images[0], 1200)) || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : '');
+      const img = (p.images && p.images[0] && imgSrc(p.images[0], 1200)) || '';
       const gs = enabledGrades(p);
       const q = gs.reduce((a, g) => a + (p.grades[g.key].stock || 0), 0);
       const mp = minPrice(p);
@@ -201,7 +226,7 @@
       const cls = `tk${i === 0 && n > 1 ? ' big' : ''}${(n === 4 && i === 3) || n === 1 ? ' wide' : ''}`;
       const meter = q ? `<div class="xmt">${gs.map((g) => `<span class="${g.key}" style="width:${(100 * (p.grades[g.key].stock || 0)) / q}%"></span>`).join('')}</div><div class="xml"><span><b>${fmt(q)} pcs</b> ${src ? 'expected' : 'ready in Sharjah'}</span>${moqs.length ? `<span>MOQ ${fmt(Math.min(...moqs))} pcs</span>` : ''}</div>` : '<div class="xml"><span><b>Stock on request</b></span></div>';
       return `<div class="${cls}">
-        <a class="xim" href="${href}" data-link>${img ? `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">` : `<span class="xph">${esc(p.brand || '')}</span>`}
+        <a class="xim" href="${href}" data-link>${img ? `<img src="${esc(img)}" alt="${esc(title(p))}" loading="lazy" decoding="async">` : yt ? ytPic(yt, 'card', title(p), true) : `<span class="xph">${esc(p.brand || '')}</span>`}
           <span class="xlb ${lc}">${lt}</span><span class="xno">0${i + 1}</span>
           ${src && x.eta ? `<span class="xstamp"><span>ETA<b>${esc(x.eta)}</b></span></span>` : ''}
           <span class="xptag${src ? ' y' : ''}">${mp ? `<small>${src ? 'PRE-BOOK' : 'FROM / UNIT'}</small><b><i>${cur()}</i>${fmt(mp)}</b>` : '<small>PRICE</small><b>Ask</b>'}</span></a>
@@ -457,15 +482,16 @@
       th.innerHTML = ''; return;
     }
     const c = m[PP.mi];
-    box.className = 'media-main';
+    // keep the current shape until the new picture has loaded, so the page does not jump twice
+    const shp = PP.shape && PP.shape[PP.mi]; box.className = `media-main ${shp !== undefined ? shp : ['tall', 'wide'].find((k) => box.classList.contains(k)) || ''}`.trim();
     const yt = c.kind === 'video' && ytId(c.u);
     // YouTube: our own poster + play button first (no YouTube title / "Watch on YouTube" bar); the player loads and starts on click
-    box.innerHTML = yt ? `<button class="yt-poster" data-ytplay="${yt}" aria-label="Play lot video"><img src="https://i.ytimg.com/vi/${yt}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${yt}/hqdefault.jpg'" alt=""><span class="yt-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="yt-cap">Watch lot video</span></button>`
+    box.innerHTML = yt ? `<button class="yt-poster" data-ytplay="${yt}" aria-label="Play lot video"><span class="yt-bg"></span>${ytPic(yt, 'main')}<span class="yt-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="yt-cap">Watch lot video</span></button>`
       : c.kind === 'video' ? `<video src="${esc(c.u)}" controls playsinline preload="metadata"></video>` : `<img src="${esc(imgSrc(c.u, mainW()))}" alt="${esc(title(PP.p))}" fetchpriority="high" decoding="async">`;
     if (c.kind === 'image') box.innerHTML = `<button class="zoom" data-zoom aria-label="View full size"><span class="zbg" style="background-image:url('${esc(imgSrc(c.u, 200))}')"></span>${box.innerHTML}<span class="zoom-ic">⤢</span></button>`;
     const k = document.getElementById('galKind'); if (k) k.textContent = c.kind === 'video' ? '▶ Lot video' : 'Photo';
     const n = document.getElementById('galCount'); if (n) n.textContent = `${PP.mi + 1} / ${m.length}`;
-    th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''} ${x.kind}" data-mi="${i}" aria-label="${x.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}">${x.kind === 'video' ? (ytId(x.u) ? `<img src="https://i.ytimg.com/vi/${ytId(x.u)}/mqdefault.jpg" alt="">` : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video>`) + '<span class="play">▶</span><span class="tag">VIDEO</span>' : `<img src="${esc(imgSrc(x.u, 200))}" alt="" decoding="async">`}</button>`).join('') : '';
+    th.innerHTML = m.length > 1 ? m.map((x, i) => `<button class="${i === PP.mi ? 'on' : ''} ${x.kind}" data-mi="${i}" aria-label="${x.kind === 'video' ? 'Video' : 'Photo'} ${i + 1}">${x.kind === 'video' ? (ytId(x.u) ? ytPic(ytId(x.u), 'thumb') : `<video src="${esc(x.u)}#t=0.5" muted preload="metadata"></video>`) + '<span class="play">▶</span><span class="tag">VIDEO</span>' : `<img src="${esc(imgSrc(x.u, 200))}" alt="" decoding="async">`}</button>`).join('') : '';
     const on = th.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     // warm the next and previous photos so swiping feels instant
     [1, -1, 2].forEach((d) => { const x = m[(PP.mi + d + m.length) % m.length]; if (x && x.kind === 'image') { const im = new Image(); im.decoding = 'async'; im.src = imgSrc(x.u, mainW()); } });
@@ -554,6 +580,19 @@
     PP.mi = imgs[(pos + s + imgs.length) % imgs.length].i; drawLightbox(); ppMedia();
   }
   function closeLightbox() { const d = document.getElementById('lb'); if (d) d.remove(); document.body.style.overflow = ''; }
+  // swipe left / right: product photos and the full-size view
+  let sw0 = null;
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; const z = e.touches.length === 1 && e.target.closest('.lb, #mediaMain');
+    sw0 = z ? { x: t.clientX, y: t.clientY, lb: z.classList.contains('lb') } : null;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!sw0 || !PP) return; const t = e.changedTouches[0]; const dx = t.clientX - sw0.x; const dy = t.clientY - sw0.y; const lb = sw0.lb; sw0 = null;
+    if (window.visualViewport && window.visualViewport.scale > 1.05) return; // zoomed in: the finger is moving the photo
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const s = dx < 0 ? 1 : -1; const L = PP.media.length;
+    if (lb) { if (lbImages().length > 1) lbStep(s); } else if (L > 1) { PP.mi = (PP.mi + s + L) % L; ppMedia(); }
+  }, { passive: true });
   document.addEventListener('keydown', (e) => {
     if (!document.getElementById('lb')) return;
     if (e.key === 'Escape') closeLightbox(); else if (e.key === 'ArrowRight') lbStep(1); else if (e.key === 'ArrowLeft') lbStep(-1);

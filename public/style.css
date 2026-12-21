@@ -1333,38 +1333,75 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 /* phones: compact stock cards, photo left and details right */
 @media (max-width: 600px) {
   .grid { gap: 10px; }
-  .grid .card { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 12px; row-gap: 5px; padding: 10px; align-items: start; }
-  .grid .card .body { display: contents; }
-  .grid .card .thumb { grid-column: 1; grid-row: 1 / span 4; width: 118px; height: 100%; min-height: 128px; aspect-ratio: auto; border-radius: 12px; overflow: hidden; }
-  .grid .card .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .grid .card .avail { display: none; }
-  .grid .card .thumb .watch { right: auto; left: 6px; bottom: 6px; }
-  .grid .card .thumb .ph2 { padding: 34px 6px 6px; text-align: center; box-sizing: border-box; }
-  .grid .card .thumb .ph2 small { font-size: 11px; line-height: 1.25; }
-  .grid .card .body > a { grid-column: 2; margin: 0; padding: 0; }
-  .grid .card .body > a h3 { font-size: 15.5px; line-height: 1.2; }
-  .grid .card .schips { grid-column: 2; margin: 0; gap: 0; display: block; line-height: 1.35; }
-  .grid .card .schips span { display: inline; background: none; border: 0; padding: 0; font-size: 12.5px; font-weight: 600; color: #5b6270; }
-  .grid .card .schips span + span::before { content: " · "; }
-  .grid .card .gstock { grid-column: 2; margin: 2px 0 0; }
-  .grid .card .gstock .gs { padding: 6px 2px 4px; gap: 0; }
-  .grid .card .gstock .gs i { font-size: 11px; } .grid .card .gstock .gs b { font-size: 13.5px; }
-  .grid .card .gstock.one .gs { padding: 7px 10px 5px; }
-  .grid .card .cprice { grid-column: 2; margin: 0; }
-  .grid .card .cprice b { font-size: 16px; letter-spacing: -.01em; }
-  .grid .card .cp-from { font-size: 11px; }
-  .grid .card .cbtns { grid-column: 1 / -1; margin-top: 3px; }
-  .grid .card .cbtns .btn { min-height: 42px; padding-top: 8px; padding-bottom: 8px; }
-  .grid .card .cbtns .cdet { flex: 0 0 118px; justify-content: center; }
-  .grid .card .pick { top: 15px; left: 15px; right: auto; min-height: 30px; padding: 2px 9px 2px 4px; font-size: 11.5px; }
-  .grid .card .cp-u { display: none; }
-  .grid .card .cprice { flex-wrap: nowrap; gap: 4px; white-space: nowrap; }
-  .grid .card .cp-moq { font-size: 11px; padding: 1px 4px; }
-  .grid .card .thumb .tl { top: 42px; left: 5px; right: auto; }
-  .grid .card .cbadge { position: static; font-size: 10.5px; letter-spacing: .02em; padding: 4px 7px 3px; white-space: nowrap; }
+  body :is(.grid, .rail) .card { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 12px; row-gap: 5px; padding: 10px; align-items: start; }
+  body :is(.grid, .rail) .card .body { display: contents; }
+  body :is(.grid, .rail) .card .thumb { grid-column: 1; grid-row: 1 / span 4; width: 118px; height: 100%; min-height: 128px; aspect-ratio: auto; border-radius: 12px; overflow: hidden; }
+  body :is(.grid, .rail) .card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  body :is(.grid, .rail) .card .avail { display: none; }
+  body :is(.grid, .rail) .card .thumb .watch { right: auto; left: 6px; bottom: 6px; }
+  body :is(.grid, .rail) .card .thumb .ph2 { padding: 34px 6px 6px; text-align: center; box-sizing: border-box; }
+  body :is(.grid, .rail) .card .thumb .ph2 small { font-size: 11px; line-height: 1.25; }
+  body :is(.grid, .rail) .card .body > a { grid-column: 2; margin: 0; padding: 0; }
+  body :is(.grid, .rail) .card .body > a h3 { font-size: 15.5px; line-height: 1.2; }
+  body :is(.grid, .rail) .card .schips { grid-column: 2; margin: 0; gap: 0; display: block; line-height: 1.35; }
+  body :is(.grid, .rail) .card .schips span { display: inline; background: none; border: 0; padding: 0; font-size: 12.5px; font-weight: 600; color: #5b6270; }
+  body :is(.grid, .rail) .card .schips span + span::before { content: " · "; }
+  body :is(.grid, .rail) .card .gstock { grid-column: 2; margin: 2px 0 0; }
+  body :is(.grid, .rail) .card .gstock .gs { padding: 6px 2px 4px; gap: 0; }
+  body :is(.grid, .rail) .card .gstock .gs i { font-size: 11px; } body :is(.grid, .rail) .card .gstock .gs b { font-size: 13.5px; }
+  body :is(.grid, .rail) .card .gstock.one .gs { padding: 7px 10px 5px; }
+  body :is(.grid, .rail) .card .cprice { grid-column: 2; margin: 0; }
+  body :is(.grid, .rail) .card .cprice b { font-size: 16px; letter-spacing: -.01em; }
+  body :is(.grid, .rail) .card .cp-from { font-size: 11px; }
+  body :is(.grid, .rail) .card .cbtns { grid-column: 1 / -1; margin-top: 3px; }
+  body :is(.grid, .rail) .card .cbtns .btn { min-height: 42px; padding-top: 8px; padding-bottom: 8px; }
+  body :is(.grid, .rail) .card .cbtns .cdet { flex: 0 0 118px; justify-content: center; }
+  body :is(.grid, .rail) .card .pick { top: 15px; left: 15px; right: auto; min-height: 30px; padding: 2px 9px 2px 4px; font-size: 11.5px; }
+  body :is(.grid, .rail) .card .cp-u { display: none; }
+  body :is(.grid, .rail) .card .cprice { flex-wrap: nowrap; gap: 4px; white-space: nowrap; }
+  body :is(.grid, .rail) .card .cp-moq { font-size: 11px; padding: 1px 4px; }
+  body :is(.grid, .rail) .card .thumb .tl { top: 42px; left: 5px; right: auto; }
+  body :is(.grid, .rail) .card .cbadge { position: static; font-size: 10.5px; letter-spacing: .02em; padding: 4px 7px 3px; white-space: nowrap; }
 }
 @media (max-width: 360px) {
-  .grid .card { grid-template-columns: 100px minmax(0, 1fr); column-gap: 10px; }
-  .grid .card .thumb { width: 100px; }
-  .grid .card .cprice { flex-wrap: wrap; row-gap: 2px; }
+  body :is(.grid, .rail) .card { grid-template-columns: 100px minmax(0, 1fr); column-gap: 10px; }
+  body :is(.grid, .rail) .card .thumb { width: 100px; }
+  body :is(.grid, .rail) .card .cprice { flex-wrap: wrap; row-gap: 2px; }
+}
+/* same card in the home series rows (sideways scroll) */
+@media (max-width: 600px) {
+  body .rail { grid-auto-columns: min(330px, 93%); align-items: stretch; }
+  body .rail .card { grid-template-columns: 96px minmax(0, 1fr); column-gap: 10px; grid-template-rows: auto auto auto 1fr auto; }
+  body .rail .card .thumb { width: 96px; }
+  body .rail .card .cprice { flex-wrap: wrap; row-gap: 2px; align-self: start; }
+  body .rail .card .pick { padding: 2px 7px 2px 4px; left: 13px; top: 13px; }
+}
+/* compact cards: condition names never cut */
+@media (max-width: 600px) {
+  body :is(.grid, .rail) .card .gstock.one .gs i::before { content: none; }
+  body :is(.grid, .rail) .card .gstock:not(.one) .gs { justify-content: flex-end; }
+  body :is(.grid, .rail) .card .gstock[style*="--n:3"] .gs { padding-left: 1px; padding-right: 1px; }
+  body :is(.grid, .rail) .card .gstock[style*="--n:3"] .gs i { white-space: normal; line-height: 1.05; font-size: 10.5px; letter-spacing: -.02em; }
+  body :is(.grid, .rail) .card .gstock[style*="--n:3"] .gs b { font-size: 12.5px; }
+  body :is(.grid, .rail) .card .gstock[style*="--n:3"] .gs b small { font-size: 10px; margin-left: 1px; }
+}
+/* 320px screens: three conditions side by side */
+@media (max-width: 340px) { body .rail .card .gstock[style*="--n:3"] .gs i { font-size: 9.5px; letter-spacing: -.04em; } body .rail .card .gstock[style*="--n:3"] .gs b { font-size: 11.5px; } }
+
+/* photos and videos on phones: frame follows the shape, nothing cut, no black sides */
+img[data-yt] { opacity: 0; } img[data-yt].ok { opacity: 1; }
+.yt-bg { display: none; }
+.lb-nav { z-index: 2; } .lb-x { z-index: 3; }
+@media (max-width: 760px) {
+  .pd .gal-stage .media-main { touch-action: pan-y pinch-zoom; }
+  .pd .gal-stage .media-main.tall { aspect-ratio: 4 / 5; max-height: 66vh; width: 100%; }
+  .pd .gal-stage .media-main.wide { aspect-ratio: 16 / 9; }
+  .media-main.tall .yt-poster .yt-bg { display: block; position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(24px) brightness(.8); }
+  .media-main.tall .yt-poster img { position: relative; object-fit: contain; }
+  .yt-poster:hover img { transform: none; }
+  .yt-cap { top: auto; bottom: 14px; background: rgba(15,16,19,.72); border-radius: 99px; padding: 5px 13px; text-shadow: none; }
+  .media-main.wide .yt-cap, #mediaMain.wide ~ .gal-kind { display: none; }
+  .gal-stage:has(iframe) :is(.gal-nav, .gal-count) { display: none; }
+  .lb { padding: 64px 8px 56px; background: rgba(10,12,16,.96); }
+  .lb-nav { background: rgba(15,16,19,.6); } .lb-nav.prev { left: 12px; } .lb-nav.next { right: 12px; }
 }
