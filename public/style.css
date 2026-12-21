@@ -1264,3 +1264,68 @@ footer .ft-bot .wrap { align-items: center; row-gap: 8px; }
 .ft-trust span small { font-size: 13.5px; font-weight: 600; color: #5b6270; }
 @media (max-width: 1100px) { .ft-trust div { padding: 13px 12px; gap: 10px; font-size: 14.5px; } .ft-trust svg { width: 40px; height: 40px; padding: 9px; } .ft-trust span small { font-size: 12.5px; } }
 @media (max-width: 560px) { .ft-trust { gap: 10px; } .ft-trust div { flex-direction: column; align-items: flex-start; gap: 9px; font-size: 14px; } }
+
+/* ===== phone pass: tap areas, readable small text, no clipped cards ===== */
+a, button, select, input, summary { touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+.quick .ico svg { width: 18px; height: 18px; }
+.mbar a .i svg { width: 22px; height: 22px; display: block; }
+.cbtns .btn { min-width: 0; }
+@media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+@media (max-width: 760px) {
+  .menu-btn { width: 44px; height: 44px; padding: 0; font-size: 18px; }
+  .mbar a { font-size: 12px; min-height: 46px; justify-content: center; }
+  .mbar a .i { line-height: 0; }
+  .uae-tag small { font-size: 10.5px; margin-top: 2px; } .ut-b2b { font-size: 9px; line-height: 1.15; }
+  /* stock filters: search on its own row, grade + sort side by side (series = the pills below) */
+  .filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .filters input[name="q"] { grid-column: 1 / -1; min-width: 0; width: 100%; }
+  .filters select { width: 100%; min-width: 0; }
+  .filters select[name="series"] { display: none; }
+  .filters input, .filters select { min-height: 46px; }
+  /* cards */
+  .card .thumb .tl .avail, .card .thumb .watch, .xlb, .cbadge { font-size: 11.5px; }
+  .card .thumb .watch .pl { font-size: 9px; }
+  .pick { min-height: 36px; padding: 4px 12px 4px 7px; }
+  .pick::after { content: ""; position: absolute; inset: -8px -8px -6px -10px; }
+  .card .body > a { display: block; padding: 6px 0; margin: -6px 0; }
+  .gstock .gs i { font-size: 12px; } .gstock .gs b small { font-size: 11.5px; }
+  .xptag small { font-size: 11px; } .sx-badge { font-size: 11.5px; } .xml { font-size: 12.5px; }
+  .xbd > a { display: block; padding: 4px 0; margin: -4px 0; }
+  .srow-h a.srow-all { min-height: 38px; padding: 6px 13px; }
+  .block > .head > a { padding: 11px 0 11px 14px; margin: -11px 0; }
+  .cs-arr { width: 38px; height: 38px; margin-top: -19px; }
+  /* product page */
+  .crumbs a { display: inline-block; padding: 10px 2px; margin: -10px -2px; }
+  .gal-nav { width: 42px; height: 42px; }
+  .gsb small { font-size: 11px; }
+  .gal-rail .tag { font-size: 10.5px; }
+  .cmp-toggle { min-height: 44px; margin: 0 0 4px; }
+  .stepper input { min-height: 44px; }
+  .gsb .gq, .pb-tag, .ps-g, .plabel { font-size: 12px; }
+  .dd-b .k { font-size: 12px; } .dd-b .k small { font-size: 11px; }
+  .dd-o { min-height: 46px; }
+  .ddn { font-size: 12.5px; }
+  /* footer */
+  footer.ft .ft-cols a:not(.ft-map):not(.ft-num):not(.hidden) { min-height: 42px; display: flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+  footer.ft .ft-map { min-height: 42px; margin: 0; }
+  footer.ft .ft-num { min-height: 44px; }
+  .ft-flag { font-size: 12px; }
+}
+/* RAM / SSD boxes: same height, included / +price under the size, arrow on the right */
+@media (max-width: 520px) {
+  .ddr { align-items: stretch; position: relative; } .dd { position: static; }
+  .dd-o span { white-space: nowrap; }
+  .dd-b { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; align-items: center; height: 100%; padding: 9px 12px; }
+  .dd-b > span:first-child { grid-column: 1; grid-row: 1; }
+  .dd-b .p { grid-column: 1; grid-row: 2; margin: 0; font-size: 12.5px; }
+  .dd-b .cv { grid-column: 2; grid-row: 1 / span 2; font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .cats { grid-template-columns: 1fr 1fr; gap: 8px; } .cat { padding: 8px; gap: 8px; }
+  .ft-trust div { padding: 12px 10px; font-size: 13.5px; }
+  .card .thumb .tl .avail { font-size: 10.5px; letter-spacing: 0; padding: 3px 6px; }
+  .pick { padding: 4px 8px 4px 5px; gap: 4px; font-size: 11.5px; }
+  .dd-b { padding: 9px 10px; } .dd-b .k { white-space: nowrap; letter-spacing: .03em; } .dd-b .k small { margin-left: 4px; padding: 1px 4px; letter-spacing: 0; }
+}

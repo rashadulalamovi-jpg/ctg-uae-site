@@ -220,12 +220,12 @@
     <div class="hero"><div class="wrap">
       <h1>Wholesale Business Laptops in Sharjah, UAE</h1>
       <p class="lead">Browse ready stock by model and grade, with ${cur()} unit prices and minimum order. Need a specific model? Send a sourcing request on WhatsApp.</p>
-      <form class="search" id="homeSearch"><input name="q" placeholder="Search model, e.g. EliteBook 840 G8, Latitude 5420, T14" autocomplete="off"><button class="btn accent">Search stock</button></form>
+      <form class="search" id="homeSearch"><input name="q" type="search" enterkeyhint="search" placeholder="${innerWidth < 640 ? 'e.g. EliteBook 840 G8' : 'Search model, e.g. EliteBook 840 G8, Latitude 5420, T14'}" aria-label="Search model" autocomplete="off"><button class="btn accent">Search stock</button></form>
       <div class="quick">
-        <a href="/stock" data-link><span class="ico">▦</span><b>Ready Stock</b><span>Lots available now</span></a>
-        <a href="/sourcing" data-link><span class="ico">⌕</span><b>Sourcing Request</b><span>Tell us the model &amp; qty</span></a>
-        <a href="/quality" data-link><span class="ico">✓</span><b>Quality &amp; QC</b><span>How we grade &amp; QC every laptop</span></a>
-        <a class="q-wa js-wa" href="#" target="_blank" rel="noopener"><span class="ico">✆</span><b>WhatsApp</b><span>Talk to us directly</span></a>
+        <a href="/stock" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><b>Ready Stock</b><span>Lots available now</span></a>
+        <a href="/sourcing" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><b>Sourcing Request</b><span>Tell us the model &amp; qty</span></a>
+        <a href="/quality" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><b>Quality &amp; QC</b><span>How we grade &amp; QC every laptop</span></a>
+        <a class="q-wa js-wa" href="#" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8m8.4-18.3A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.5"/></svg></span><b>WhatsApp</b><span>Talk to us directly</span></a>
       </div>
     </div></div>
 
@@ -270,10 +270,10 @@
     <div class="page-head"><div class="wrap"><h1>Ready Stock</h1><p>${list.length} model${list.length === 1 ? '' : 's'}${series ? ` in ${esc(series)}` : ''}. Prices are per unit in ${cur()}. Tick <b>Select</b> on several lots to ask all their prices in one WhatsApp message.</p></div></div>
     <div class="wrap" style="padding-top:16px">
       <form class="filters" id="stockFilters">${vid ? '<input type="hidden" name="video" value="1">' : ''}
-        <input name="q" value="${esc(q)}" placeholder="Search model or spec">
-        <select name="series"><option value="">All series</option>${sl.map((x) => `<option ${x.name === series ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-        <select name="grade"><option value="">Any grade</option>${GRADES.map((g) => `<option value="${g.key}" ${g.key === grade ? 'selected' : ''}>${g.label}</option>`).join('')}</select>
-        <select name="sort"><option value="new">Recommended</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
+        <input name="q" value="${esc(q)}" type="search" enterkeyhint="search" aria-label="Search model or spec" placeholder="Search model or spec">
+        <select name="series" aria-label="Series"><option value="">All series</option>${sl.map((x) => `<option ${x.name === series ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+        <select name="grade" aria-label="Grade"><option value="">Any grade</option>${GRADES.map((g) => `<option value="${g.key}" ${g.key === grade ? 'selected' : ''}>${g.label}</option>`).join('')}</select>
+        <select name="sort" aria-label="Sort by"><option value="new">Recommended</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
       </form>
       <div class="cat-stick" id="catStick"><div class="cs-in"><button type="button" class="cs-arr l" data-cs="-1" aria-label="Previous categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pills scroll" id="seriesPills"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div><button type="button" class="cs-arr r" data-cs="1" aria-label="Next categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
       ${active.length ? `<div class="afilters"><span>${list.length} result${list.length === 1 ? '' : 's'}</span>${active.map(([t, o]) => `<a class="af" href="${qs(o)}" data-link>${esc(t)}<b aria-label="Remove">×</b></a>`).join('')}<a class="af-clear" href="/stock" data-link>Clear all</a></div>` : ''}
@@ -566,14 +566,14 @@
     <div class="wrap two">
       <div class="panel">
         <form class="form" id="srcForm">
-          <div class="r2"><label class="f">Your name <span class="req">*</span><input name="name" required maxlength="120"></label>
-          <label class="f">Company<input name="company" maxlength="120"></label></div>
-          <div class="r2"><label class="f">WhatsApp / phone <span class="req">*</span><input name="contact" required maxlength="120" placeholder="+971…"></label>
-          <label class="f">Country<input name="country" maxlength="80" placeholder="UAE, Bangladesh, …"></label></div>
-          <label class="f">Model(s) needed <span class="req">*</span><input name="model" required maxlength="200" value="${esc(model)}" placeholder="e.g. Dell Latitude 5420 / 5430"></label>
+          <div class="r2"><label class="f"><span>Your name <span class="req">*</span></span><input name="name" autocomplete="name" required maxlength="120"></label>
+          <label class="f">Company<input name="company" autocomplete="organization" maxlength="120"></label></div>
+          <div class="r2"><label class="f"><span>WhatsApp / phone <span class="req">*</span></span><input name="contact" type="tel" autocomplete="tel" required maxlength="120" placeholder="+971…"></label>
+          <label class="f">Country<input name="country" autocomplete="country-name" maxlength="80" placeholder="UAE, Bangladesh, …"></label></div>
+          <label class="f"><span>Model(s) needed <span class="req">*</span></span><input name="model" required maxlength="200" value="${esc(model)}" placeholder="e.g. Dell Latitude 5420 / 5430"></label>
           <label class="f">Specification<input name="specs" maxlength="1000" placeholder="e.g. i5 11th Gen, 16GB, 256GB SSD, touch"></label>
           <div class="r2"><label class="f">Grade<select name="grade"><option value="">Any</option>${GRADES.map((g) => `<option>${g.label}</option>`).join('')}<option>Mixed lot</option></select></label>
-          <label class="f">Quantity (pcs) <span class="req">*</span><input name="quantity" type="number" min="1" required></label></div>
+          <label class="f"><span>Quantity (pcs) <span class="req">*</span></span><input name="quantity" type="number" inputmode="numeric" min="1" required></label></div>
           <label class="f">Target price per unit (${cur()})<input name="targetPrice" maxlength="60" placeholder="Optional"></label>
           <label class="f">Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="Keyboard layout, delivery time, cargo office…"></textarea></label>
           <div id="srcMsg"></div>
@@ -654,7 +654,7 @@
     app.innerHTML = html;
     document.body.classList.toggle('pg-stock', path === '/stock');
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
-    document.getElementById('nav').classList.remove('open');
+    document.getElementById('nav').classList.remove('open'); document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); ppGrade(); }
     catBar(); railsInit();
     setWaLinks(); enqBar(path === '/' || path === '/stock'); if (typeof onScroll === 'function') onScroll();
@@ -811,7 +811,11 @@
   });
   window.addEventListener('popstate', render);
   if (STATIC) window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
-  document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('nav').classList.toggle('open'));
+  document.getElementById('menuBtn').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', String(document.getElementById('nav').classList.toggle('open'))));
+  document.addEventListener('click', (e) => { // tap outside closes the phone menu
+    const n = document.getElementById('nav');
+    if (n.classList.contains('open') && !e.target.closest('#nav, #menuBtn')) { n.classList.remove('open'); document.getElementById('menuBtn').setAttribute('aria-expanded', 'false'); }
+  });
 
   // ---------- boot ----------
   // A CDN edge can occasionally serve an empty/broken copy of a data file.
