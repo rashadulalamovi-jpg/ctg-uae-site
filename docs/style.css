@@ -1255,3 +1255,12 @@ footer .ft-bot .wrap { align-items: center; row-gap: 8px; }
   .pd-left .gal.has-rail .gal-rail{max-height:none;align-items:flex-start}
 }
 .dd-o b em{font-style:normal;font-weight:600;font-size:11.5px;color:#6b7280;margin-left:6px}
+
+/* footer trust row: highlighted cards */
+.ft-trust { gap: 14px; padding: 22px 0 24px; }
+.ft-trust div { gap: 13px; padding: 15px 16px; background: #fff; border: 1px solid #ffd3d5; border-radius: 16px; box-shadow: 0 8px 22px rgba(236,27,36,.09); font-size: 16px; }
+.ft-trust svg { width: 46px; height: 46px; padding: 11px; border-radius: 13px; color: #fff; background: linear-gradient(145deg, #ff4047, #c9141c); box-shadow: 0 6px 14px rgba(236,27,36,.28); }
+.ft-trust span b { font-weight: 800; }
+.ft-trust span small { font-size: 13.5px; font-weight: 600; color: #5b6270; }
+@media (max-width: 1100px) { .ft-trust div { padding: 13px 12px; gap: 10px; font-size: 14.5px; } .ft-trust svg { width: 40px; height: 40px; padding: 9px; } .ft-trust span small { font-size: 12.5px; } }
+@media (max-width: 560px) { .ft-trust { gap: 10px; } .ft-trust div { flex-direction: column; align-items: flex-start; gap: 9px; font-size: 14px; } }
