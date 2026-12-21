@@ -422,7 +422,7 @@
   function visitBlock() {
     return `<section class="visit">
       <div class="vs-ic">${PIN}</div>
-      <div class="vs-tx"><span class="vs-k">Visit our UAE office</span><b>Industrial Area 5, Sharjah, UAE</b><span>At Shuaa Al Shams (blue signboard) · Ready stock &amp; lot handover</span></div>
+      <div class="vs-tx"><span class="vs-k">Visit our UAE office</span><b>Industrial Area 5, Sharjah, UAE</b><span>Our office is inside Shuaa Al Shams warehouse (blue signboard) · Ready stock &amp; lot handover</span></div>
       <div class="vs-btns"><a class="btn vs-map" href="${MAP_URL}" target="_blank" rel="noopener">${PIN}Open in Google Maps</a><a class="btn vs-wa js-wa" href="#" target="_blank" rel="noopener">Message before visiting</a></div>
     </section>`;
   }
