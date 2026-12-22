@@ -1,5 +1,90 @@
 [
   {
+    "id": "da4a134b1038",
+    "slug": "8gb-ddr5-laptop-ram-mixed-lot",
+    "brand": "",
+    "series": "RAM & SSD",
+    "model": "8GB DDR5 Laptop RAM – Mixed Lot",
+    "processor": "",
+    "ram": "",
+    "ramType": "",
+    "ssd": "",
+    "screen": "",
+    "keyboard": "",
+    "notes": "",
+    "images": [],
+    "videos": [],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-22T16:03:10.819Z",
+    "updatedAt": "2026-12-22T16:03:10.819Z",
+    "kind": "ram",
+    "part": {
+      "type": "DDR5",
+      "size": "8GB",
+      "condition": "Original Used",
+      "mix": {
+        "on": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 0
+      },
+      "pickOn": false,
+      "rows": [
+        {
+          "v": "4800",
+          "mix": true,
+          "on": true,
+          "price": 0,
+          "stock": 0,
+          "moq": 0
+        },
+        {
+          "v": "5600",
+          "mix": true,
+          "on": true,
+          "price": 0,
+          "stock": 0,
+          "moq": 0
+        }
+      ]
+    }
+  },
+  {
     "id": "c9c702d43821",
     "slug": "8gb-ddr4-laptop-ram-choose-speed",
     "brand": "",
