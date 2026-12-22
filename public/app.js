@@ -451,7 +451,6 @@
             </div>
             <div class="gal-rail" id="mediaThumbs"></div>
           </div>
-          ${p.kind === 'ssd' ? '<div class="pt-note"><b>What is minimum health?</b>Health is the remaining life reported by the SSD. A 90%+ lot means every piece reads 90% or higher.</div>' : ''}
           ${p.brand ? '' : '<div class="pt-note"><b>Mixed brands</b>Brands vary by lot and cannot be selected.</div>'}
         </div>
         <div class="pd-right">
