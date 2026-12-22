@@ -51,5 +51,37 @@
       "note": "",
       "eta": ""
     }
+  ],
+  "addons": [
+    {
+      "id": "ram4",
+      "name": "8GB RAM",
+      "tag": "DDR4",
+      "price": 100,
+      "fits": "ddr4",
+      "kind": "ram",
+      "gb": 8,
+      "on": true
+    },
+    {
+      "id": "ram5",
+      "name": "8GB RAM",
+      "tag": "DDR5",
+      "price": 350,
+      "fits": "ddr5",
+      "kind": "ram",
+      "gb": 8,
+      "on": true
+    },
+    {
+      "id": "ssd256",
+      "name": "256GB SSD",
+      "tag": "",
+      "price": 95,
+      "fits": "all",
+      "kind": "ssd",
+      "gb": 256,
+      "on": true
+    }
   ]
 }
