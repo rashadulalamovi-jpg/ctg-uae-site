@@ -263,7 +263,9 @@
     "screen": "",
     "keyboard": "",
     "notes": "",
-    "images": [],
+    "images": [
+      "https://drive.google.com/file/d/1bpoPNi9PWzfUXkokH0n3ca0tDcadbtkI/view"
+    ],
     "videos": [],
     "videoDate": "",
     "grades": {
@@ -302,7 +304,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-22T16:03:10.819Z",
-    "updatedAt": "2026-12-22T18:22:10.533Z",
+    "updatedAt": "2026-12-22T18:49:00.368Z",
     "kind": "ram",
     "part": {
       "type": "DDR5",
