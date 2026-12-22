@@ -168,7 +168,9 @@
     "screen": "",
     "keyboard": "",
     "notes": "",
-    "images": [],
+    "images": [
+      "https://drive.google.com/file/d/18CFrFwXHug-bx_APjY_82un7mMi3IQg2/view"
+    ],
     "videos": [],
     "videoDate": "",
     "grades": {
@@ -207,7 +209,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-22T16:04:10.967Z",
-    "updatedAt": "2026-12-22T18:22:17.915Z",
+    "updatedAt": "2026-12-22T18:48:42.476Z",
     "kind": "ssd",
     "part": {
       "type": "NVMe",
