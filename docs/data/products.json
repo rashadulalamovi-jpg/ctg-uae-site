@@ -1,5 +1,66 @@
 [
   {
+    "id": "962c6f1f133c",
+    "slug": "hp-zbook-fury-16-g10",
+    "brand": "HP",
+    "series": "HP ZBook",
+    "model": "ZBook Fury 16 G10",
+    "processor": "Intel Core i9 13th Gen",
+    "ram": "16GB",
+    "ramType": "ddr5",
+    "ssd": "512GB - NVIDIA RTX 2000  – 8GB GDDR6 Dedicated Graphics",
+    "screen": "16\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [
+      "https://drive.google.com/file/d/1gqmyEszhfXuluddfxDgql0wTNVND0qX2/view",
+      "https://drive.google.com/file/d/1mWoOBOLnktnkXNas_enKEZMW_5BWfUgE/view",
+      "https://drive.google.com/file/d/11D2Jr_ikQdS-tSczCGM6dvesjaLvDRrz/view",
+      "https://drive.google.com/file/d/1I8lxYgVcmC-b_--2sKKoQv4ZnN5WD6qT/view"
+    ],
+    "videos": [
+      "https://www.youtube.com/watch?v=QWGhuRoW2l4"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-22T18:43:17.379Z",
+    "updatedAt": "2026-12-22T18:43:17.379Z"
+  },
+  {
     "id": "ab228e5b0fb2",
     "slug": "512gb-nvme-ssd",
     "brand": "",
