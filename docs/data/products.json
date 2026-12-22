@@ -25,8 +25,8 @@
     "grades": {
       "excellent": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 3700,
+        "stock": 100,
         "moq": 5,
         "topCover": "Original factory finish",
         "cPanel": "Original factory finish",
@@ -35,8 +35,8 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 3600,
+        "stock": 100,
         "moq": 5,
         "topCover": "Premium refinished top cover",
         "cPanel": "Original factory finish",
@@ -44,7 +44,7 @@
         "ramSsd": "Original pulled RAM and SSD"
       },
       "good": {
-        "enabled": true,
+        "enabled": false,
         "price": 0,
         "stock": 0,
         "moq": 5,
@@ -58,7 +58,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-22T18:43:17.379Z",
-    "updatedAt": "2026-12-22T18:43:17.379Z"
+    "updatedAt": "2026-12-22T18:44:35.265Z"
   },
   {
     "id": "ab228e5b0fb2",
