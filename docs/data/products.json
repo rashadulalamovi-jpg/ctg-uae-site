@@ -1,5 +1,98 @@
 [
   {
+    "id": "ef049f97dc87",
+    "slug": "256gb-nvme-ssd",
+    "brand": "",
+    "series": "RAM & SSD",
+    "model": "256GB NVMe SSD",
+    "processor": "",
+    "ram": "",
+    "ramType": "",
+    "ssd": "",
+    "screen": "",
+    "keyboard": "",
+    "notes": "",
+    "images": [],
+    "videos": [],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-22T16:04:10.967Z",
+    "updatedAt": "2026-12-22T16:04:10.967Z",
+    "kind": "ssd",
+    "part": {
+      "type": "NVMe",
+      "size": "256GB",
+      "condition": "Pulled · Tested",
+      "mix": {
+        "on": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 0
+      },
+      "pickOn": true,
+      "rows": [
+        {
+          "v": "90",
+          "mix": true,
+          "on": true,
+          "price": 0,
+          "stock": 0,
+          "moq": 0
+        },
+        {
+          "v": "80",
+          "mix": true,
+          "on": true,
+          "price": 0,
+          "stock": 0,
+          "moq": 0
+        },
+        {
+          "v": "70",
+          "mix": true,
+          "on": true,
+          "price": 0,
+          "stock": 0,
+          "moq": 0
+        }
+      ]
+    }
+  },
+  {
     "id": "4dc4bef4826d",
     "slug": "8gb-ddr5-laptop-ram-choose-speed",
     "brand": "",
