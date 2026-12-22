@@ -144,7 +144,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-22T16:04:10.967Z",
-    "updatedAt": "2026-12-22T16:19:04.995Z",
+    "updatedAt": "2026-12-22T18:22:17.915Z",
     "kind": "ssd",
     "part": {
       "type": "NVMe",
