@@ -350,7 +350,9 @@
     "screen": "",
     "keyboard": "",
     "notes": "",
-    "images": [],
+    "images": [
+      "https://drive.google.com/file/d/1bpoPNi9PWzfUXkokH0n3ca0tDcadbtkI/view"
+    ],
     "videos": [],
     "videoDate": "",
     "grades": {
@@ -389,7 +391,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-22T15:58:15.572Z",
-    "updatedAt": "2026-12-22T18:21:53.316Z",
+    "updatedAt": "2026-12-22T18:49:10.323Z",
     "kind": "ram",
     "part": {
       "type": "DDR4",
