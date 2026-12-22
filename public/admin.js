@@ -68,6 +68,7 @@
   }
   async function load() {
     D = await api('/api/admin/data');
+    D.products.forEach((p) => { if (p.part && p.part.condition === 'Pulled · Tested') p.part.condition = 'Original Pulled · Tested'; }); // older wording
     loadImgStatus().then(() => render());
     if (BE) { const rt = document.querySelector('#tabs [data-tab="requests"]'); if (rt) rt.remove(); }
     const n = D.requests.filter((r) => r.status === 'new').length;
@@ -85,9 +86,9 @@
 
   // ---------- RAM / SSD (wholesale lots, separate from laptop add-ons) ----------
   const PART = {
-    ram: { label: 'RAM', opt: 'Speed', unit: ' MHz', types: ['DDR4', 'DDR5'], sizes: ['8GB', '16GB'], conds: ['Original Used', 'Pulled · Tested', 'New'], brands: ['Samsung', 'SK Hynix', 'Micron', 'Kingston', 'Crucial'],
+    ram: { label: 'RAM', opt: 'Speed', unit: ' MHz', types: ['DDR4', 'DDR5'], sizes: ['8GB', '16GB'], conds: ['Original Used', 'Original Pulled · Tested', 'New'], brands: ['Samsung', 'SK Hynix', 'Micron', 'Kingston', 'Crucial'],
       opts: { DDR4: ['2400', '2666', '3200'], DDR5: ['4800', '5600'] }, off: ['2400'], pick: 'Choose speed', all: 'সব speed' },
-    ssd: { label: 'SSD', opt: 'Minimum health', unit: '%+', types: ['NVMe', 'SATA'], sizes: ['256GB', '512GB'], conds: ['Pulled · Tested', 'Original Used', 'New'], brands: ['Samsung', 'SK Hynix', 'Micron', 'Kioxia', 'WD', 'Intel'],
+    ssd: { label: 'SSD', opt: 'Minimum health', unit: '%+', types: ['NVMe', 'SATA'], sizes: ['256GB', '512GB'], conds: ['Original Pulled · Tested', 'Original Used', 'New'], brands: ['Samsung', 'SK Hynix', 'Micron', 'Kioxia', 'WD', 'Intel'],
       opts: { NVMe: ['90', '80', '70'], SATA: ['90', '80', '70'] }, off: [], pick: 'Choose minimum health', all: 'সব health' },
   };
   const partRowsNew = (kind, type) => PART[kind].opts[type].map((v) => { const on = !PART[kind].off.includes(v); return { v, mix: on, on, price: 0, stock: 0, moq: 0 }; });

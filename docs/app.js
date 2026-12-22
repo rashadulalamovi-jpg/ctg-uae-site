@@ -1020,6 +1020,8 @@
   }
   function applySite(d) {
     S = d;
+    // lots saved before the wording changed
+    (S.products || []).forEach((p) => { if (p.part && p.part.condition === 'Pulled · Tested') p.part.condition = 'Original Pulled · Tested'; });
     const s = S.settings || {};
     document.getElementById('footName').textContent = s.companyName || 'CTG Click Shop UAE';
     document.getElementById('footTag').textContent = s.tagline || '';
