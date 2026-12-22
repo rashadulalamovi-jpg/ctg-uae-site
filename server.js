@@ -93,6 +93,12 @@ const str = (v, max = 500) => String(v ?? '').trim().slice(0, max);
 const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
 
 const GRADES = ['excellent', 'very_good', 'good'];
+// RAM / SSD lots: only known fields are kept; laptops are not touched
+function cleanPart(p) {
+  if (!['ram', 'ssd'].includes(p.kind) || !p.part) return {};
+  const d = p.part; const n = (x) => ({ price: num(x && x.price), stock: Math.floor(num(x && x.stock)), moq: Math.floor(num(x && x.moq)) });
+  return { kind: p.kind, series: 'RAM & SSD', part: { type: str(d.type, 20), size: str(d.size, 20), condition: str(d.condition, 40), mix: { on: !!(d.mix && d.mix.on), ...n(d.mix) }, pickOn: !(d.mix && d.mix.on), rows: (Array.isArray(d.rows) ? d.rows : []).slice(0, 10).map((r) => ({ v: str(r && r.v, 12), mix: !!(r && r.mix), on: !!(r && r.on), ...n(r) })).filter((r) => r.v) } };
+}
 function cleanProduct(p, existing) {
   const grades = {};
   for (const g of GRADES) {
@@ -128,6 +134,7 @@ function cleanProduct(p, existing) {
     sample: !!p.sample,
     createdAt: existing ? existing.createdAt : new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    ...cleanPart(p),
   };
 }
 const publicProduct = (p) => p; // all fields are public-safe

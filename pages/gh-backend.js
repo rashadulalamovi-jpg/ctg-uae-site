@@ -48,6 +48,12 @@
   const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
   const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80) || 'item';
   const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
+  // RAM / SSD lots: only known fields are kept; laptops are not touched
+  function cleanPart(p) {
+    if (!['ram', 'ssd'].includes(p.kind) || !p.part) return {};
+    const d = p.part; const n = (x) => ({ price: num(x && x.price), stock: Math.floor(num(x && x.stock)), moq: Math.floor(num(x && x.moq)) });
+    return { kind: p.kind, series: 'RAM & SSD', part: { type: str(d.type, 20), size: str(d.size, 20), condition: str(d.condition, 40), mix: { on: !!(d.mix && d.mix.on), ...n(d.mix) }, pickOn: !(d.mix && d.mix.on), rows: (Array.isArray(d.rows) ? d.rows : []).slice(0, 10).map((r) => ({ v: str(r && r.v, 12), mix: !!(r && r.mix), on: !!(r && r.on), ...n(r) })).filter((r) => r.v) } };
+  }
   function cleanProduct(p, existing) {
     const grades = {};
     for (const g of GRADES) {
@@ -60,6 +66,7 @@
       brand: str(p.brand, 60), series: str(p.series, 60), model: str(p.model, 120), processor: str(p.processor, 120), ram: str(p.ram, 60), ramType: ['ddr4', 'ddr5', 'soldered'].includes(p.ramType) ? p.ramType : '', ssd: str(p.ssd, 60), screen: str(p.screen, 80), keyboard: str(p.keyboard, 80), notes: str(p.notes, 2000),
       images: media(p.images), videos: media(p.videos), videoDate: (/^\d{4}-\d{2}-\d{2}$/.test(String(p.videoDate || '')) ? String(p.videoDate) : ''), grades, featured: !!p.featured, active: p.active !== false, sample: !!p.sample,
       createdAt: existing ? existing.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString(),
+      ...cleanPart(p),
     };
   }
 

@@ -83,6 +83,68 @@
   });
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
+  // ---------- RAM / SSD (wholesale lots, separate from laptop add-ons) ----------
+  const PART = {
+    ram: { label: 'RAM', opt: 'Speed', unit: ' MHz', types: ['DDR4', 'DDR5'], sizes: ['8GB', '16GB'], conds: ['Original Used', 'Pulled · Tested', 'New'], brands: ['Samsung', 'SK Hynix', 'Micron', 'Kingston', 'Crucial'],
+      opts: { DDR4: ['2400', '2666', '3200'], DDR5: ['4800', '5600'] }, off: ['2400'], pick: 'Choose speed', all: 'সব speed' },
+    ssd: { label: 'SSD', opt: 'Minimum health', unit: '%+', types: ['NVMe', 'SATA'], sizes: ['256GB', '512GB'], conds: ['Pulled · Tested', 'Original Used', 'New'], brands: ['Samsung', 'SK Hynix', 'Micron', 'Kioxia', 'WD', 'Intel'],
+      opts: { NVMe: ['90', '80', '70'], SATA: ['90', '80', '70'] }, off: [], pick: 'Choose minimum health', all: 'সব health' },
+  };
+  const partRowsNew = (kind, type) => PART[kind].opts[type].map((v) => { const on = !PART[kind].off.includes(v); return { v, mix: on, on, price: 0, stock: 0, moq: 0 }; });
+  function blankPart(kind) {
+    const P = PART[kind]; const p = blank(); GRADES.forEach((g) => { p.grades[g.key].enabled = false; });
+    return { ...p, kind, series: 'RAM & SSD', keyboard: '', part: { type: P.types[0], size: P.sizes[0], condition: P.conds[0], mix: { on: kind === 'ram', price: 0, stock: 0, moq: 0 }, pickOn: kind !== 'ram', rows: partRowsNew(kind, P.types[0]) } };
+  }
+  // Mixed Lot and Choose Speed are two separate products, so the name says which one it is
+  const partName = (p) => `${p.part.size} ${p.part.type} ${p.kind === 'ram' ? 'Laptop RAM' : 'SSD'}${p.part.mix.on ? ' – Mixed Lot' : p.kind === 'ram' ? ' – Choose Speed' : ''}`;
+  const kindTabs = (k) => (editing.id ? '' : `<div class="ktabs">${[['', 'Laptop'], ['ram', 'RAM'], ['ssd', 'SSD']].map(([v, l]) => `<button type="button" data-kind="${v}" class="${(k || '') === v ? 'on' : ''}">${l}</button>`).join('')}</div>`);
+  const psel = (path, label, list, val) => `<label class="f">${label}<select data-f="${path}">${[...new Set([...list, val].filter(Boolean))].map((x) => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+  function partEditor(p) {
+    const P = PART[p.kind]; const d = p.part; const nm = (path, val, ph) => `<input data-f="${path}" type="number" min="0" step="1" value="${val || ''}" placeholder="${ph}" aria-label="${ph}">`;
+    return `
+    <div class="sec">
+      <h3>${p.id ? `Edit: ${esc(p.brand)} ${esc(p.model)}` : 'New product'} <small>${p.id ? `<a href="${siteLink(esc(p.slug))}" target="_blank" style="color:var(--accent);font-weight:700">View on site ↗</a>` : ''}</small></h3>
+      ${kindTabs(p.kind)}
+      <div class="r4">
+        ${psel('part.type', `${P.label} type`, P.types, d.type)}
+        ${psel('part.size', 'Size (প্রতি পিস)', P.sizes, d.size)}
+        <label class="f">Brand<select data-f="brand"><option value="">Mixed brands</option>${[...new Set([...P.brands, p.brand].filter(Boolean))].map((x) => `<option value="${esc(x)}" ${x === p.brand ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+        ${psel('part.condition', 'Condition', P.conds, d.condition)}
+      </div>
+      <div class="cpu-preview" style="margin-top:10px">সাইটে নাম দেখাবে: <b>${esc([p.brand, partName(p)].filter(Boolean).join(' '))}</b> · ক্যাটাগরি: <b>RAM &amp; SSD</b></div>
+      <label class="switch dark" style="margin-top:12px"><input type="checkbox" data-f="active" ${p.active ? 'checked' : ''}>Show on site <span class="bn">সাইটে দেখাবে</span></label>
+      <label class="f" style="margin-top:12px">Notes <span class="bn">ঐচ্ছিক, product page-এ দেখাবে</span><textarea data-f="notes" rows="2">${esc(p.notes)}</textarea></label>
+    </div>
+    <div class="sec">
+      <h3>এই প্রোডাক্টের ধরন <small>দুইটা আলাদা প্রোডাক্ট, তাই একটা বাছুন</small></h3>
+      <div class="pmode">
+        <button type="button" data-pmode="mix" class="${d.mix.on ? 'on' : ''}"><b>Mixed lot</b><small>${P.all} একসাথে, এক দাম</small></button>
+        <button type="button" data-pmode="pick" class="${d.mix.on ? '' : 'on'}"><b>${P.pick}</b><small>ক্রেতা বাছবে, প্রতিটার দাম আলাদা</small></button>
+      </div>
+      <div class="psys">
+        ${d.mix.on ? `<div class="pticks">${d.rows.map((r, i) => `<label><input type="checkbox" data-f="part.rows.${i}.mix" ${r.mix ? 'checked' : ''}>${esc(r.v)}${P.unit}</label>`).join('')}</div>
+        <div class="r3">
+          ${inp('part.mix.price', 'দাম (AED / pc) <span class="bn">0 = Ask price</span>', d.mix.price || '', 'type="number" min="0" step="1"')}
+          ${inp('part.mix.stock', 'Stock (pcs)', d.mix.stock || '', 'type="number" min="0" step="1"')}
+          ${inp('part.mix.moq', 'MOQ (pcs) <span class="req">*</span>', d.mix.moq || '', 'type="number" min="1" step="1"')}
+        </div>` : ''}
+        ${d.pickOn ? `<div class="prow ph"><span>${P.opt}</span><span>দাম (AED / pc)</span><span>Stock (pcs)</span><span>MOQ (pcs) *</span></div>
+        ${d.rows.map((r, i) => `<div class="prow ${r.on ? '' : 'off'}"><label><input type="checkbox" data-f="part.rows.${i}.on" ${r.on ? 'checked' : ''}>${esc(r.v)}${P.unit}</label>${nm(`part.rows.${i}.price`, r.price, 'দাম')}${nm(`part.rows.${i}.stock`, r.stock, 'Stock')}${nm(`part.rows.${i}.moq`, r.moq, 'MOQ')}</div>`).join('')}` : ''}
+      </div>
+      <div class="note">এই দাম শুধু পাইকারি lot-এর। ল্যাপটপের Add-ons দাম আলাদা থাকবে। অন্য ধরনটাও বিক্রি করতে চাইলে Save-এর পর Duplicate চেপে ধরন বদলান।${p.kind === 'ssd' ? ' 90%+ মানে lot-এর প্রতিটা SSD-র health 90% বা বেশি হতে হবে।' : ''}</div>
+    </div>
+    ${mediaSec(p)}
+    ${saveBar(p)}`;
+  }
+  function partError(p) {
+    const d = p.part; const P = PART[p.kind]; const on = d.rows.filter((r) => r.on);
+    if (d.mix.on && !d.rows.some((r) => r.mix)) return `Mixed lot-এ ${P.opt} বাছুন`;
+    if (d.mix.on && !(d.mix.moq > 0)) return 'Mixed lot-এর MOQ দিন';
+    if (d.pickOn && !on.length) return `অন্তত একটা ${P.opt} বাছুন`;
+    const bad = d.pickOn && on.find((r) => !(r.moq > 0)); if (bad) return `${bad.v}${P.unit}-এর MOQ দিন`;
+    return '';
+  }
+
   function productsView() {
     const list = D.products;
     const noWa = !D.settings.whatsapp;
@@ -96,20 +158,44 @@
     </div>`;
   }
   function pItem(p) {
-    const gs = GRADES.filter((g) => p.grades[g.key].enabled).map((g) => g.label).join(', ') || 'no grade shown';
+    const gs = p.kind ? `RAM & SSD · ${p.part.condition}` : GRADES.filter((g) => p.grades[g.key].enabled).map((g) => g.label).join(', ') || 'no grade shown';
     return `<button class="pitem ${editing && editing.id === p.id ? 'on' : ''}" data-pid="${p.id}" data-search="${esc([p.brand, p.series, p.model].join(' ').toLowerCase())}">
       ${p.images[0] ? `<img src="${esc(imgSrc(p.images[0], 200))}" alt="" loading="lazy">` : '<span class="ph"></span>'}
       <span><b>${esc(p.brand)} ${esc(p.model)}</b><small>${esc(gs)}${p.active ? '' : ' · <span class="off">hidden</span>'}${p.sample ? ' · sample' : ''}</small></span></button>`;
   }
   const inp = (path, label, val, extra = '') => `<label class="f">${label}<input data-f="${path}" value="${esc(val)}" ${extra}></label>`;
 
+  const mediaSec = (p) => {
+    const media = [...p.videos.map((u, i) => ({ u, kind: 'videos', i })), ...p.images.map((u, i) => ({ u, kind: 'images', i }))];
+    return `    <div class="sec">
+      <h3>Photos &amp; video <small>প্রথম ছবি card-এ দেখাবে · video আগে দেখাবে</small></h3>
+      <div class="mgrid">${media.map((m) => `<div class="mitem">${m.kind === 'videos' ? (ytId(m.u) ? `<img src="https://i.ytimg.com/vi/${ytId(m.u)}/mqdefault.jpg" alt=""><span class="k">YOUTUBE</span>` : `<video src="${esc(m.u)}#t=0.5" muted preload="metadata"></video><span class="k">VIDEO</span>`) : `<img src="${esc(imgSrc(m.u, 400))}" alt="">${driveBadge(m.u)}`}
+        <div class="ctl">${m.i > 0 ? `<button title="Move first" data-mfirst="${m.kind}:${m.i}">★</button>` : ''}<button title="Remove" data-mdel="${m.kind}:${m.i}">✕</button></div></div>`).join('')}</div>
+      <label class="drop" id="drop" style="display:block;margin-top:${media.length ? 12 : 0}px">
+        <input type="file" id="fileIn" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden>
+        <b>Click or drop photos here</b><br><span style="font-size:13px">JPG, PNG, WEBP · ছবি নিজে থেকে ছোট করে upload হবে · video-র জন্য YouTube link দিন</span>
+        <div id="upMsg" style="margin-top:6px;font-weight:700"></div>
+      </label>
+      <label class="f" style="margin-top:12px;max-width:320px">Filmed on <span class="bn">video/ছবি তোলার তারিখ · সাইটে দেখাবে</span><input type="date" data-f="videoDate" value="${esc(p.videoDate || '')}" max="${new Date().toISOString().slice(0, 10)}"></label>
+      <div class="linkrow"><span class="lk-ic yt">▶</span><input id="ytIn" placeholder="YouTube lot video link: https://youtu.be/…"><button class="btn ghost" id="ytAdd">Add video link</button></div>
+      <div class="linkrow"><span class="lk-ic dr">▦</span><textarea id="imgIn" rows="2" placeholder="Google Drive image link (একাধিক হলে প্রতি লাইনে একটা): https://drive.google.com/file/d/…/view"></textarea><button class="btn ghost" id="imgAdd">Add image link</button></div>
+      <div class="note" style="margin-top:6px">Drive-এ ছবির Share → General access: <b>Anyone with the link</b> করুন, তারপর <b>Copy link</b>। সাইট Drive থেকে ছোট আকারে ছবি আনবে, তাই সাইট ভারী হবে না।</div>
+    </div>`;
+  };
+  const saveBar = (p) => `<div class="savebar">
+      <button class="btn accent" id="saveBtn">Save product</button>
+      ${p.id ? '<button class="btn ghost" id="dupBtn">Duplicate</button><button class="btn ghost" id="delBtn" style="color:#b42318;margin-left:auto">Delete</button>' : ''}
+      <span class="muted" id="dirtyMsg" style="font-size:13px">${dirty ? 'Unsaved changes' : ''}</span>
+    </div>`;
+
   function editorView() {
     const p = editing;
+    if (p.kind) return partEditor(p);
     const seriesOpts = [...new Set([...(D.settings.series || []), ...D.products.map((x) => x.series).filter(Boolean)])];
-    const media = [...p.videos.map((u, i) => ({ u, kind: 'videos', i })), ...p.images.map((u, i) => ({ u, kind: 'images', i }))];
     return `
     <div class="sec">
       <h3>${p.id ? `Edit: ${esc(p.brand)} ${esc(p.model)}` : 'New product'} <small>${p.id ? `<a href="${siteLink(esc(p.slug))}" target="_blank" style="color:var(--accent);font-weight:700">View on site ↗</a>` : ''}</small></h3>
+      ${kindTabs('')}
       <div class="r3">
         ${inp('brand', 'Brand <span class="bn">যেমন HP, Dell</span>', p.brand)}
         <label class="f">Series <span class="bn">হোমপেজের তালিকা</span><input data-f="series" list="seriesList" value="${esc(p.series)}"><datalist id="seriesList">${seriesOpts.map((s) => `<option value="${esc(s)}">`).join('')}</datalist></label>
@@ -130,31 +216,14 @@
       ${p.sample ? `<label class="switch dark" style="margin-top:10px"><input type="checkbox" data-f="sample" checked>Sample listing <span class="bn">আসল তথ্য দিলে এটা বন্ধ করুন</span></label>` : ''}
     </div>
 
-    <div class="sec">
-      <h3>Photos &amp; video <small>প্রথম ছবি card-এ দেখাবে · video আগে দেখাবে</small></h3>
-      <div class="mgrid">${media.map((m) => `<div class="mitem">${m.kind === 'videos' ? (ytId(m.u) ? `<img src="https://i.ytimg.com/vi/${ytId(m.u)}/mqdefault.jpg" alt=""><span class="k">YOUTUBE</span>` : `<video src="${esc(m.u)}#t=0.5" muted preload="metadata"></video><span class="k">VIDEO</span>`) : `<img src="${esc(imgSrc(m.u, 400))}" alt="">${driveBadge(m.u)}`}
-        <div class="ctl">${m.i > 0 ? `<button title="Move first" data-mfirst="${m.kind}:${m.i}">★</button>` : ''}<button title="Remove" data-mdel="${m.kind}:${m.i}">✕</button></div></div>`).join('')}</div>
-      <label class="drop" id="drop" style="display:block;margin-top:${media.length ? 12 : 0}px">
-        <input type="file" id="fileIn" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden>
-        <b>Click or drop photos here</b><br><span style="font-size:13px">JPG, PNG, WEBP · ছবি নিজে থেকে ছোট করে upload হবে · video-র জন্য YouTube link দিন</span>
-        <div id="upMsg" style="margin-top:6px;font-weight:700"></div>
-      </label>
-      <label class="f" style="margin-top:12px;max-width:320px">Filmed on <span class="bn">video/ছবি তোলার তারিখ · সাইটে দেখাবে</span><input type="date" data-f="videoDate" value="${esc(p.videoDate || '')}" max="${new Date().toISOString().slice(0, 10)}"></label>
-      <div class="linkrow"><span class="lk-ic yt">▶</span><input id="ytIn" placeholder="YouTube lot video link: https://youtu.be/…"><button class="btn ghost" id="ytAdd">Add video link</button></div>
-      <div class="linkrow"><span class="lk-ic dr">▦</span><textarea id="imgIn" rows="2" placeholder="Google Drive image link (একাধিক হলে প্রতি লাইনে একটা): https://drive.google.com/file/d/…/view"></textarea><button class="btn ghost" id="imgAdd">Add image link</button></div>
-      <div class="note" style="margin-top:6px">Drive-এ ছবির Share → General access: <b>Anyone with the link</b> করুন, তারপর <b>Copy link</b>। সাইট Drive থেকে ছোট আকারে ছবি আনবে, তাই সাইট ভারী হবে না।</div>
-    </div>
+    ${mediaSec(p)}
 
     <div class="sec">
       <h3>Grades <small>শুধু চালু grade-ই সাইটে দেখাবে</small></h3>
       ${GRADES.map((g) => gradeView(g, p.grades[g.key])).join('')}
     </div>
 
-    <div class="savebar">
-      <button class="btn accent" id="saveBtn">Save product</button>
-      ${p.id ? '<button class="btn ghost" id="dupBtn">Duplicate</button><button class="btn ghost" id="delBtn" style="color:#b42318;margin-left:auto">Delete</button>' : ''}
-      <span class="muted" id="dirtyMsg" style="font-size:13px">${dirty ? 'Unsaved changes' : ''}</span>
-    </div>`;
+    ${saveBar(p)}`;
   }
   function gradeView(g, d) {
     const k = `grades.${g.key}`;
@@ -276,6 +345,7 @@
   }
 
   async function save() {
+    if (editing.kind) { const er = partError(editing); if (er) return toast(er, true); editing.model = partName(editing); }
     if (!editing.model.trim()) return toast('Model name দিন', true);
     const btn = document.getElementById('saveBtn'); btn.disabled = true; btn.textContent = 'Saving…';
     try {
@@ -430,6 +500,10 @@
     if (tb) { if (!confirmLeave()) return; dirty = false; spot = null; adDraft = null; tab = tb.dataset.tab; render(); return; }
     if (t.id === 'logoutBtn') { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); showLogin(); return; }
     if (t.id === 'newBtn') { if (!confirmLeave()) return; editing = blank(); dirty = false; render(); return; }
+    const kt = t.closest('[data-kind]');
+    if (kt && editing && !editing.id) { if ((editing.kind || '') === kt.dataset.kind || !confirmLeave()) return; editing = kt.dataset.kind ? blankPart(kt.dataset.kind) : blank(); dirty = false; render(); return; }
+    const pm = t.closest('[data-pmode]');
+    if (pm && editing && editing.part) { const mix = pm.dataset.pmode === 'mix'; editing.part.mix.on = mix; editing.part.pickOn = !mix; markDirty(); render(); return; }
     const pi = t.closest('[data-pid]');
     if (pi) { if (!confirmLeave()) return; editing = clone(D.products.find((x) => x.id === pi.dataset.pid)); dirty = false; render(); return; }
     if (t.id === 'saveBtn') { save(); return; }
@@ -476,7 +550,10 @@
     const f = e.target.dataset && e.target.dataset.f;
     if (f && editing) {
       const v = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? Number(e.target.value || 0) : e.target.value;
-      setPath(editing, f, v); markDirty();
+      setPath(editing, f, v);
+      if (f === 'part.type' && editing.kind === 'ram') editing.part.rows = partRowsNew('ram', v);
+      markDirty();
+      if (editing.kind && (e.target.tagName === 'SELECT' || e.target.type === 'checkbox')) { render(); return; }
       if (/\.enabled$/.test(f)) e.target.closest('.gsec').classList.toggle('off', !v);
     }
     if (e.target.id === 'pFilter') {

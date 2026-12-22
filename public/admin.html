@@ -89,6 +89,23 @@
     .login { max-width: 380px; margin: 70px auto; }
     .warn { background: #fff7d6; color: #6b5300; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; margin-bottom: 12px; }
     @media (max-width: 900px) { .cpu-grid { grid-template-columns: 1fr 1fr; } .alayout { grid-template-columns: 1fr; } .plist { max-height: 260px; } .r3, .r4 { grid-template-columns: 1fr 1fr; } .tabs { margin-left: 0; } .admin-top .logo span:last-child { display: none; } }
+    .ktabs { display: inline-flex; background: #eef0f4; border-radius: 13px; padding: 4px; margin-bottom: 14px; }
+    .ktabs button { border: 0; background: none; padding: 9px 24px; border-radius: 10px; font: inherit; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .ktabs .on { background: var(--accent); color: #fff; }
+    .psys { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: grid; gap: 12px; }
+    .pmode { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .pmode button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 11px 14px; text-align: left; font: inherit; cursor: pointer; }
+    .pmode b, .pmode small { display: block; } .pmode small { color: var(--muted); }
+    .pmode .on { border-color: var(--accent); background: #fff5f5; }
+    .pticks { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    .pticks label, .prow label { display: flex; align-items: center; gap: 9px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .pticks input, .prow label input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+    .prow { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 10px; align-items: center; }
+    .prow.ph { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: -6px; }
+    .prow.off > input { opacity: .4; }
+    .prow > input { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 11px; background: #fff; outline: 0; font: inherit; }
+    .prow > input:focus { border-color: var(--accent); }
+    @media (max-width: 600px) { .prow { grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 6px; } .prow label { gap: 5px; font-size: 13px; } .ktabs { display: flex; } .ktabs button { flex: 1; padding: 9px 6px; } }
   </style>
 </head>
 <body>
