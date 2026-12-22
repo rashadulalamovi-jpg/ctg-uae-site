@@ -4,7 +4,7 @@
     "slug": "512gb-nvme-ssd",
     "brand": "",
     "series": "RAM & SSD",
-    "model": "512GB NVMe SSD",
+    "model": "512GB NVMe SSD – Mixed Lot",
     "processor": "",
     "ram": "",
     "ramType": "",
@@ -51,19 +51,19 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-22T16:04:29.243Z",
-    "updatedAt": "2026-12-22T18:07:33.961Z",
+    "updatedAt": "2026-12-22T18:08:39.048Z",
     "kind": "ssd",
     "part": {
       "type": "NVMe",
       "size": "512GB",
       "condition": "Pulled · Tested",
       "mix": {
-        "on": false,
-        "price": 0,
-        "stock": 0,
-        "moq": 0
+        "on": true,
+        "price": 160,
+        "stock": 500,
+        "moq": 50
       },
-      "pickOn": true,
+      "pickOn": false,
       "rows": [
         {
           "v": "90",
@@ -83,7 +83,7 @@
         },
         {
           "v": "70",
-          "mix": true,
+          "mix": false,
           "on": false,
           "price": 0,
           "stock": 0,
