@@ -237,7 +237,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-22T16:03:10.819Z",
-    "updatedAt": "2026-12-22T16:03:10.819Z",
+    "updatedAt": "2026-12-22T18:20:01.409Z",
     "kind": "ram",
     "part": {
       "type": "DDR5",
@@ -245,9 +245,9 @@
       "condition": "Original Used",
       "mix": {
         "on": true,
-        "price": 0,
-        "stock": 0,
-        "moq": 0
+        "price": 360,
+        "stock": 300,
+        "moq": 10
       },
       "pickOn": false,
       "rows": [
