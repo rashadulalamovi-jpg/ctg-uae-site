@@ -498,14 +498,14 @@
     if (m) st.mq = partClamp(m, st.mq);
     rows.forEach((r, i) => { st.rows[i].q = partClamp(r, st.rows[i].q); });
     const stepper = (id, q, name) => `<div class="stepper pt-st"><button data-pq="${id}:-1" aria-label="Less ${name}">−</button><input data-pin="${id}" inputmode="numeric" value="${q}" aria-label="Quantity ${name}"><button data-pq="${id}:1" aria-label="More ${name}">+</button></div>`;
-    const info = (o) => `${o.stock ? `${fmt(o.stock)} pcs in stock` : 'Stock on request'} · MOQ ${fmt(o.moq || 1)}`;
+    const info = (o) => `${o.stock ? `${fmt(o.stock)} pcs in stock` : 'Stock on request'} · ${o.moq ? `MOQ ${fmt(o.moq)}` : 'MOQ on request'}`;
     const what = ram ? 'speed' : 'minimum health';
     let mid;
     if (st.mode === 'mix' && m) {
       mid = `<h2 class="pd-h2">${ram ? 'Memory speed' : 'Minimum health'}</h2>
         <div class="pt-two">${m.opts.map((v) => `<span>${esc(v)}${partUnit(p)}</span>`).join('<i>+</i>')}</div>
         ${m.opts.length > 1 ? `<p class="pt-hint">Supplied together as one mixed lot. Same price for ${m.opts.length === 2 ? 'both' : 'all'}${ram ? ' speeds' : ''}.</p>` : ''}
-        <div class="pt-one"><div><small>Wholesale price</small><b>${m.price ? `${cur()} ${fmt(m.price)}<em>/ pc</em>` : 'Ask price'}</b></div><div class="r"><small>${m.stock ? `${fmt(m.stock)} pcs in stock` : 'Stock on request'}</small><small>MOQ ${fmt(m.moq || 1)} pcs</small></div></div>
+        <div class="pt-one"><div><small>Wholesale price</small><b>${m.price ? `${cur()} ${fmt(m.price)}<em>/ pc</em>` : 'Ask price'}</b></div><div class="r"><small>${m.stock ? `${fmt(m.stock)} pcs in stock` : 'Stock on request'}</small><small>${m.moq ? `MOQ ${fmt(m.moq)} pcs` : 'MOQ on request'}</small></div></div>
         <div class="pt-q"><b>Quantity</b>${stepper('m', st.mq, '')}</div>`;
     } else {
       const col = (v) => (v >= 90 ? '#08783c' : v >= 80 ? '#1d4ed8' : '#c2410c');

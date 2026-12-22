@@ -126,9 +126,9 @@
         <div class="r3">
           ${inp('part.mix.price', 'দাম (AED / pc) <span class="bn">0 = Ask price</span>', d.mix.price || '', 'type="number" min="0" step="1"')}
           ${inp('part.mix.stock', 'Stock (pcs)', d.mix.stock || '', 'type="number" min="0" step="1"')}
-          ${inp('part.mix.moq', 'MOQ (pcs) <span class="req">*</span>', d.mix.moq || '', 'type="number" min="1" step="1"')}
+          ${inp('part.mix.moq', 'MOQ (pcs) <span class="bn">খালি = on request</span>', d.mix.moq || '', 'type="number" min="1" step="1"')}
         </div>` : ''}
-        ${d.pickOn ? `<div class="prow ph"><span>${P.opt}</span><span>দাম (AED / pc)</span><span>Stock (pcs)</span><span>MOQ (pcs) *</span></div>
+        ${d.pickOn ? `<div class="prow ph"><span>${P.opt}</span><span>দাম (AED / pc)</span><span>Stock (pcs)</span><span>MOQ (pcs)</span></div>
         ${d.rows.map((r, i) => `<div class="prow ${r.on ? '' : 'off'}"><label><input type="checkbox" data-f="part.rows.${i}.on" ${r.on ? 'checked' : ''}>${esc(r.v)}${P.unit}</label>${nm(`part.rows.${i}.price`, r.price, 'দাম')}${nm(`part.rows.${i}.stock`, r.stock, 'Stock')}${nm(`part.rows.${i}.moq`, r.moq, 'MOQ')}</div>`).join('')}` : ''}
       </div>
       <div class="note">এই দাম শুধু পাইকারি lot-এর। ল্যাপটপের Add-ons দাম আলাদা থাকবে। অন্য ধরনটাও বিক্রি করতে চাইলে Save-এর পর Duplicate চেপে ধরন বদলান।${p.kind === 'ssd' ? ' 90%+ মানে lot-এর প্রতিটা SSD-র health 90% বা বেশি হতে হবে।' : ''}</div>
@@ -139,9 +139,7 @@
   function partError(p) {
     const d = p.part; const P = PART[p.kind]; const on = d.rows.filter((r) => r.on);
     if (d.mix.on && !d.rows.some((r) => r.mix)) return `Mixed lot-এ ${P.opt} বাছুন`;
-    if (d.mix.on && !(d.mix.moq > 0)) return 'Mixed lot-এর MOQ দিন';
     if (d.pickOn && !on.length) return `অন্তত একটা ${P.opt} বাছুন`;
-    const bad = d.pickOn && on.find((r) => !(r.moq > 0)); if (bad) return `${bad.v}${P.unit}-এর MOQ দিন`;
     return '';
   }
 
