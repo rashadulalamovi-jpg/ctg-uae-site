@@ -1,5 +1,64 @@
 [
   {
+    "id": "0fd72e2422e2",
+    "slug": "hp-elitebook",
+    "brand": "HP",
+    "series": "HP EliteBook",
+    "model": "EliteBook",
+    "processor": "Intel Core i5 10th Gen",
+    "ram": "8GB",
+    "ramType": "ddr4",
+    "ssd": "256GB",
+    "screen": "13.3\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [
+      "https://drive.google.com/file/d/1ohLKAHD0LKDimIewKlTudwDvybTyksiZ/view",
+      "https://drive.google.com/file/d/1mlNGl7crdt2hueyNwc5tlbhWPAw-UC4X/view"
+    ],
+    "videos": [
+      "https://www.youtube.com/watch?v=UWskCbFCey4"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 700,
+        "stock": 360,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 670,
+        "stock": 200,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-24T09:03:49.344Z",
+    "updatedAt": "2026-12-24T09:03:49.344Z"
+  },
+  {
     "id": "962c6f1f133c",
     "slug": "hp-zbook-fury-16-g10",
     "brand": "HP",
