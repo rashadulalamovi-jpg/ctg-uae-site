@@ -83,5 +83,19 @@
       "gb": 256,
       "on": true
     }
+  ],
+  "videos": [
+    {
+      "id": "2d76f320282d",
+      "url": "https://www.youtube.com/watch?v=iUS0E7QtZro",
+      "name": "Warehouse Laptop Buying",
+      "place": "Dubai",
+      "month": "Dec 2026",
+      "link": "product",
+      "slug": "hp-elitebook-840-g8-2",
+      "series": "HP EliteBook",
+      "pin": false,
+      "active": true
+    }
   ]
 }
