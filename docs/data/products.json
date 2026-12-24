@@ -4,7 +4,7 @@
     "slug": "hp-elitebook",
     "brand": "HP",
     "series": "HP EliteBook",
-    "model": "EliteBook",
+    "model": "EliteBook 830 G7",
     "processor": "Intel Core i5 10th Gen",
     "ram": "8GB",
     "ramType": "ddr4",
@@ -56,7 +56,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-24T09:03:49.344Z",
-    "updatedAt": "2026-12-24T09:03:49.344Z"
+    "updatedAt": "2026-12-24T09:04:08.855Z"
   },
   {
     "id": "962c6f1f133c",
