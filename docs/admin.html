@@ -7,7 +7,7 @@
   <title>Admin — CTG Click Shop UAE</title>
   <link rel="icon" href="https://www.ctgclickshop.com/app-icon.svg" type="image/svg+xml">
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=94b2d3f59e">
+  <link rel="stylesheet" href="style.css?v=ac6d3f8557">
   <style>
     .admin-top .wrap { height: 58px; }
     .tabs { display: flex; gap: 4px; margin-left: 18px; }
@@ -97,6 +97,9 @@
     .pmode button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 11px 14px; text-align: left; font: inherit; cursor: pointer; }
     .pmode b, .pmode small { display: block; } .pmode small { color: var(--muted); }
     .pmode .on { border-color: var(--accent); background: #fff5f5; }
+    .tabs button { white-space: nowrap; }
+    @media (max-width: 760px) { .admin-top .wrap { height: auto; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; } .tabs { order: 9; width: 100%; margin: 6px 0 0; overflow-x: auto; scrollbar-width: none; } }
+    .pmode.v3 { grid-template-columns: repeat(3, 1fr); }
     .pticks { display: flex; flex-wrap: wrap; gap: 8px 22px; }
     .pticks label, .prow label { display: flex; align-items: center; gap: 9px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .pticks input, .prow label input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
@@ -115,6 +118,7 @@
       <div class="tabs hidden" id="tabs">
         <button data-tab="products" class="on">Products</button>
         <button data-tab="spotlight">★ Spotlight</button>
+        <button data-tab="videos">▶ Videos</button>
         <button data-tab="addons">＋ Add-ons</button>
         <button data-tab="requests">Requests<span class="cnt hidden" id="reqCnt"></span></button>
         <button data-tab="settings">Settings</button>
@@ -126,8 +130,8 @@
     </div>
   </header>
   <main id="admin"></main>
-  <script src="grade-defaults.js?v=9ac5c5f788"></script>
-  <script src="gh-backend.js?v=bdc2354fed"></script>
-  <script src="admin.js?v=5084f27d4b"></script>
+  <script src="grade-defaults.js?v=a45b4215a2"></script>
+  <script src="gh-backend.js?v=52da0bf996"></script>
+  <script src="admin.js?v=3b5fde493e"></script>
 </body>
 </html>

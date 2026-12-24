@@ -99,6 +99,11 @@ function cleanPart(p) {
   const d = p.part; const n = (x) => ({ price: num(x && x.price), stock: Math.floor(num(x && x.stock)), moq: Math.floor(num(x && x.moq)) });
   return { kind: p.kind, series: 'RAM & SSD', part: { type: str(d.type, 20), size: str(d.size, 20), condition: str(d.condition, 40), mix: { on: !!(d.mix && d.mix.on), ...n(d.mix) }, pickOn: !(d.mix && d.mix.on), rows: (Array.isArray(d.rows) ? d.rows : []).slice(0, 10).map((r) => ({ v: str(r && r.v, 12), mix: !!(r && r.mix), on: !!(r && r.on), ...n(r) })).filter((r) => r.v) } };
 }
+// Home video row: one video as saved from Admin
+function cleanVideo(v) {
+  const link = ['product', 'series'].includes(v.link) ? v.link : '';
+  return { id: str(v.id, 24) || crypto.randomBytes(6).toString('hex'), url: str(v.url, 200), name: str(v.name, 80), place: str(v.place, 40), month: str(v.month, 20), link, slug: link === 'product' ? str(v.slug, 120) : '', series: link ? str(v.series, 60) : '', pin: !!v.pin, active: v.active !== false };
+}
 function cleanProduct(p, existing) {
   const grades = {};
   for (const g of GRADES) {
@@ -227,6 +232,23 @@ const server = http.createServer(async (req, res) => {
       if (delM && req.method === 'DELETE') {
         const list = readJSON('products.json', []);
         writeJSON('products.json', list.filter((x) => x.id !== delM[1]));
+        return send(res, 200, { ok: true });
+      }
+      if (sub === 'videos' && req.method === 'POST') {
+        const b = await readJsonBody(req);
+        const cur = readJSON('settings.json', DEFAULT_SETTINGS);
+        const list = Array.isArray(cur.videos) ? cur.videos : [];
+      let videos;
+      if (b.delete) videos = list.filter((x) => x.id !== b.delete);
+      else {
+        const v = cleanVideo(b.video || {});
+        if (!v.name || !v.url) return send(res, 400, { error: 'Name and link are required' });
+        const i = list.findIndex((x) => x.id === v.id);
+        if (i < 0 && list.length >= 60) return send(res, 400, { error: 'Too many videos' });
+        videos = i >= 0 ? list.map((x) => (x.id === v.id ? v : x)) : [v, ...list];
+        if (v.pin) videos = videos.map((x) => (x.id === v.id ? x : { ...x, pin: false }));
+      }
+        writeJSON('settings.json', { ...cur, videos });
         return send(res, 200, { ok: true });
       }
       if (sub === 'settings' && req.method === 'POST') {

@@ -54,6 +54,11 @@
     const d = p.part; const n = (x) => ({ price: num(x && x.price), stock: Math.floor(num(x && x.stock)), moq: Math.floor(num(x && x.moq)) });
     return { kind: p.kind, series: 'RAM & SSD', part: { type: str(d.type, 20), size: str(d.size, 20), condition: str(d.condition, 40), mix: { on: !!(d.mix && d.mix.on), ...n(d.mix) }, pickOn: !(d.mix && d.mix.on), rows: (Array.isArray(d.rows) ? d.rows : []).slice(0, 10).map((r) => ({ v: str(r && r.v, 12), mix: !!(r && r.mix), on: !!(r && r.on), ...n(r) })).filter((r) => r.v) } };
   }
+  // Home video row: one video as saved from Admin
+  function cleanVideo(v) {
+    const link = ['product', 'series'].includes(v.link) ? v.link : '';
+    return { id: str(v.id, 24) || rid(), url: str(v.url, 200), name: str(v.name, 80), place: str(v.place, 40), month: str(v.month, 20), link, slug: link === 'product' ? str(v.slug, 120) : '', series: link ? str(v.series, 60) : '', pin: !!v.pin, active: v.active !== false };
+  }
   function cleanProduct(p, existing) {
     const grades = {};
     for (const g of GRADES) {
@@ -105,6 +110,22 @@
       const { value: list, sha } = await readJSON('products.json');
       const p = list.find((x) => x.id === del[1]);
       await writeJSON('products.json', list.filter((x) => x.id !== del[1]), sha, `Admin: delete ${p ? `${p.brand} ${p.model}` : del[1]}`);
+      return { ok: true };
+    }
+    if (sub === 'videos' && method === 'POST') {
+      const { value: cur, sha } = await readJSON('settings.json');
+      const list = Array.isArray(cur.videos) ? cur.videos : [];
+      let videos;
+      if (body.delete) videos = list.filter((x) => x.id !== body.delete);
+      else {
+        const v = cleanVideo(body.video || {});
+        if (!v.name || !v.url) throw err('ভিডিওর নাম আর link দিন', 400);
+        const i = list.findIndex((x) => x.id === v.id);
+        if (i < 0 && list.length >= 60) throw err('সর্বোচ্চ ৬০টা ভিডিও', 400);
+        videos = i >= 0 ? list.map((x) => (x.id === v.id ? v : x)) : [v, ...list];
+        if (v.pin) videos = videos.map((x) => (x.id === v.id ? x : { ...x, pin: false }));
+      }
+      await writeJSON('settings.json', { ...cur, videos }, sha, `Admin: ${body.delete ? 'delete' : 'save'} video`);
       return { ok: true };
     }
     if (sub === 'settings' && method === 'POST') {

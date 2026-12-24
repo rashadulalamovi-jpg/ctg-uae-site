@@ -27,6 +27,7 @@
   };
   let tab = 'products';
   let spot = null;
+  let vid = null; // video being edited (Videos tab)
   let adDraft = null; // add-ons draft (Settings)
   const DEF_ADDONS = [{ id: 'ram4', name: '8GB RAM', tag: 'DDR4', price: 100, fits: 'ddr4', kind: 'ram', gb: 8 }, { id: 'ram5', name: '8GB RAM', tag: 'DDR5', price: 350, fits: 'ddr5', kind: 'ram', gb: 8 }, { id: 'ssd256', name: '256GB SSD', tag: '', price: 95, fits: 'all', kind: 'ssd', gb: 256 }]; // spotlight draft: { enabled, items: [{ slug, label, note, eta }] }
   let editing = null; // product draft
@@ -448,6 +449,48 @@
     } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Save Add-ons'; }
   }
 
+  // ---------- videos (Home video row) ----------
+  const VPLACES = ['Dubai', 'Sharjah', 'Ajman', 'Abu Dhabi'];
+  const blankVid = () => ({ id: '', url: '', name: '', place: 'Dubai', month: new Date().toLocaleString('en-GB', { month: 'short', year: 'numeric' }), link: 'product', slug: '', series: '', pin: false, active: true });
+  const vidLinkName = (v) => { if (!v.link) return 'শুধু ভিডিও'; if (v.link === 'series') return v.series; const p = D.products.find((x) => x.slug === v.slug); return p ? `${p.brand} ${p.model}`.trim() : `${v.series} (product নেই)`; };
+  function videosView() {
+    const list = [...(D.settings.videos || [])].sort((a, b) => !!b.pin - !!a.pin);
+    const v = vid;
+    const prods = D.products.filter((p) => p.active || (v && p.slug === v.slug)).map((p) => [p.slug, `${p.brand} ${p.model}`.trim()]).sort((a, b) => a[1].localeCompare(b[1]));
+    const cnt = {}; D.products.forEach((p) => { if (p.active && p.series) cnt[p.series] = (cnt[p.series] || 0) + 1; });
+    const y = v && ytId(v.url);
+    return `<div class="wrap alayout">
+      <div>
+        <button class="btn accent block" id="vNew">+ New video</button>
+        <div class="plist" style="margin-top:10px">${list.map((x) => `<button class="pitem ${v && v.id === x.id ? 'on' : ''}" data-vedit="${esc(x.id)}">${ytId(x.url) ? `<img src="https://i.ytimg.com/vi/${ytId(x.url)}/mqdefault.jpg" alt="" loading="lazy">` : '<span class="ph"></span>'}<span><b>${x.pin ? '📌 ' : ''}${esc(x.name)}</b><small>${esc(vidLinkName(x))}${x.active === false ? ' · <span class="off">hidden</span>' : ''}</small></span></button>`).join('') || '<div class="muted">এখনো কোনো ভিডিও নেই।</div>'}</div>
+      </div>
+      <div>${!v ? '<div class="sec"><h3>Home পেজের ভিডিও গ্যালারি</h3><p class="muted" style="margin:0">“+ New video” চেপে প্রথম ভিডিও দিন। একটা ভিডিও Save করলেই Home পেজে সারিটা দেখা যাবে। Refresh করলে ভিডিওগুলোর ক্রম বদলায়, শুধু Pin করা ভিডিও প্রথমে থাকে।</p></div>' : `
+        <div class="sec"><h3>${v.id ? 'Edit video' : 'New video'}</h3>
+          <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><label class="f" style="flex:1;min-width:230px">YouTube link <span class="bn">Shorts link-ও চলবে</span><input data-v="url" value="${esc(v.url)}" placeholder="https://youtu.be/…"></label><span id="vPrev">${y ? `<img src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" style="width:130px;border-radius:10px;display:block">` : ''}</span></div>
+          <div class="r3" style="margin-top:12px"><label class="f">ভিডিওর নাম <span class="bn">ইংরেজিতে</span><input data-v="name" maxlength="80" value="${esc(v.name)}" placeholder="Buying the lot"></label>
+            <label class="f">এলাকা<select data-v="place">${['', ...new Set([...VPLACES, v.place].filter(Boolean))].map((x) => `<option value="${esc(x)}" ${x === v.place ? 'selected' : ''}>${esc(x) || '— দেখাবে না —'}</option>`).join('')}</select></label>
+            <label class="f">মাস<input data-v="month" maxlength="20" value="${esc(v.month)}" placeholder="Dec 2026"></label></div></div>
+        <div class="sec"><h3>কোথায় link যাবে <small>দাম আর মডেলের সংখ্যা নিজে আসবে</small></h3>
+          <div class="pmode v3">${[['product', 'Product', 'একটা মডেল'], ['series', 'Category', 'যেমন HP EliteBook'], ['', 'No link', 'শুধু ভিডিও']].map(([k, l, s]) => `<button type="button" class="${v.link === k ? 'on' : ''}" data-vlink="${k}"><b>${l}</b><small>${s}</small></button>`).join('')}</div>
+          ${v.link === 'product' ? `<label class="f">কোন প্রোডাক্ট <span class="bn">ভিডিওতে যে মডেল দেখা যায়</span><select data-v="slug"><option value="">— বাছুন —</option>${prods.map(([s, n]) => `<option value="${esc(s)}" ${s === v.slug ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : v.link === 'series' ? `<label class="f">কোন ক্যাটাগরি<select data-v="series"><option value="">— বাছুন —</option>${[...new Set([...Object.keys(cnt).sort(), v.series].filter(Boolean))].map((s) => `<option value="${esc(s)}" ${s === v.series ? 'selected' : ''}>${esc(s)} (${cnt[s] || 0})</option>`).join('')}</select></label>` : ''}</div>
+        <div class="sec" style="display:grid;gap:12px"><label class="switch dark"><input type="checkbox" data-v="pin" ${v.pin ? 'checked' : ''}>Pin <span class="bn">সবসময় প্রথমে থাকবে, একবারে একটাই</span></label>
+          <label class="switch dark"><input type="checkbox" data-v="active" ${v.active === false ? '' : 'checked'}>Show on site <span class="bn">সাইটে দেখাবে</span></label></div>
+        <div class="savebar"><button class="btn accent" id="vSave">Save video</button>${v.id ? '<button class="btn ghost" id="vDel" style="color:#b42318;margin-left:auto">Delete</button>' : ''}<span class="muted" id="dirtyMsg" style="font-size:13px">${dirty ? 'Unsaved changes' : ''}</span></div>`}</div>
+    </div>`;
+  }
+  async function vidSave() {
+    const v = vid; const y = ytId(v.url);
+    if (!y) return toast('সঠিক YouTube link দিন', true);
+    if (!v.name.trim()) return toast('ভিডিওর নাম দিন', true);
+    if (v.link === 'product') { const p = D.products.find((x) => x.slug === v.slug); if (!p) return toast('একটা প্রোডাক্ট বাছুন, অথবা No link দিন', true); v.series = p.series; }
+    if (v.link === 'series' && !v.series) return toast('একটা ক্যাটাগরি বাছুন, অথবা No link দিন', true);
+    const btn = document.getElementById('vSave'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      await api('/api/admin/videos', { method: 'POST', body: JSON.stringify({ video: v }) });
+      dirty = false; vid = null; await load(); toast(BE ? 'Video saved ✓ — সাইটে দেখাতে ১–২ মিনিট লাগবে' : 'Video saved ✓');
+    } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Save video'; }
+  }
+
   // ---------- settings ----------
   function settingsView() {
     const s = D.settings;
@@ -479,7 +522,7 @@
     // keep the product list where it was (scroll + search) when the page is redrawn
     const pl0 = document.getElementById('plist'); const keepTop = pl0 ? pl0.scrollTop : 0;
     const pf0 = document.getElementById('pFilter'); const keepQ = pf0 ? pf0.value : '';
-    root.innerHTML = tab === 'products' ? productsView() : tab === 'spotlight' ? spotlightView() : tab === 'addons' ? addonsView() : tab === 'requests' ? requestsView() : settingsView();
+    root.innerHTML = tab === 'products' ? productsView() : tab === 'spotlight' ? spotlightView() : tab === 'videos' ? videosView() : tab === 'addons' ? addonsView() : tab === 'requests' ? requestsView() : settingsView();
     const pl = document.getElementById('plist'); if (pl) pl.scrollTop = keepTop;
     const pf = document.getElementById('pFilter');
     if (pf && keepQ) { pf.value = keepQ; const q = keepQ.toLowerCase(); document.querySelectorAll('#plist .pitem').forEach((b) => b.classList.toggle('hidden', !b.dataset.search.includes(q))); }
@@ -496,7 +539,7 @@
   document.addEventListener('click', async (e) => {
     const t = e.target;
     const tb = t.closest('#tabs button');
-    if (tb) { if (!confirmLeave()) return; dirty = false; spot = null; adDraft = null; tab = tb.dataset.tab; render(); return; }
+    if (tb) { if (!confirmLeave()) return; dirty = false; spot = null; vid = null; adDraft = null; tab = tb.dataset.tab; render(); return; }
     if (t.id === 'logoutBtn') { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); showLogin(); return; }
     if (t.id === 'newBtn') { if (!confirmLeave()) return; editing = blank(); dirty = false; render(); return; }
     const kt = t.closest('[data-kind]');
@@ -506,6 +549,17 @@
     const pi = t.closest('[data-pid]');
     if (pi) { if (!confirmLeave()) return; editing = clone(D.products.find((x) => x.id === pi.dataset.pid)); dirty = false; render(); return; }
     if (t.id === 'saveBtn') { save(); return; }
+    if (t.id === 'vNew') { if (!confirmLeave()) return; vid = blankVid(); dirty = false; render(); return; }
+    if (t.id === 'vSave') { vidSave(); return; }
+    if (t.id === 'vDel') {
+      if (!confirm(`Delete video "${vid.name}"? This cannot be undone.`)) return;
+      try { await api('/api/admin/videos', { method: 'POST', body: JSON.stringify({ delete: vid.id }) }); vid = null; dirty = false; await load(); toast('Deleted'); } catch (x) { toast(x.message, true); }
+      return;
+    }
+    const ve = t.closest('[data-vedit]');
+    if (ve) { if (!confirmLeave()) return; vid = clone(D.settings.videos.find((x) => x.id === ve.dataset.vedit)); dirty = false; render(); return; }
+    const vl = t.closest('[data-vlink]');
+    if (vl && vid) { vid.link = vl.dataset.vlink; markDirty(); render(); return; }
     if (t.id === 'spAdd') { const v = document.getElementById('spPick').value; if (!v) return toast('একটা product বাছুন', true); spot.items.push({ slug: v, label: 'best', note: '', eta: '' }); markDirty(); render(); return; }
     if (t.id === 'spSave') { spotSave(); return; }
     if (t.id === 'adNew') { adDraft.push({ id: '', name: '', tag: '', price: 0, fits: 'all', kind: 'other', gb: 0 }); markDirty(); render(); return; }
@@ -544,6 +598,11 @@
   document.addEventListener('input', (e) => {
     if (e.target.dataset && e.target.dataset.spf && spot) { const [i, k] = e.target.dataset.spf.split(':'); spot.items[Number(i)][k] = e.target.value; markDirty(); if (k === 'label') render(); return; }
     if (e.target.dataset && e.target.dataset.adf && adDraft) { const [i, k] = e.target.dataset.adf.split(':'); adDraft[Number(i)][k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'number' ? Number(e.target.value || 0) : e.target.value; markDirty(); if (k === 'kind' || k === 'on') render(); return; }
+    if (e.target.dataset && e.target.dataset.v && vid) {
+      const k = e.target.dataset.v; vid[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; markDirty();
+      if (k === 'url') { const y = ytId(vid.url); document.getElementById('vPrev').innerHTML = y ? `<img src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" style="width:130px;border-radius:10px;display:block">` : ''; }
+      return;
+    }
     if (e.target.id === 'spOn' && spot) { spot.enabled = e.target.checked; markDirty(); return; }
     if (e.target.dataset && e.target.dataset.cpu && editing) { if (e.target.dataset.cpu === 'extra') cpuChanged(e.target); return; }
     const f = e.target.dataset && e.target.dataset.f;

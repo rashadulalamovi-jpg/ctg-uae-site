@@ -111,8 +111,8 @@
   const YTOK = {};
   const isPhone = () => window.innerWidth <= 760;
   function ytPic(id, kind, alt, lazy) {
-    const chain = isPhone() ? { card: ['oardefault', 'hq720', 'mqdefault'], main: ['oardefault', 'maxresdefault', 'hqdefault'], thumb: ['oardefault', 'mqdefault'] }[kind]
-      : { card: ['hqdefault'], main: ['maxresdefault', 'hqdefault'], thumb: ['mqdefault'] }[kind];
+    const chain = isPhone() ? { card: ['oardefault', 'hq720', 'mqdefault'], vid: ['oardefault', 'hq720', 'hqdefault'], main: ['oardefault', 'maxresdefault', 'hqdefault'], thumb: ['oardefault', 'mqdefault'] }[kind]
+      : { card: ['hqdefault'], vid: ['oardefault', 'hq720', 'hqdefault'], main: ['maxresdefault', 'hqdefault'], thumb: ['mqdefault'] }[kind];
     const from = Math.max(0, chain.indexOf(YTOK[id + kind]));
     return `<img src="https://i.ytimg.com/vi/${id}/${chain[from]}.jpg" data-yt="${id}" data-ytk="${kind}" data-next="${chain.slice(from + 1).join(',')}" alt="${esc(alt || '')}"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
   }
@@ -123,6 +123,7 @@
       if ((e.type === 'error' || im.naturalWidth <= 120) && next.length) { im.dataset.next = next.slice(1).join(','); im.src = `https://i.ytimg.com/vi/${im.dataset.yt}/${next[0]}.jpg`; return; }
       YTOK[im.dataset.yt + im.dataset.ytk] = /\/(\w+)\.jpg/.exec(im.src)[1];
       im.classList.add('ok');
+      if (im.dataset.ytk === 'vid') VTALL[im.dataset.yt] = im.naturalHeight > im.naturalWidth;
     }
     // phones: the product page frame follows the shape of the video or photo
     const box = im.closest('#mediaMain'); if (!box || e.type === 'error' || !PP) return;
@@ -273,6 +274,73 @@
       <div class="sx-g n${n}">${tiles}</div></div></section>`;
   }
 
+  // ---------- warehouse videos (Admin > Videos, settings.videos) ----------
+  // One row on Home and all of them on /videos. The pinned one stays first, the rest get a new order on every page load.
+  const VRND = {}; const vRnd = (id) => (VRND[id] = VRND[id] || Math.random());
+  const VTALL = {}; // YouTube id -> true when the video is vertical (known once its picture has loaded)
+  const vidList = () => (S.settings.videos || []).filter((v) => v && v.active !== false && ytId(v.url)).sort((a, b) => (!!b.pin - !!a.pin) || (vRnd(a.id) - vRnd(b.id)));
+  // where the video links to: a lot, a category, or nothing. A lot that is hidden or deleted falls back to its category.
+  function vidTo(v) {
+    const p = v.link === 'product' && S.products.find((x) => x.slug === v.slug);
+    if (p) return { p, name: title(p), href: `/p/${encodeURIComponent(p.slug)}`, price: minPrice(p) };
+    const list = v.link && v.series ? S.products.filter((x) => x.series === v.series) : [];
+    if (!list.length) return null;
+    const mins = list.map(minPrice).filter((n) => n > 0);
+    return { series: v.series, n: list.length, unit: `${v.series === PARTS ? 'item' : 'model'}${list.length === 1 ? '' : 's'}`, name: v.series, href: `/stock?series=${encodeURIComponent(v.series)}`, price: mins.length ? Math.min(...mins) : 0 };
+  }
+  const vHref = (h) => `${STATIC ? '#' : ''}${h}`;
+  const vWhere = (v) => [v.place, v.month].filter(Boolean).join(' · ');
+  const VPLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+  function vidCard(v) {
+    const t = vidTo(v); const w = vWhere(v);
+    return `<div class="vcard"><button type="button" class="vc-im" data-vid="${esc(v.id)}" aria-label="Play video: ${esc(v.name)}">${ytPic(ytId(v.url), 'vid', '', true)}<span class="vc-pl">${VPLAY}</span>${w ? `<span class="vc-w">${esc(w)}</span>` : ''}</button>
+      <div class="vc-tx"><b class="vc-n">${esc(v.name)}</b>${t ? `<a class="vc-lk${t.p ? ' p' : ''}" href="${esc(vHref(t.href))}" data-link><span><b>${esc(t.name)}</b><small>${t.p ? (t.price ? `From ${cur()} ${fmt(t.price)}` : 'Price on WhatsApp') : `${t.n} ${t.unit}`}</small></span><i aria-hidden="true">→</i></a>` : ''}</div></div>`;
+  }
+  const VICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 11l6-3.5v9L15 13z"/></svg>';
+  function vidRow() {
+    const L = vidList(); if (!L.length) return '';
+    const arr = (d, n, c, l) => `<button type="button" class="rs-arr ${c}" data-rs="${n}" aria-label="${l} videos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    return `<section class="block srow vrow">
+        <div class="srow-h"><span class="srow-ic">${VICO}</span><h2><span class="v-lg">Inside </span>Dubai Warehouses</h2>
+          <div class="srow-m"><span><b>${L.length}</b> video${L.length > 1 ? 's' : ''}</span></div>
+          ${L.length > 1 ? `<a class="srow-all" href="${vHref('/videos')}" data-link>See all ${L.length}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : ''}</div>
+        <div class="rail-in">${arr('15 5l-7 7 7 7', -1, 'l', 'Previous')}<div class="rail">${L.map(vidCard).join('')}</div>${arr('9 5l7 7-7 7', 1, 'r', 'More')}</div>
+      </section>`;
+  }
+  function videosPage() {
+    const L = vidList();
+    return `<div class="page-head"><div class="wrap"><h1>Inside Dubai Warehouses</h1><p>Clips from the warehouses where we source. Tap a video to play it.</p></div></div>
+    <div class="wrap" style="padding-top:18px">${L.length ? `<div class="vgrid">${L.map(vidCard).join('')}</div>` : '<div class="empty">No videos yet. <a href="#/stock" data-link style="color:var(--accent);font-weight:700">See ready stock</a></div>'}</div>`;
+  }
+  // the opened video: player on one side, the linked lot with price and WhatsApp on the other
+  let vOpen = ''; let vFrom = null;
+  function openVid(id) {
+    const L = vidList(); const i = L.findIndex((v) => v.id === id); if (i < 0) return;
+    const v = L[i]; const t = vidTo(v); const y = ytId(v.url);
+    let d = document.getElementById('vm');
+    if (!d) { vFrom = document.activeElement; d = document.createElement('div'); d.id = 'vm'; d.className = 'vm'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); document.body.appendChild(d); document.body.style.overflow = 'hidden'; }
+    vOpen = id; d.setAttribute('aria-label', v.name);
+    let text; let info = '';
+    if (t && t.p) {
+      const p = t.p; const g = isPart(p) ? null : enabledGrades(p).filter((x) => p.grades[x.key].price > 0).sort((a, b) => p.grades[a.key].price - p.grades[b.key].price)[0] || enabledGrades(p)[0];
+      const moq = isPart(p) ? partMoq(p) : g ? p.grades[g.key].moq : 0; const spec = specChips(p).join(' · ');
+      text = enqText(p, g ? g.label : '', t.price, 0);
+      info = `<h4>${esc(t.name)}</h4>${spec ? `<div class="vm-sp">${esc(spec)}</div>` : ''}<div class="vm-pr">${t.price ? `<span>From <b>${cur()} ${fmt(t.price)}</b></span>` : '<span><b>Ask price</b></span>'}${moq ? `<em>MOQ ${fmt(moq)} pcs</em>` : ''}</div>`;
+    } else if (t) {
+      text = `Hello ${S.settings.companyName || 'CTG Click Shop UAE'},\nI'd like prices for *${t.name}*.`;
+      info = `<h4>${esc(t.name)}</h4><div class="vm-pr"><span><b>${t.n}</b> ${t.unit} in stock</span>${t.price ? `<em>From ${cur()} ${fmt(t.price)}</em>` : ''}</div>`;
+    } else text = `Hello ${S.settings.companyName || 'CTG Click Shop UAE'},\nI'd like to know more about your stock.`;
+    const wa = waLink(`${text}\n\nI saw your video: ${v.name}`);
+    const btns = `${wa ? `<a class="btn pt-wa" href="${esc(wa)}" target="_blank" rel="noopener">${t ? 'Enquire' : 'Chat'} on WhatsApp</a>` : ''}${t ? `<a class="btn ghost" href="${esc(vHref(t.href))}" data-link data-vclose>${t.p ? 'View product' : `See all ${t.n}`}</a>` : ''}`;
+    d.innerHTML = `<div class="vm-b ${VTALL[y] === false ? 'wide' : 'tall'}">
+      <div class="vm-v"><iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&color=white" title="${esc(v.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      <div class="vm-s"><button type="button" class="vm-x" data-vclose aria-label="Close">✕</button><h3>${esc(v.name)}</h3>${vWhere(v) ? `<div class="vm-w">${esc(vWhere(v))}</div>` : ''}<div class="vm-c">${info ? `<small>In this video</small>${info}` : ''}${btns}</div>
+      ${L.length > 1 ? `<div class="vm-n"><button type="button" data-vid="${esc(L[(i - 1 + L.length) % L.length].id)}">← Previous</button><button type="button" data-vid="${esc(L[(i + 1) % L.length].id)}">Next video →</button></div>` : ''}</div></div>`;
+    d.scrollTop = 0; d.querySelector('.vm-x').focus({ preventScroll: true });
+  }
+  function closeVid() { const d = document.getElementById('vm'); if (!d) return; d.remove(); vOpen = ''; document.body.style.overflow = ''; if (vFrom && vFrom.isConnected) vFrom.focus({ preventScroll: true }); }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVid(); });
+
   function home() {
     const s = S.settings;
     return `
@@ -289,6 +357,7 @@
     </div></div>
 
     <div class="wrap">
+      ${vidRow()}
       <section class="block">
         <div class="head"><h2>Browse by series</h2><a href="#/stock" data-link>All stock →</a></div>
         <div class="cats">${seriesList().map((x) => `<a class="cat" href="#/stock?series=${encodeURIComponent(x.name)}" data-link><span class="cat-ic">${catIcon(x.name)}</span><span class="cat-tx"><b>${esc(x.name)}</b><small>${x.n ? `${x.n} lot${x.n > 1 ? 's' : ''} ready` : catSub(x.name)}</small></span>${x.n ? `<span class="cat-n">${x.n}</span>` : ''}</a>`).join('')}</div>
@@ -828,6 +897,7 @@
     else if (path === '/stock') { nav = 'stock'; html = stock(url.searchParams); }
     else if (path.startsWith('/p/')) { nav = 'stock'; html = product(decodeURIComponent(path.slice(3))); }
     else if (path === '/sourcing') { nav = 'sourcing'; html = sourcing(url.searchParams); }
+    else if (path === '/videos') { html = videosPage(); }
     else if (path === '/quality') { nav = 'quality'; html = quality(); }
     else if (path === '/how-it-works') { nav = 'how'; html = how(); }
     else html = `<div class="wrap"><div class="empty" style="margin-top:30px">Page not found. <a href="#/" data-link style="color:var(--accent);font-weight:700">Go home</a></div></div>`;
@@ -899,6 +969,9 @@
 
   // ---------- events ----------
   document.addEventListener('click', (e) => {
+    const vb = e.target.closest('[data-vid]');
+    if (vb) { openVid(vb.dataset.vid); return; }
+    if (e.target.closest('[data-vclose]') || e.target.id === 'vm') closeVid();
     const a = e.target.closest('a[data-link]');
     if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const pk = e.target.closest('[data-pick]');
@@ -910,7 +983,7 @@
     if (e.target.closest('[data-enqclear]')) { ENQ.clear(); saveEnq(); document.querySelectorAll('[data-pick].on').forEach((b) => { b.classList.remove('on'); b.setAttribute('aria-pressed', false); b.querySelector('.pk-t').textContent = 'Select'; }); enqBar(); return; }
     if (e.target.closest('[data-more]')) { document.getElementById('seriesPills').classList.add('show-more'); e.target.closest('[data-more]').remove(); catArrows(); return; }
     const ra = e.target.closest('[data-rs]');
-    if (ra) { const r = ra.parentElement.querySelector('.rail'); const c = r && r.querySelector('.card'); if (r) r.scrollBy({ left: +ra.dataset.rs * Math.max(c ? c.offsetWidth + 14 : 200, r.clientWidth - (c ? c.offsetWidth : 0)), behavior: 'smooth' }); return; }
+    if (ra) { const r = ra.parentElement.querySelector('.rail'); const c = r && r.querySelector('.card, .vcard'); if (r) r.scrollBy({ left: +ra.dataset.rs * Math.max(c ? c.offsetWidth + 14 : 200, r.clientWidth - (c ? c.offsetWidth : 0)), behavior: 'smooth' }); return; }
     const ca = e.target.closest('[data-cs]');
     if (ca) { const sp = document.getElementById('seriesPills'); if (sp) sp.scrollBy({ left: +ca.dataset.cs * Math.max(160, sp.clientWidth * 0.7), behavior: 'smooth' }); return; }
     if (PP && PP.pt && partClick(e)) return;
@@ -991,8 +1064,8 @@
       btn.disabled = false;
     }
   });
-  window.addEventListener('popstate', render);
-  if (STATIC) window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+  window.addEventListener('popstate', () => { closeVid(); render(); });
+  if (STATIC) window.addEventListener('hashchange', () => { closeVid(); render(); window.scrollTo(0, 0); });
   document.getElementById('menuBtn').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', String(document.getElementById('nav').classList.toggle('open'))));
   document.addEventListener('click', (e) => { // tap outside closes the phone menu
     const n = document.getElementById('nav');
