@@ -1,5 +1,61 @@
 [
   {
+    "id": "6f7aebfd260a",
+    "slug": "dell-latitude-5300",
+    "brand": "Dell",
+    "series": "Dell Latitude",
+    "model": "Latitude 5300",
+    "processor": "Intel Core i5 8th Gen",
+    "ram": "8GB",
+    "ramType": "ddr4",
+    "ssd": "256GB",
+    "screen": "13.3\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=gx8OepWaZ94"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-25T20:50:56.469Z",
+    "updatedAt": "2026-12-25T20:50:56.469Z"
+  },
+  {
     "id": "9bf6e31a9366",
     "slug": "dell-latitude-7310",
     "brand": "Dell",
