@@ -39,7 +39,7 @@
         "ramSsd": "Original pulled RAM and SSD"
       },
       "good": {
-        "enabled": true,
+        "enabled": false,
         "price": 0,
         "stock": 0,
         "moq": 5,
@@ -53,7 +53,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-25T20:44:15.428Z",
-    "updatedAt": "2026-12-25T20:44:15.428Z"
+    "updatedAt": "2026-12-25T20:44:27.421Z"
   },
   {
     "id": "da6351466d6f",
