@@ -86,6 +86,18 @@
   ],
   "videos": [
     {
+      "id": "d7bda25eb5b1",
+      "url": "https://www.youtube.com/shorts/vJrPjsA_Eiw",
+      "name": "Our Dubai Office",
+      "place": "Dubai",
+      "month": "Dec 2026",
+      "link": "",
+      "slug": "",
+      "series": "",
+      "pin": true,
+      "active": true
+    },
+    {
       "id": "113a97f6ad2d",
       "url": "https://www.youtube.com/shorts/-g-S-5xg_44",
       "name": "Warehouse Inside",
@@ -94,7 +106,7 @@
       "link": "series",
       "slug": "",
       "series": "Dell Latitude",
-      "pin": true,
+      "pin": false,
       "active": true
     },
     {
