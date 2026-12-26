@@ -942,13 +942,54 @@
     <section class="ab-jr"><div class="wrap"><h2>From Local Retail to Global Wholesale</h2>
       <ol>${way.map(([a, b, c], i) => `<li${i === way.length - 1 ? ' class="nx"' : i === way.length - 2 ? ' class="now"' : ''}><svg class="ab-sc" viewBox="0 0 200 222" aria-hidden="true">${scenes[i]}</svg><b>${a}</b>${a === '2021' ? '<a class="ab-ln" href="https://www.ctgclickshop.com/" target="_blank" rel="noopener">www.CtgClickShop.com ↗</a>' : a === '2026' ? '<a class="ab-ln" href="#/" data-link>uae.CtgClickShop.com</a>' : ''}<h3>${esc(b)}</h3><p>${c}</p></li>`).join('')}</ol></div></section>
     <section class="ab-q"><div class="wrap"><blockquote>Long-term business relationships are built not only on competitive prices, but also on <mark>transparency</mark>, <mark>consistent quality</mark>, and <mark>mutual growth</mark>.</blockquote></div></section>
-    <section class="ab-rt"><div class="wrap"><h2>Two Countries, One Team</h2><div class="ab-map">
-        <div class="ab-pl"><h3>Sharjah, UAE</h3><em>Sourcing and QC</em><p>Inside Shuaa Al Shams Warehouse, Industrial Area 5</p><a href="https://share.google/aViLQCxcoeHrMHIas" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
-        <svg class="ab-arc" viewBox="0 0 600 190" aria-hidden="true"><path id="abArc" d="M22 160Q300 -70 578 160" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.500" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="22" cy="160" r="13" fill="#ec1b24"/><circle cx="578" cy="160" r="13" fill="#1fa855"/><g class="ab-lap"><g><path d="M-15 -11h30v19h-30z" fill="#fff"/><path d="M-21 8h42l-3 5h-36z" fill="#cfd4dc"/></g><animateMotion dur="7s" repeatCount="indefinite" path="M22 160Q300 -70 578 160" keyPoints="0.500;1;0;0.500" keyTimes="0;0.5;0.5;1" calcMode="linear"/></g></svg>
-        <div class="ab-pl r"><h3>Chattogram, Bangladesh</h3><em>Business Headquarters</em><p>Amir Ali Market, Khatungonj</p><a href="https://www.ctgclickshop.com/" target="_blank" rel="noopener">www.CtgClickShop.com ↗</a></div>
-      </div><p class="ab-reg">${ic('<path d="M6 2.500h8.500L19 7v14.500H6z"/><path d="M14 2.500V7.500h5M9 14.500l2.200 2.200 4-4.500"/>')}<span><b>Registered business in Bangladesh</b> (trade license). This registration is separate from our UAE operations location.</span></p></div></section>
+    <section class="ab-two"><div class="wrap">
+      <div class="ab-2t"><div>
+        <h2>Your Team in the UAE</h2>
+        <p class="ab-2l">You Run Your Business. We Handle Your Sourcing.</p>
+        <p class="ab-2p">Imagine having your own laptop sourcing team in the UAE: visiting warehouses, finding suitable products, checking quality, and preparing your orders while you focus on growing your business.</p>
+        <p class="ab-2n">You don't need to be in the UAE. We're here to assist you.</p>
+        <div class="ab-2a"><span class="ab-fl"><i class="ut-flag" aria-hidden="true"><em></em><em></em><em></em></i>Sharjah, UAE</span><p>Inside Shuaa Al Shams Warehouse, Industrial Area 5</p><a href="https://share.google/aViLQCxcoeHrMHIas" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
+      </div>
+      <div class="ab-2r" id="abWay"><i class="ab-2f"></i><ol>
+        <li>You send your requirement</li><li>We visit multiple laptop warehouses</li><li>We find products that match it</li><li>We compare available prices and conditions</li><li>We share real product and warehouse videos</li><li>We quality-check each laptop individually</li><li>We prepare your order</li><li>Delivered to your cargo office</li></ol>
+        <svg class="ab-2m" viewBox="0 0 68 52" aria-hidden="true">
+          <g class="lp"><rect x="8" y="2" width="52" height="38" rx="4" fill="#fff"/><rect x="11" y="5" width="46" height="32" rx="2" fill="#fdeaea"/><path d="M2 41h64l-5 7H7z" fill="#c4cad4"/><path d="M27 41h14l-2 3H29z" fill="#8f96a3"/>
+            <g class="sc" transform="translate(22 9)" fill="none" stroke="#d3121b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <g><path d="M3 4h18v12H11l-5 5v-5H3z"/><path d="M8 10h8"/></g>
+              <g><path d="M2 10l10-7 10 7v11H2z"/><path d="M7 21v-8h10v8M7 17h10"/></g>
+              <g><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5.500 5.500"/></g>
+              <g><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.300"/></g>
+              <g><circle cx="12" cy="12" r="9.500"/><path d="M10 8l6 4-6 4z" fill="#d3121b"/></g>
+              <g stroke="#0c8a45" stroke-width="3.2"><path d="M3 13l6 6L21 5"/></g>
+            </g></g>
+          <g class="bx"><rect x="11" y="6" width="46" height="42" rx="3" fill="#d9a35f"/><path d="M11 18h46" stroke="#b98343" stroke-width="2"/><rect x="29" y="6" width="10" height="42" fill="#b98343"/><rect x="15" y="34" width="11" height="8" rx="1" fill="#fff"/></g>
+          <g class="ok"><circle cx="55" cy="12" r="11" fill="#1fa855" stroke="#11151c" stroke-width="3"/><path d="M50 12l3.500 3.500 6-7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></g>
+        </svg></div></div>
+      <div class="ab-2b"><div><span class="ab-fl"><i class="ab-bdf" aria-hidden="true"></i>Chattogram, Bangladesh</span><h3>Our Business Headquarters</h3></div>
+        <div><p>Backed by years of experience in laptop retail and wholesale distribution, our Bangladesh team supports business management, customer relationships, market intelligence, technology and long-term business development.</p><p class="ab-2o">Amir Ali Market, Khatungonj <a href="https://www.ctgclickshop.com/" target="_blank" rel="noopener">www.CtgClickShop.com ↗</a></p></div></div>
+      <p class="ab-2z">Two Countries. One Team. <em>Working for You.</em></p>
+    </div></section>
     <section class="ab-why"><div class="wrap"><h2>Why Business Buyers Choose Us</h2><div>${why.map(([d, a, b]) => `<div><span>${ic(d)}</span><div><h3>${a}</h3><p>${b}</p></div></div>`).join('')}</div></div></section>
-    <div class="ab-end"><div class="wrap"><h2>Let's Grow Together.</h2><p>Tell us the model and quantity you need.</p><div class="ab-bt"><a class="btn js-wa" href="#" target="_blank" rel="noopener"><svg class="ab-ic ab-gr" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8m8.4-18.3A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.5"/></svg>WhatsApp</a><a class="btn" href="https://www.facebook.com/profile.php?id=61596406262845" target="_blank" rel="noopener"><svg class="ab-ic ab-bl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg>Facebook</a></div></div></div>`;
+    <div class="ab-end"><div class="wrap"><h2>Let's Grow Together.</h2><p>Your Requirements. Our Expertise. Your Business Growth.</p><div class="ab-bt"><a class="btn js-wa" href="#" target="_blank" rel="noopener"><svg class="ab-ic ab-gr" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8m8.4-18.3A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.5"/></svg>WhatsApp</a><a class="btn" href="https://www.facebook.com/profile.php?id=61596406262845" target="_blank" rel="noopener"><svg class="ab-ic ab-bl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg>Facebook</a></div></div></div>`;
+  }
+
+  // About page: the laptop walks the order route, one step at a time
+  function abWay() {
+    const box = document.getElementById('abWay'); if (!box) return;
+    const li = [...box.querySelectorAll('li')], sc = [...box.querySelectorAll('.sc > g')], last = li.length - 1;
+    let n = 0, seen = false, t = 0;
+    const go = (k) => {
+      n = k;
+      box.style.setProperty('--h', li[last].offsetTop + 'px'); box.style.setProperty('--y', li[k].offsetTop + 'px');
+      li.forEach((e, i) => { e.classList.toggle('dn', i < k); e.classList.toggle('on', i === k); });
+      sc.forEach((e, i) => e.classList.toggle('on', i === k));
+      box.classList.toggle('pk', k >= last - 1); box.classList.toggle('fin', k === last);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { go(last); return; }
+    go(0);
+    const tick = () => { if (!box.isConnected) return; if (seen) go(n === last ? 0 : n + 1); t = setTimeout(tick, n === last ? 3200 : 1700); };
+    t = setTimeout(tick, 1700);
+    new IntersectionObserver((x) => { seen = x[0].isIntersecting; }, { threshold: 0.25 }).observe(box);
   }
 
   // ---------- router ----------
@@ -970,6 +1011,7 @@
     app.innerHTML = html;
     document.body.classList.toggle('pg-stock', path === '/stock');
     document.body.classList.toggle('pg-about', path === '/about');
+    if (path === '/about') requestAnimationFrame(abWay);
     document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
     document.getElementById('nav').classList.remove('open'); document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
     if (path.startsWith('/p/') && PP && PP.p) { ppMedia(); if (isPart(PP.p)) partBuy(); else ppGrade(); }
