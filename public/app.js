@@ -938,7 +938,7 @@
         <div class="ab-stage"><i class="ab-sun"></i><img class="ab-cut" src="founder_cut.webp" alt="Muhammed Rashadul Alam" width="987" height="918"></div>
       </div></div>
     <section class="ab-jr"><div class="wrap"><h2>From Local Retail to Global Wholesale</h2>
-      <ol>${way.map(([a, b, c], i) => `<li${i === way.length - 1 ? ' class="nx"' : i === way.length - 2 ? ' class="now"' : ''}><svg class="ab-sc" viewBox="0 0 200 222" aria-hidden="true">${scenes[i]}</svg><b>${a}</b>${a === '2021' ? '<a class="ab-ln" href="https://www.ctgclickshop.com/" target="_blank" rel="noopener">www.CtgClickShop.com ↗</a>' : a === '2026' ? '<a class="ab-ln" href="/" data-link>uae.CtgClickShop.com</a>' : ''}<h3>${esc(b)}</h3><p>${c}</p></li>`).join('')}</ol></div></section>
+      <ol>${way.map(([a, b, c], i) => `<li${i === way.length - 1 ? ' class="nx"' : i === way.length - 2 ? ' class="now"' : ''}><svg class="ab-sc" viewBox="0 0 200 222" aria-hidden="true">${scenes[i]}</svg><b>${a}</b><h3>${esc(b)}</h3><p>${c}</p>${a === '2021' ? '<a class="ab-ln" href="https://www.ctgclickshop.com/" target="_blank" rel="noopener">www.CtgClickShop.com ↗</a>' : a === '2026' ? '<a class="ab-ln" href="/" data-link>uae.CtgClickShop.com</a>' : ''}</li>`).join('')}</ol></div></section>
     <section class="ab-q"><div class="wrap"><h2><span>Price Starts the Deal.</span> <span>Trust Keeps It Going.</span></h2>
       <dl><div><dt>Transparency</dt><dd>See the real lot video before you order.</dd></div><div><dt>Consistent Quality</dt><dd>Get a separate QC video for every laptop.</dd></div><div><dt>Mutual Growth</dt><dd>When your business grows, ours grows too.</dd></div></dl></div></section>
     <section class="ab-two"><div class="wrap">
