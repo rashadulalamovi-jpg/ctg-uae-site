@@ -1,5 +1,61 @@
 [
   {
+    "id": "ae9da9166c1b",
+    "slug": "dell-latitude-7410",
+    "brand": "Dell",
+    "series": "Dell Latitude",
+    "model": "Latitude 7410",
+    "processor": "Intel Core i5 10th Gen",
+    "ram": "8GB",
+    "ramType": "ddr4",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=OfjEEfdZoGo"
+    ],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 700,
+        "stock": 100,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 670,
+        "stock": 50,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": false,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-26T06:20:51.927Z",
+    "updatedAt": "2026-12-26T06:20:51.927Z"
+  },
+  {
     "id": "a9d2ef48e85c",
     "slug": "hp-zbook-firefly-14-g9",
     "brand": "HP",
