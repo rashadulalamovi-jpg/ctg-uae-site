@@ -6,9 +6,12 @@
     { key: 'good', label: 'Good', letter: 'C' },
   ];
   const COND = [['topCover', 'Top Cover'], ['cPanel', 'C-Panel'], ['backCover', 'Back Cover'], ['ramSsd', 'RAM & SSD']];
-  // STATIC = GitHub Pages build (no server): hash routes, data from data/*.json, requests go to WhatsApp only
+  // STATIC = GitHub Pages build (no server): plain paths like /about (tools/build_pages.py writes about.html etc.), data from data/*.json, requests go to WhatsApp only
   const STATIC = !!window.CTG_STATIC;
-  const pageURL = (slug) => (STATIC ? `${location.origin}${location.pathname}#/p/${slug}` : `${location.origin}/p/${slug}`);
+  const pageURL = (slug) => `${location.origin}/p/${slug}`;
+  // links shared before 26 Dec 2026 look like /#/about: turn them into /about
+  const oldLink = () => { if (/^#\//.test(location.hash)) history.replaceState(null, '', location.hash.slice(1)); };
+  oldLink();
   let S = { settings: {}, products: [] };
   const app = document.getElementById('app');
 
@@ -153,7 +156,7 @@
     const mp = minPrice(p);
     const yt = (p.videos || []).map(ytId).find(Boolean);
     const img = (p.images && p.images[0] && imgSrc(p.images[0], 600)) || '';
-    const href = `#/p/${esc(p.slug)}`;
+    const href = `/p/${esc(p.slug)}`;
     const chips = specChips(p); const part = isPart(p);
     const gs = enabledGrades(p);
     const best = gs.filter((g) => p.grades[g.key].price > 0).sort((a, b) => p.grades[a.key].price - p.grades[b.key].price)[0] || gs[0];
@@ -190,7 +193,7 @@
       </div>
     </div>`;
   }
-  const grid = (list) => (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : '<div class="empty">No stock matches yet. Send a <a href="#/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a> and we will find it.</div>');
+  const grid = (list) => (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : '<div class="empty">No stock matches yet. Send a <a href="/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a> and we will find it.</div>');
 
   function seriesList() {
     const counts = {};
@@ -214,7 +217,7 @@
     return rows.map((x) => {
       const list = S.products.filter((p) => p.series === x.name).sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || (totalStock(b) - totalStock(a)));
       const mins = list.map(minPrice).filter((v) => v > 0); const from = mins.length ? Math.min(...mins) : 0;
-      const href = `${STATIC ? '#' : ''}/stock?series=${encodeURIComponent(x.name)}`;
+      const href = `/stock?series=${encodeURIComponent(x.name)}`;
       return `<section class="block srow">
         <div class="srow-h"><span class="srow-ic">${catIcon(x.name)}</span>
           <h2>${esc(x.name)}</h2>
@@ -248,7 +251,7 @@
     const tiles = L.map(({ x, p }, i) => {
       const [lc, lt] = SPOTL[x.label] || SPOTL.best;
       const src = x.label === 'sourcing';
-      const href = `#/p/${esc(p.slug)}`;
+      const href = `/p/${esc(p.slug)}`;
       const yt = (p.videos || []).map(ytId).find(Boolean);
       const img = (p.images && p.images[0] && imgSrc(p.images[0], 1200)) || '';
       const gs = enabledGrades(p);
@@ -288,7 +291,7 @@
     const mins = list.map(minPrice).filter((n) => n > 0);
     return { series: v.series, n: list.length, unit: `${v.series === PARTS ? 'item' : 'model'}${list.length === 1 ? '' : 's'}`, name: v.series, href: `/stock?series=${encodeURIComponent(v.series)}`, price: mins.length ? Math.min(...mins) : 0 };
   }
-  const vHref = (h) => `${STATIC ? '#' : ''}${h}`;
+  const vHref = (h) => `${h}`;
   const vWhere = (v) => [v.place, v.month].filter(Boolean).join(' · ');
   const VPLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   function vidCard(v) {
@@ -310,7 +313,7 @@
   function videosPage() {
     const L = vidList();
     return `<div class="page-head"><div class="wrap"><h1>Inside Dubai Warehouses</h1><p>Clips from the warehouses where we source. Tap a video to play it.</p></div></div>
-    <div class="wrap" style="padding-top:18px">${L.length ? `<div class="vgrid">${L.map(vidCard).join('')}</div>` : '<div class="empty">No videos yet. <a href="#/stock" data-link style="color:var(--accent);font-weight:700">See ready stock</a></div>'}</div>`;
+    <div class="wrap" style="padding-top:18px">${L.length ? `<div class="vgrid">${L.map(vidCard).join('')}</div>` : '<div class="empty">No videos yet. <a href="/stock" data-link style="color:var(--accent);font-weight:700">See ready stock</a></div>'}</div>`;
   }
   // the opened video: player on one side, the linked lot with price and WhatsApp on the other
   let vOpen = ''; let vFrom = null;
@@ -349,9 +352,9 @@
       <p class="lead">Browse ready stock by model and grade, with ${cur()} unit prices and minimum order. Need a specific model? Send a sourcing request on WhatsApp.</p>
       <form class="search" id="homeSearch"><input name="q" type="search" enterkeyhint="search" placeholder="${innerWidth < 640 ? 'e.g. EliteBook 840 G8' : 'Search model, e.g. EliteBook 840 G8, Latitude 5420, T14'}" aria-label="Search model" autocomplete="off"><button class="btn accent">Search stock</button></form>
       <div class="quick">
-        <a href="#/stock" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><b>Ready Stock</b><span>Lots available now</span></a>
-        <a href="#/sourcing" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><b>Sourcing Request</b><span>Tell us the model &amp; qty</span></a>
-        <a href="#/quality" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><b>Quality &amp; QC</b><span>How we grade &amp; QC every laptop</span></a>
+        <a href="/stock" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><b>Ready Stock</b><span>Lots available now</span></a>
+        <a href="/sourcing" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><b>Sourcing Request</b><span>Tell us the model &amp; qty</span></a>
+        <a href="/quality" data-link><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><b>Quality &amp; QC</b><span>How we grade &amp; QC every laptop</span></a>
         <a class="q-wa js-wa" href="#" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8m8.4-18.3A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.5"/></svg></span><b>WhatsApp</b><span>Talk to us directly</span></a>
       </div>
     </div></div>
@@ -359,13 +362,13 @@
     <div class="wrap">
       ${vidRow()}
       <section class="block">
-        <div class="head"><h2>Browse by series</h2><a href="#/stock" data-link>All stock →</a></div>
-        <div class="cats">${seriesList().map((x) => `<a class="cat" href="#/stock?series=${encodeURIComponent(x.name)}" data-link><span class="cat-ic">${catIcon(x.name)}</span><span class="cat-tx"><b>${esc(x.name)}</b><small>${x.n ? `${x.n} lot${x.n > 1 ? 's' : ''} ready` : catSub(x.name)}</small></span>${x.n ? `<span class="cat-n">${x.n}</span>` : ''}</a>`).join('')}</div>
+        <div class="head"><h2>Browse by series</h2><a href="/stock" data-link>All stock →</a></div>
+        <div class="cats">${seriesList().map((x) => `<a class="cat" href="/stock?series=${encodeURIComponent(x.name)}" data-link><span class="cat-ic">${catIcon(x.name)}</span><span class="cat-tx"><b>${esc(x.name)}</b><small>${x.n ? `${x.n} lot${x.n > 1 ? 's' : ''} ready` : catSub(x.name)}</small></span>${x.n ? `<span class="cat-n">${x.n}</span>` : ''}</a>`).join('')}</div>
       </section>
       ${spotSection()}
       ${seriesRows()}
       <section class="block">
-        <div class="spot" style="border-left-color:var(--g-verygood)"><div style="flex:1"><div class="tag" style="color:var(--g-verygood)">Can't find your model?</div><b>Send a sourcing request — model, specs and quantity.</b><div class="muted">We check our supply and come back with stock and a quotation.</div></div><a class="btn" href="#/sourcing" data-link>Request</a></div>
+        <div class="spot" style="border-left-color:var(--g-verygood)"><div style="flex:1"><div class="tag" style="color:var(--g-verygood)">Can't find your model?</div><b>Send a sourcing request — model, specs and quantity.</b><div class="muted">We check our supply and come back with stock and a quotation.</div></div><a class="btn" href="/sourcing" data-link>Request</a></div>
       </section>
     </div>`;
   }
@@ -391,7 +394,7 @@
     const sl = seriesList();
     const slMain = sl.filter((x) => x.n || x.name === series).sort((a, b) => b.n - a.n);
     const slMore = sl.filter((x) => !x.n && x.name !== series);
-    const qs = (o) => { const u = new URLSearchParams(); const v = { q, series, grade, sort: sort === 'new' ? '' : sort, video: vid ? '1' : '', ...o }; Object.entries(v).forEach(([k, x]) => { if (x) u.set(k, x); }); const s = u.toString(); return `${STATIC ? '#' : ''}/stock${s ? `?${s}` : ''}`; };
+    const qs = (o) => { const u = new URLSearchParams(); const v = { q, series, grade, sort: sort === 'new' ? '' : sort, video: vid ? '1' : '', ...o }; Object.entries(v).forEach(([k, x]) => { if (x) u.set(k, x); }); const s = u.toString(); return `/stock${s ? `?${s}` : ''}`; };
     const active = [q && ['Search: ' + q, { q: '' }], series && [series, { series: '' }], grade && [gInfo(grade).label + ' grade', { grade: '' }], vid && ['With lot video', { video: '' }]].filter(Boolean);
     const pill = (x) => `<a class="pill ${x.name === series ? 'on' : ''} ${x.n ? '' : 'empty'}" href="${qs({ series: x.name })}" data-link><span class="pill-ic">${catIcon(x.name)}</span>${esc(x.name)}${x.n ? `<span class="pill-n">${x.n}</span>` : ''}</a>`;
     return `
@@ -404,9 +407,9 @@
         <select name="sort" aria-label="Sort by"><option value="new">Recommended</option><option value="price" ${sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="qty" ${sort === 'qty' ? 'selected' : ''}>Most quantity</option></select>
       </form>
       <div class="cat-stick" id="catStick"><div class="cs-in"><button type="button" class="cs-arr l" data-cs="-1" aria-label="Previous categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pills scroll" id="seriesPills"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div><button type="button" class="cs-arr r" data-cs="1" aria-label="Next categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
-      ${active.length ? `<div class="afilters"><span>${list.length} result${list.length === 1 ? '' : 's'}</span>${active.map(([t, o]) => `<a class="af" href="${qs(o)}" data-link>${esc(t)}<b aria-label="Remove">×</b></a>`).join('')}<a class="af-clear" href="#/stock" data-link>Clear all</a></div>` : ''}
+      ${active.length ? `<div class="afilters"><span>${list.length} result${list.length === 1 ? '' : 's'}</span>${active.map(([t, o]) => `<a class="af" href="${qs(o)}" data-link>${esc(t)}<b aria-label="Remove">×</b></a>`).join('')}<a class="af-clear" href="/stock" data-link>Clear all</a></div>` : ''}
       ${grid(list)}
-      <div class="src-band"><div><b>Can't find your model?</b><span>Tell us the model, specs and quantity. We source it and send a quotation with a lot video.</span></div><a class="btn" href="#/sourcing" data-link>Send sourcing request</a></div>
+      <div class="src-band"><div><b>Can't find your model?</b><span>Tell us the model, specs and quantity. We source it and send a quotation with a lot video.</span></div><a class="btn" href="/sourcing" data-link>Send sourcing request</a></div>
     </div>`;
   }
 
@@ -450,7 +453,7 @@
 
   function product(slug) {
     const p = S.products.find((x) => x.slug === slug);
-    if (!p) return `<div class="wrap"><div class="empty" style="margin-top:30px">This model is not in stock any more. <a href="#/stock" data-link style="color:var(--accent);font-weight:700">See ready stock</a> or send a <a href="#/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a>.</div></div>`;
+    if (!p) return `<div class="wrap"><div class="empty" style="margin-top:30px">This model is not in stock any more. <a href="/stock" data-link style="color:var(--accent);font-weight:700">See ready stock</a> or send a <a href="/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a>.</div></div>`;
     if (isPart(p)) return partPage(p);
     const gs = enabledGrades(p);
     const media = [...(p.videos || []).map((u) => ({ kind: 'video', u })), ...(p.images || []).map((u) => ({ kind: 'image', u }))];
@@ -463,7 +466,7 @@
     const yt = (p.videos || []).map(ytId).find(Boolean);
     return `
     <div class="wrap pd">
-      <div class="crumbs"><a href="#/" data-link>Home</a> / <a href="#/stock" data-link>Ready Stock</a>${p.series ? ` / <a href="#/stock?series=${encodeURIComponent(p.series)}" data-link>${esc(p.series)}</a>` : ''}</div>
+      <div class="crumbs"><a href="/" data-link>Home</a> / <a href="/stock" data-link>Ready Stock</a>${p.series ? ` / <a href="/stock?series=${encodeURIComponent(p.series)}" data-link>${esc(p.series)}</a>` : ''}</div>
       <div class="pd-top">
         <div class="pd-left">
           <h1 class="pd-title">${esc(title(p))}</h1>
@@ -508,7 +511,7 @@
     document.title = `${title(p)} — ${S.settings.companyName || 'CTG Click Shop UAE'}`;
     return `
     <div class="wrap pd pt">
-      <div class="crumbs"><a href="#/" data-link>Home</a> / <a href="#/stock" data-link>Ready Stock</a> / <a href="${STATIC ? '#' : ''}/stock?series=${encodeURIComponent(PARTS)}" data-link>${esc(PARTS)}</a></div>
+      <div class="crumbs"><a href="/" data-link>Home</a> / <a href="/stock" data-link>Ready Stock</a> / <a href="/stock?series=${encodeURIComponent(PARTS)}" data-link>${esc(PARTS)}</a></div>
       <div class="pd-top">
         <div class="pd-left">
           <h1 class="pd-title">${esc(title(p))}</h1>
@@ -870,13 +873,13 @@
     <div class="wrap">${hbwBlock()}</div>
     <div class="wrap two">
       <div class="steps">
-        <div class="step"><h3>Not in Ready Stock?</h3><p>Send a <a href="#/sourcing" data-link style="color:var(--accent)">Sourcing Request</a> with model, specification, grade and quantity. We check supply and reply with a quotation and lot video.</p></div>
+        <div class="step"><h3>Not in Ready Stock?</h3><p>Send a <a href="/sourcing" data-link style="color:var(--accent)">Sourcing Request</a> with model, specification, grade and quantity. We check supply and reply with a quotation and lot video.</p></div>
         <div class="step"><h3>Price &amp; payment terms</h3><p>Unit price, quantity and payment terms are confirmed with you on WhatsApp before the order.</p></div>
       </div>
       <div class="panel">
         <h3 style="margin-top:0">Who we work with</h3>
         <p class="muted">Laptop shops, resellers, wholesalers and importers. Business quantities only — see the minimum order on each lot.</p>
-        <a class="btn accent block" href="#/stock" data-link>See Ready Stock</a>
+        <a class="btn accent block" href="/stock" data-link>See Ready Stock</a>
         <div style="height:8px"></div>
         <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">WhatsApp us</a>
       </div>
@@ -934,11 +937,11 @@
           <p class="ab-line">Your Trusted Laptop Sourcing Partner in the UAE.</p>
           <p class="ab-say">I help business buyers source quality used laptops directly from UAE suppliers.</p>
           <ul class="ab-facts"><li><b>15 years</b>in technology</li><li><b>10 years</b>in laptops</li><li><b>Since 2024</b>sourcing in the UAE</li></ul>
-          <div class="ab-bt"><a class="btn pt-wa js-wa" href="#" target="_blank" rel="noopener"><svg class="ab-ic" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8m8.4-18.3A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.5"/></svg>WhatsApp</a><a class="btn ab-fb" href="https://www.facebook.com/profile.php?id=61596406262845" target="_blank" rel="noopener"><svg class="ab-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg>Facebook</a><a class="btn ghost" href="#/stock" data-link>Explore wholesale stock</a></div></div>
+          <div class="ab-bt"><a class="btn pt-wa js-wa" href="#" target="_blank" rel="noopener"><svg class="ab-ic" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8m8.4-18.3A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.5"/></svg>WhatsApp</a><a class="btn ab-fb" href="https://www.facebook.com/profile.php?id=61596406262845" target="_blank" rel="noopener"><svg class="ab-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg>Facebook</a><a class="btn ghost" href="/stock" data-link>Explore wholesale stock</a></div></div>
         <div class="ab-stage"><i class="ab-sun"></i><img class="ab-cut" src="founder_cut.webp" alt="Muhammed Rashadul Alam" width="987" height="918"></div>
       </div></div>
     <section class="ab-jr"><div class="wrap"><h2>From Local Retail to Global Wholesale</h2>
-      <ol>${way.map(([a, b, c], i) => `<li${i === way.length - 1 ? ' class="nx"' : i === way.length - 2 ? ' class="now"' : ''}><svg class="ab-sc" viewBox="0 0 200 222" aria-hidden="true">${scenes[i]}</svg><b>${a}</b><h3>${esc(b)}</h3><p>${c}</p>${a === '2021' ? '<a class="ab-ln" href="https://www.ctgclickshop.com/" target="_blank" rel="noopener">www.CtgClickShop.com ↗</a>' : a === '2026' ? '<a class="ab-ln" href="#/" data-link>uae.CtgClickShop.com</a>' : ''}</li>`).join('')}</ol></div></section>
+      <ol>${way.map(([a, b, c], i) => `<li${i === way.length - 1 ? ' class="nx"' : i === way.length - 2 ? ' class="now"' : ''}><svg class="ab-sc" viewBox="0 0 200 222" aria-hidden="true">${scenes[i]}</svg><b>${a}</b><h3>${esc(b)}</h3><p>${c}</p>${a === '2021' ? '<a class="ab-ln" href="https://www.ctgclickshop.com/" target="_blank" rel="noopener">www.CtgClickShop.com ↗</a>' : a === '2026' ? '<a class="ab-ln" href="/" data-link>uae.CtgClickShop.com</a>' : ''}</li>`).join('')}</ol></div></section>
     <section class="ab-q"><div class="wrap"><h2><span>Price Starts the Deal.</span> <span>Trust Keeps It Going.</span></h2>
       <dl><div><dt>Transparency</dt><dd>See the real lot video before you order.</dd></div><div><dt>Consistent Quality</dt><dd>Get a separate QC video for every laptop.</dd></div><div><dt>Mutual Growth</dt><dd>When your business grows, ours grows too.</dd></div></dl></div></section>
     <section class="ab-two"><div class="wrap">
@@ -969,7 +972,7 @@
     </div></section>
     <section class="ab-why"><div class="wrap"><h2>Why Business Buyers Choose Us</h2><div>${why.map(([d, a, b]) => `<div><span>${ic(d)}</span><div><h3>${a}</h3><p>${b}</p></div></div>`).join('')}</div></div></section>
     <div class="ab-end"><div class="wrap"><h2>Let's Grow Together.</h2><p>Your Requirements. Our Expertise. Your Business Growth.</p><div class="ab-bt"><a class="btn js-wa" href="#" target="_blank" rel="noopener"><svg class="ab-ic ab-gr" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3M12 21.8a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8m8.4-18.3A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7A11.8 11.8 0 0 0 24 12a11.7 11.7 0 0 0-3.6-8.5"/></svg>WhatsApp</a><a class="btn" href="https://www.facebook.com/profile.php?id=61596406262845" target="_blank" rel="noopener"><svg class="ab-ic ab-bl" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></svg>Facebook</a></div>
-      <div class="ab-ws"><a href="#/stock" data-link><i class="ut-flag" aria-hidden="true"></i><span><b>UAE Website</b>uae.CtgClickShop.com</span></a><a href="https://www.ctgclickshop.com/" target="_blank" rel="noopener"><i class="ab-bdf" aria-hidden="true"></i><span><b>Bangladesh Website</b>www.CtgClickShop.com</span></a></div></div></div>`;
+      <div class="ab-ws"><a href="/stock" data-link><i class="ut-flag" aria-hidden="true"></i><span><b>UAE Website</b>uae.CtgClickShop.com</span></a><a href="https://www.ctgclickshop.com/" target="_blank" rel="noopener"><i class="ab-bdf" aria-hidden="true"></i><span><b>Bangladesh Website</b>www.CtgClickShop.com</span></a></div></div></div>`;
   }
 
   // About page: lines leave Sharjah one by one. p = 0..number of countries, the whole part is lines finished, the fraction is the line being drawn
@@ -1025,8 +1028,8 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
   // ---------- router ----------
   function render() {
     closeLightbox();
-    const url = STATIC ? new URL(location.hash.replace(/^#/, '') || '/', 'http://x') : new URL(location.href);
-    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const url = new URL(location.href);
+    const path = url.pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
     let nav = 'home'; let html;
     document.title = 'Wholesale Business Laptops in Sharjah | ' + (S.settings.companyName || 'CTG Click Shop UAE');
     if (path === '/') html = home();
@@ -1037,7 +1040,9 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     else if (path === '/about') { nav = 'about'; html = about(); document.title = 'About Us — Muhammed Rashadul Alam, Founder & CEO | ' + (S.settings.companyName || 'CTG Click Shop UAE'); }
     else if (path === '/quality') { nav = 'quality'; html = quality(); }
     else if (path === '/how-it-works') { nav = 'how'; html = how(); }
-    else html = `<div class="wrap"><div class="empty" style="margin-top:30px">Page not found. <a href="#/" data-link style="color:var(--accent);font-weight:700">Go home</a></div></div>`;
+    else html = `<div class="wrap"><div class="empty" style="margin-top:30px">Page not found. <a href="/" data-link style="color:var(--accent);font-weight:700">Go home</a></div></div>`;
+    const tt = path.startsWith('/p/') ? title(S.products.find((x) => x.slug === decodeURIComponent(path.slice(3))) || {}) : { '/stock': 'Ready Stock', '/sourcing': 'Sourcing Request', '/quality': 'Quality & QC', '/how-it-works': 'How It Works', '/videos': 'Inside Dubai Warehouses' }[path];
+    if (tt) document.title = `${tt} | ${S.settings.companyName || 'CTG Click Shop UAE'}`;
     app.innerHTML = html;
     document.body.classList.toggle('pg-stock', path === '/stock');
     document.body.classList.toggle('pg-about', path === '/about');
@@ -1088,11 +1093,6 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
       ${wa ? `<a class="eb-go" href="${esc(wa)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Get prices for ${lots.length} lot${lots.length > 1 ? 's' : ''}</a>` : ''}`;
   }
   function go(href, replace) {
-    if (STATIC) {
-      const h = `#${href.replace(/^#/, '')}`;
-      if (replace) { history.replaceState(null, '', h); render(); } else location.hash = h;
-      return;
-    }
     if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
     render(); if (!replace) window.scrollTo(0, 0);
   }
@@ -1112,7 +1112,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     if (vb) { openVid(vb.dataset.vid); return; }
     if (e.target.closest('[data-vclose]') || e.target.id === 'vm') closeVid();
     const a = e.target.closest('a[data-link]');
-    if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const pk = e.target.closest('[data-pick]');
     if (pk) {
       const s = pk.dataset.pick; if (ENQ.has(s)) ENQ.delete(s); else ENQ.add(s); saveEnq();
@@ -1204,7 +1204,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     }
   });
   window.addEventListener('popstate', () => { closeVid(); render(); });
-  if (STATIC) window.addEventListener('hashchange', () => { closeVid(); render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { if (/^#\//.test(location.hash)) { oldLink(); closeVid(); render(); window.scrollTo(0, 0); } });
   document.getElementById('menuBtn').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', String(document.getElementById('nav').classList.toggle('open'))));
   document.addEventListener('click', (e) => { // tap outside closes the phone menu
     const n = document.getElementById('nav');

@@ -6,9 +6,12 @@
     { key: 'good', label: 'Good', letter: 'C' },
   ];
   const COND = [['topCover', 'Top Cover'], ['cPanel', 'C-Panel'], ['backCover', 'Back Cover'], ['ramSsd', 'RAM & SSD']];
-  // STATIC = GitHub Pages build (no server): hash routes, data from data/*.json, requests go to WhatsApp only
+  // STATIC = GitHub Pages build (no server): plain paths like /about (tools/build_pages.py writes about.html etc.), data from data/*.json, requests go to WhatsApp only
   const STATIC = !!window.CTG_STATIC;
-  const pageURL = (slug) => (STATIC ? `${location.origin}${location.pathname}#/p/${slug}` : `${location.origin}/p/${slug}`);
+  const pageURL = (slug) => `${location.origin}/p/${slug}`;
+  // links shared before 26 Dec 2026 look like /#/about: turn them into /about
+  const oldLink = () => { if (/^#\//.test(location.hash)) history.replaceState(null, '', location.hash.slice(1)); };
+  oldLink();
   let S = { settings: {}, products: [] };
   const app = document.getElementById('app');
 
@@ -214,7 +217,7 @@
     return rows.map((x) => {
       const list = S.products.filter((p) => p.series === x.name).sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || (totalStock(b) - totalStock(a)));
       const mins = list.map(minPrice).filter((v) => v > 0); const from = mins.length ? Math.min(...mins) : 0;
-      const href = `${STATIC ? '#' : ''}/stock?series=${encodeURIComponent(x.name)}`;
+      const href = `/stock?series=${encodeURIComponent(x.name)}`;
       return `<section class="block srow">
         <div class="srow-h"><span class="srow-ic">${catIcon(x.name)}</span>
           <h2>${esc(x.name)}</h2>
@@ -288,7 +291,7 @@
     const mins = list.map(minPrice).filter((n) => n > 0);
     return { series: v.series, n: list.length, unit: `${v.series === PARTS ? 'item' : 'model'}${list.length === 1 ? '' : 's'}`, name: v.series, href: `/stock?series=${encodeURIComponent(v.series)}`, price: mins.length ? Math.min(...mins) : 0 };
   }
-  const vHref = (h) => `${STATIC ? '#' : ''}${h}`;
+  const vHref = (h) => `${h}`;
   const vWhere = (v) => [v.place, v.month].filter(Boolean).join(' · ');
   const VPLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
   function vidCard(v) {
@@ -391,7 +394,7 @@
     const sl = seriesList();
     const slMain = sl.filter((x) => x.n || x.name === series).sort((a, b) => b.n - a.n);
     const slMore = sl.filter((x) => !x.n && x.name !== series);
-    const qs = (o) => { const u = new URLSearchParams(); const v = { q, series, grade, sort: sort === 'new' ? '' : sort, video: vid ? '1' : '', ...o }; Object.entries(v).forEach(([k, x]) => { if (x) u.set(k, x); }); const s = u.toString(); return `${STATIC ? '#' : ''}/stock${s ? `?${s}` : ''}`; };
+    const qs = (o) => { const u = new URLSearchParams(); const v = { q, series, grade, sort: sort === 'new' ? '' : sort, video: vid ? '1' : '', ...o }; Object.entries(v).forEach(([k, x]) => { if (x) u.set(k, x); }); const s = u.toString(); return `/stock${s ? `?${s}` : ''}`; };
     const active = [q && ['Search: ' + q, { q: '' }], series && [series, { series: '' }], grade && [gInfo(grade).label + ' grade', { grade: '' }], vid && ['With lot video', { video: '' }]].filter(Boolean);
     const pill = (x) => `<a class="pill ${x.name === series ? 'on' : ''} ${x.n ? '' : 'empty'}" href="${qs({ series: x.name })}" data-link><span class="pill-ic">${catIcon(x.name)}</span>${esc(x.name)}${x.n ? `<span class="pill-n">${x.n}</span>` : ''}</a>`;
     return `
@@ -508,7 +511,7 @@
     document.title = `${title(p)} — ${S.settings.companyName || 'CTG Click Shop UAE'}`;
     return `
     <div class="wrap pd pt">
-      <div class="crumbs"><a href="/" data-link>Home</a> / <a href="/stock" data-link>Ready Stock</a> / <a href="${STATIC ? '#' : ''}/stock?series=${encodeURIComponent(PARTS)}" data-link>${esc(PARTS)}</a></div>
+      <div class="crumbs"><a href="/" data-link>Home</a> / <a href="/stock" data-link>Ready Stock</a> / <a href="/stock?series=${encodeURIComponent(PARTS)}" data-link>${esc(PARTS)}</a></div>
       <div class="pd-top">
         <div class="pd-left">
           <h1 class="pd-title">${esc(title(p))}</h1>
@@ -1025,8 +1028,8 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
   // ---------- router ----------
   function render() {
     closeLightbox();
-    const url = STATIC ? new URL(location.hash.replace(/^#/, '') || '/', 'http://x') : new URL(location.href);
-    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const url = new URL(location.href);
+    const path = url.pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
     let nav = 'home'; let html;
     document.title = 'Wholesale Business Laptops in Sharjah | ' + (S.settings.companyName || 'CTG Click Shop UAE');
     if (path === '/') html = home();
@@ -1038,6 +1041,8 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     else if (path === '/quality') { nav = 'quality'; html = quality(); }
     else if (path === '/how-it-works') { nav = 'how'; html = how(); }
     else html = `<div class="wrap"><div class="empty" style="margin-top:30px">Page not found. <a href="/" data-link style="color:var(--accent);font-weight:700">Go home</a></div></div>`;
+    const tt = path.startsWith('/p/') ? title(S.products.find((x) => x.slug === decodeURIComponent(path.slice(3))) || {}) : { '/stock': 'Ready Stock', '/sourcing': 'Sourcing Request', '/quality': 'Quality & QC', '/how-it-works': 'How It Works', '/videos': 'Inside Dubai Warehouses' }[path];
+    if (tt) document.title = `${tt} | ${S.settings.companyName || 'CTG Click Shop UAE'}`;
     app.innerHTML = html;
     document.body.classList.toggle('pg-stock', path === '/stock');
     document.body.classList.toggle('pg-about', path === '/about');
@@ -1088,11 +1093,6 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
       ${wa ? `<a class="eb-go" href="${esc(wa)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Get prices for ${lots.length} lot${lots.length > 1 ? 's' : ''}</a>` : ''}`;
   }
   function go(href, replace) {
-    if (STATIC) {
-      const h = `#${href.replace(/^#/, '')}`;
-      if (replace) { history.replaceState(null, '', h); render(); } else location.hash = h;
-      return;
-    }
     if (replace) history.replaceState(null, '', href); else history.pushState(null, '', href);
     render(); if (!replace) window.scrollTo(0, 0);
   }
@@ -1112,7 +1112,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     if (vb) { openVid(vb.dataset.vid); return; }
     if (e.target.closest('[data-vclose]') || e.target.id === 'vm') closeVid();
     const a = e.target.closest('a[data-link]');
-    if (a && !STATIC && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
     const pk = e.target.closest('[data-pick]');
     if (pk) {
       const s = pk.dataset.pick; if (ENQ.has(s)) ENQ.delete(s); else ENQ.add(s); saveEnq();
@@ -1204,7 +1204,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     }
   });
   window.addEventListener('popstate', () => { closeVid(); render(); });
-  if (STATIC) window.addEventListener('hashchange', () => { closeVid(); render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { if (/^#\//.test(location.hash)) { oldLink(); closeVid(); render(); window.scrollTo(0, 0); } });
   document.getElementById('menuBtn').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', String(document.getElementById('nav').classList.toggle('open'))));
   document.addEventListener('click', (e) => { // tap outside closes the phone menu
     const n = document.getElementById('nav');

@@ -35,7 +35,7 @@
 
   // On GitHub Pages there is no server: window.CTG_BACKEND (gh-backend.js) answers the same /api/admin/* calls via the GitHub API
   const BE = window.CTG_BACKEND || null;
-  const siteLink = (slug) => (BE ? `./#/p/${slug}` : `/p/${slug}`);
+  const siteLink = (slug) => `/p/${slug}`;
   const api = async (url, opts = {}) => {
     if (BE) {
       try { return await BE.request(url, opts); } catch (e) { if (e.status === 401 && !url.endsWith('/login')) showLogin(); throw e; }

@@ -3,7 +3,7 @@
     python tools/build_pages.py
 
 - Copies public/ (the same files the Node server uses) into docs/, rewritten for Pages:
-  relative asset paths, hash routes (#/stock, #/p/<slug>), window.CTG_STATIC = true,
+  one HTML file per page (about.html is served at /about, p/<slug>.html at /p/<slug>), window.CTG_STATIC = true,
   and the GitHub backend for the Admin Panel (pages/gh-backend.js).
 - docs/data/*.json and docs/uploads/ are live data edited from the Admin Panel on GitHub.
   They are created once from the local data/ folder and never overwritten afterwards.
@@ -12,6 +12,7 @@ import json
 import re
 import shutil
 import sys
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,9 +25,25 @@ def sub_once(text, old, new, name):
     return text.replace(old, new)
 
 
-def internal_links(html):
-    # href="/stock" -> href="#/stock" ; href="/" -> href="#/" (asset paths are handled before this)
-    return re.sub(r'href="/(?!/)', 'href="#/', html)
+# page -> (tab title, description); the title is also what WhatsApp shows when the link is shared
+SITE = "CTG Click Shop UAE"
+ROUTES = {
+    "stock": "Ready Stock | " + SITE,
+    "sourcing": "Sourcing Request | " + SITE,
+    "quality": "Quality & QC | " + SITE,
+    "how-it-works": "How It Works | " + SITE,
+    "about": "About Us — Muhammed Rashadul Alam, Founder & CEO | " + SITE,
+    "videos": "Inside Dubai Warehouses | " + SITE,
+}
+
+
+def page_for(html, path, title):
+    t = escape(title, quote=True)
+    html = re.sub(r"<title>.*?</title>", lambda m: f"<title>{t}</title>", html, count=1)
+    html = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + t, html, count=1)
+    if path is not None:
+        html = html.replace("</title>", f'</title>\n  <link rel="canonical" href="https://uae.ctgclickshop.com/{path}">', 1)
+    return html
 
 
 def build():
@@ -37,19 +54,14 @@ def build():
     (DOCS / ".nojekyll").write_text("")
     # custom domain for GitHub Pages (DNS: CNAME uae -> rashadulalamovi-jpg.github.io at Namecheap)
     (DOCS / "CNAME").write_text("uae.ctgclickshop.com\n")
-    # old-style links (/stock?series=..., /p/<slug>) would hit GitHub's 404; send them to the matching hash route instead
-    (DOCS / "404.html").write_text(
-        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>CTG Click Shop UAE</title>'
-        '<script>(function(){var l=location,p=l.pathname.replace(/\\/index\\.html$/,"/");'
-        'l.replace(l.origin+"/#"+(p==="/"?"/":p)+l.search);})();</script>'
-        '</head><body><a href="/">CTG Click Shop UAE</a></body></html>\n', encoding="utf-8")
-
     # ---- index.html ----
     h = (PUB / "index.html").read_text(encoding="utf-8")
     h = sub_once(h, 'href="/style.css"', 'href="style.css"', "index.html")
     h = sub_once(h, '<script src="/app.js"></script>', '<script>window.CTG_STATIC = true;</script>\n  <script src="app.js"></script>', "index.html")
     h = sub_once(h, '<script src="/grade-defaults.js"></script>', '<script src="grade-defaults.js"></script>', "index.html")
-    h = internal_links(h)
+    h = sub_once(h, '<meta charset="utf-8">', '<meta charset="utf-8">\n  <base href="/">', "index.html")  # assets load from the root on /p/... too
+    shell = h
+    js = ""
     # stock snapshot inside the page: Ready Stock shows instantly, even if a data file is slow or a CDN edge serves a bad copy
     try:
         snap = {n: json.loads((DOCS / "data" / f"{n}.json").read_text(encoding="utf-8")) for n in ("settings", "products")}
@@ -63,10 +75,8 @@ def build():
 
     # ---- app.js ----
     j = (PUB / "app.js").read_text(encoding="utf-8")
-    j = sub_once(j, "const href = `/p/${esc(p.slug)}`;", "const href = `#/p/${esc(p.slug)}`;", "app.js")
     j = sub_once(j, "We save your request and also open WhatsApp with the details, so you can send it to us directly.",
                  "Your request opens in WhatsApp with all details filled in — just press send.", "app.js")
-    j = internal_links(j)
     (DOCS / "app.js").write_text(j, encoding="utf-8")
 
     # ---- admin.html ----
@@ -77,11 +87,29 @@ def build():
     a = a.replace('href="/"', 'href="./"')
     (DOCS / "admin.html").write_text(a, encoding="utf-8")
 
+    # ---- one file per page, so /about works and opens with status 200 ----
+    (DOCS / "snap.js").write_text("window.CTG_DATA = " + (js if js else "null") + ";\n", encoding="utf-8")
+    light = sub_once(shell, '<script>window.CTG_STATIC = true;</script>', '<script>window.CTG_STATIC = true;</script>\n  <script src="snap.js"></script>', "index.html")
+    pages = ["index.html", "admin.html", "404.html"]
+    for r, t in ROUTES.items():
+        (DOCS / f"{r}.html").write_text(page_for(h, r, t), encoding="utf-8")
+        pages.append(f"{r}.html")
+    shutil.rmtree(DOCS / "p", ignore_errors=True)
+    (DOCS / "p").mkdir()
+    for p in (snap["products"] if js else []):
+        if p.get("active") and re.fullmatch(r"[A-Za-z0-9._-]+", p.get("slug", "")):
+            name = f'{p.get("brand", "")} {p.get("model", "")}'.strip()
+            name = re.sub(r"^(\w+)\s+\1\s", r"\1 ", name, flags=re.I)
+            (DOCS / "p" / f'{p["slug"]}.html').write_text(page_for(light, f'p/{p["slug"]}', f"{name} | {SITE}"), encoding="utf-8")
+            pages.append(f'p/{p["slug"]}.html')
+    # products added in Admin after this build have no file yet: GitHub serves 404.html, which is the same site
+    (DOCS / "404.html").write_text(light, encoding="utf-8")
+
     # ---- cache-busting: each asset URL carries a hash of its content, so browsers fetch new code after every update ----
     import hashlib
-    for page in ("index.html", "admin.html"):
+    for page in pages:
         t = (DOCS / page).read_text(encoding="utf-8")
-        for f in ("style.css", "app.js", "admin.js", "grade-defaults.js", "gh-backend.js"):
+        for f in ("style.css", "app.js", "admin.js", "grade-defaults.js", "gh-backend.js", "snap.js"):
             v = hashlib.sha1((DOCS / f).read_bytes()).hexdigest()[:10]
             t = t.replace(f'="{f}"', f'="{f}?v={v}"')
         (DOCS / page).write_text(t, encoding="utf-8")
