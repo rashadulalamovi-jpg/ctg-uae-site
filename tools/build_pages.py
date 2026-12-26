@@ -31,7 +31,7 @@ def internal_links(html):
 
 def build():
     DOCS.mkdir(exist_ok=True)
-    for f in ("style.css", "favicon.svg", "grade-defaults.js", "admin.js"):
+    for f in ("style.css", "favicon.svg", "grade-defaults.js", "admin.js", "founder_cut.webp", "site_bd.webp", "site_uae.webp"):
         shutil.copy2(PUB / f, DOCS / f)
     shutil.copy2(PAGES / "gh-backend.js", DOCS / "gh-backend.js")
     (DOCS / ".nojekyll").write_text("")
