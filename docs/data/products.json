@@ -126,7 +126,8 @@
     "notes": "",
     "images": [],
     "videos": [
-      "https://www.youtube.com/watch?v=CYuIlZK3ec4"
+      "https://www.youtube.com/watch?v=CYuIlZK3ec4",
+      "https://www.youtube.com/watch?v=-g-S-5xg_44"
     ],
     "videoDate": "",
     "grades": {
@@ -165,7 +166,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-25T20:55:33.649Z",
-    "updatedAt": "2026-12-25T20:57:46.683Z"
+    "updatedAt": "2026-12-26T06:23:22.843Z"
   },
   {
     "id": "6f7aebfd260a",
