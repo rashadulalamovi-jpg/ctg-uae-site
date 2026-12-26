@@ -708,6 +708,13 @@
   }
   function mainW() { const b = document.getElementById('mediaMain'); const w = (b && b.clientWidth) || window.innerWidth; return Math.min(1600, Math.max(400, Math.ceil(w * (window.devicePixelRatio || 1) / 200) * 200)); }
 
+  const tone = (t) => /original/i.test(t) ? 'ok' : /refinish|premium/i.test(t) ? 'ref' : /repaint|replace|chinese/i.test(t) ? 'chg' : 'na';
+  const partPic = { top: '<rect x="4" y="4" width="16" height="11" rx="1.6"/><path d="M2.5 18.5h19"/>', cpanel: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6.5 9.5h1M9.5 9.5h1M12.5 9.5h1M15.5 9.5h1M6.5 12h1M9.5 12h1M12.5 12h1M15.5 12h1M8 15h8"/>',
+    back: '<path d="M3 16.5h18l-1.5 2.5h-15z"/><path d="M5 16.5V8.5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 8.5v8"/><circle cx="8" cy="12" r=".6"/><circle cx="16" cy="12" r=".6"/>',
+    ramssd: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>' };
+  const picOf = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${partPic[k] || partPic.top}</svg>`;
+  const keyOf = (k) => /top/i.test(k) ? 'top' : /c.?panel|palm/i.test(k) ? 'cpanel' : /back|bottom/i.test(k) ? 'back' : 'ramssd';
+
   function ppGrade() {
     const p = PP.p; const gk = PP.grade; if (!gk) return;
     const g = p.grades[gk]; const gi = gInfo(gk);
@@ -722,17 +729,11 @@
       </button>`;
     }).join('');
     // All grades side by side; the chosen grade's column is highlighted, so buyers see where the price difference comes from
-    const tone = (t) => /original/i.test(t) ? 'ok' : /refinish|premium/i.test(t) ? 'ref' : /repaint|replace|chinese/i.test(t) ? 'chg' : 'na';
     const table = `<div class="cmp" style="--cols:${gs.length}">
       <div class="cmp-h"><span></span>${gs.map((x) => `<button class="cmp-g ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}">${x.label}</button>`).join('')}</div>
       ${COND.map(([k, l]) => `<div class="cmp-r"><b>${l}</b>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<span class="${x.key === gk ? 'on' : ''}"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || '<em>Ask</em>'}</span>`; }).join('')}</div>`).join('')}
       <div class="cmp-key"><span><i class="cdot ok"></i>Original</span><span><i class="cdot ref"></i>Refinished</span><span><i class="cdot chg"></i>Repainted / replaced</span></div>
     </div>`;
-    const pic = { top: '<rect x="4" y="4" width="16" height="11" rx="1.6"/><path d="M2.5 18.5h19"/>', cpanel: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6.5 9.5h1M9.5 9.5h1M12.5 9.5h1M15.5 9.5h1M6.5 12h1M9.5 12h1M12.5 12h1M15.5 12h1M8 15h8"/>',
-      back: '<path d="M3 16.5h18l-1.5 2.5h-15z"/><path d="M5 16.5V8.5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 8.5v8"/><circle cx="8" cy="12" r=".6"/><circle cx="16" cy="12" r=".6"/>',
-      ramssd: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>' };
-    const picOf = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pic[k] || pic.top}</svg>`;
-    const keyOf = (k) => /top/i.test(k) ? 'top' : /c.?panel|palm/i.test(k) ? 'cpanel' : /back|bottom/i.test(k) ? 'back' : 'ramssd';
     const list = `<div class="cl">${COND.map(([k, l]) => { const t = g[k] || ''; return `<div class="cl-r"><span class="cl-ic">${picOf(keyOf(k))}</span><span class="cl-tx"><span class="cl-n">${l}</span><span class="cl-p ${tone(t)}"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || 'Ask for details'}</span></span></div>`; }).join('')}</div>`;
     // phone layout for the comparison: one small card per part, grades stacked inside (no squeezed columns)
     const tableM = `<div class="cmpm">${COND.map(([k, l]) => `<div class="cmpm-c"><div class="cmpm-h"><span class="cl-ic">${picOf(keyOf(k))}</span>${l}</div>${gs.map((x) => { const t = p.grades[x.key][k] || ''; return `<button class="cmpm-r ${x.key} ${x.key === gk ? 'on' : ''}" data-grade="${x.key}"><span class="cmpm-g">${x.letter}</span><span class="cmpm-t"><i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || 'Ask'}</span></button>`; }).join('')}</div>`).join('')}</div>`;
@@ -839,29 +840,26 @@
     </div>`;
   }
 
+  // Same wording as "Condition Details" on the product pages (grade-defaults.js), so the two never disagree
   function quality() {
-    const gg = {
-      excellent: ['Top cover like new, no visible scratches', 'C-Panel clean, keys even', 'Back cover without dents', 'RAM & SSD tested as listed'],
-      very_good: ['Light scratches visible at an angle', 'Minor palm-rest wear, all keys work', 'Light marks on back cover', 'RAM & SSD tested as listed'],
-      good: ['Visible scratches or paint wear', 'Visible wear or key shine', 'Scratches and small dents possible', 'RAM & SSD tested as listed'],
-    };
+    const gd = window.GRADE_DEFAULTS || {};
+    const about = { topCover: 'The lid', cPanel: 'Palm rest and keyboard area', backCover: 'The bottom case', ramSsd: 'Memory and storage' };
+    const sum = { excellent: 'Original body and parts', very_good: 'Original, with a refinished top cover', good: 'Repainted body, replacement RAM and SSD' };
+    const cell = (g, k) => { const t = (gd[g.key] || {})[k] || ''; return `<i class="cdot ${tone(t)}"></i>${esc(condCase(t)) || 'Ask for details'}`; };
     return `
-    <div class="page-head"><div class="wrap"><h1>Quality &amp; QC</h1><p>"Excellent" means little on its own. We grade every lot on four parts, so you know where the price difference comes from.</p></div></div>
-    <div class="wrap">
-      <div class="gradeguide">${GRADES.map((g) => `<div class="gg"><div class="banner ${g.key}">${g.label}</div><ul>${gg[g.key].map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
-      <div class="note" style="margin:-8px 0 16px">General guide. Each product page shows the exact condition details for that lot.</div>
-      <div class="two" style="padding-top:0">
-        <div class="steps">
-          <div class="step"><h3>Top Cover</h3><p>The lid — scratches, paint wear, logo condition, dents.</p></div>
-          <div class="step"><h3>C-Panel</h3><p>Palm rest and keyboard area — wear, shine, cracks, touchpad.</p></div>
-          <div class="step"><h3>Back Cover</h3><p>Bottom case — scratches, dents, screws and rubber feet.</p></div>
-          <div class="step"><h3>RAM &amp; SSD</h3><p>Installed memory and storage, checked against the listing.</p></div>
-        </div>
-        <div class="panel">
-          <h3 style="margin-top:0">QC video of every laptop</h3>
-          <p class="muted">Once your order is confirmed, we send you a separate quality-check video for each laptop. You review the videos and approve the lot, and only then do we hand it over to your nominated cargo office in Dubai.</p>
-          <a class="btn wa block js-wa" href="#" target="_blank" rel="noopener">Ask about QC videos</a>
-        </div>
+    <div class="page-head"><div class="wrap"><h1>Quality &amp; QC</h1><p>We grade every laptop on four parts, so you know exactly where the price difference comes from.</p></div></div>
+    <div class="wrap qc">
+      <h2>Condition Details</h2>
+      <div class="qg" role="table" aria-label="Condition details by grade">
+        <div class="qg-r qg-h" role="row"><span role="columnheader">Part</span>${GRADES.map((g) => `<div class="qg-g ${g.key}" role="columnheader"><b>${g.label}</b><small>${sum[g.key]}</small></div>`).join('')}</div>
+        ${COND.map(([k, l]) => `<div class="qg-r" role="row"><div class="qg-p" role="rowheader"><span class="cl-ic">${picOf(keyOf(k))}</span><span><b>${l.replace('&', '&amp;')}</b><small>${about[k]}</small></span></div>${GRADES.map((g) => `<div class="qg-c ${g.key}" role="cell"><em>${g.label}</em><span>${cell(g, k)}</span></div>`).join('')}</div>`).join('')}
+        <div class="cmp-key"><span><i class="cdot ok"></i>Original</span><span><i class="cdot ref"></i>Refinished</span><span><i class="cdot chg"></i>Repainted / replaced</span></div>
+      </div>
+      <p class="qc-n">Each product page shows the condition details for that lot.</p>
+      <div class="panel qc-v">
+        <div><h3>QC video of every laptop</h3>
+        <p>Once your order is confirmed, we send you a separate quality-check video for each laptop. You review the videos and approve the lot, and only then do we hand it over to your nominated cargo office in Dubai.</p></div>
+        <a class="btn wa js-wa" href="#" target="_blank" rel="noopener">Ask about QC videos</a>
       </div>
     </div>`;
   }

@@ -48,6 +48,7 @@ def build():
     h = (PUB / "index.html").read_text(encoding="utf-8")
     h = sub_once(h, 'href="/style.css"', 'href="style.css"', "index.html")
     h = sub_once(h, '<script src="/app.js"></script>', '<script>window.CTG_STATIC = true;</script>\n  <script src="app.js"></script>', "index.html")
+    h = sub_once(h, '<script src="/grade-defaults.js"></script>', '<script src="grade-defaults.js"></script>', "index.html")
     h = internal_links(h)
     # stock snapshot inside the page: Ready Stock shows instantly, even if a data file is slow or a CDN edge serves a bad copy
     try:
