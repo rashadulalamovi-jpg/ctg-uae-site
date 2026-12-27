@@ -1,5 +1,64 @@
 [
   {
+    "id": "8330063186fa",
+    "slug": "dell-latitude-5410",
+    "brand": "Dell",
+    "series": "Dell Latitude",
+    "model": "Latitude 5410",
+    "processor": "Intel Core i5 10th Gen",
+    "ram": "8GB",
+    "ramType": "ddr4",
+    "ssd": "256GB",
+    "screen": "14\" FHD",
+    "keyboard": "US English",
+    "notes": "",
+    "images": [
+      "https://drive.google.com/file/d/1gJYRdCOrkSV9gcf3Dpc6IvFmpJFXws7t/view",
+      "https://drive.google.com/file/d/1NdK48Nz64FOIffAijizmWKma-uksxAGG/view",
+      "https://drive.google.com/file/d/1uNWhYG1bman9wFbCg4OMGwWFf0UlgHcn/view",
+      "https://drive.google.com/file/d/1mIQeOTpfYijH61t3N0LHKTAglJoww3Ev/view"
+    ],
+    "videos": [],
+    "videoDate": "",
+    "grades": {
+      "excellent": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Original factory finish",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "very_good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Premium refinished top cover",
+        "cPanel": "Original factory finish",
+        "backCover": "Original factory finish",
+        "ramSsd": "Original pulled RAM and SSD"
+      },
+      "good": {
+        "enabled": true,
+        "price": 0,
+        "stock": 0,
+        "moq": 5,
+        "topCover": "Repainted",
+        "cPanel": "Repainted",
+        "backCover": "Repainted",
+        "ramSsd": "Chinese replacement RAM and SSD"
+      }
+    },
+    "featured": false,
+    "active": true,
+    "sample": false,
+    "createdAt": "2026-12-27T16:19:03.666Z",
+    "updatedAt": "2026-12-27T16:19:03.666Z"
+  },
+  {
     "id": "ae9da9166c1b",
     "slug": "dell-latitude-7410",
     "brand": "Dell",
