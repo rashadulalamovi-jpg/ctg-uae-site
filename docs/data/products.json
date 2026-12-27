@@ -81,7 +81,7 @@
     "videoDate": "",
     "grades": {
       "excellent": {
-        "enabled": true,
+        "enabled": false,
         "price": 0,
         "stock": 0,
         "moq": 5,
@@ -92,8 +92,8 @@
       },
       "very_good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 600,
+        "stock": 300,
         "moq": 5,
         "topCover": "Premium refinished top cover",
         "cPanel": "Original factory finish",
@@ -102,8 +102,8 @@
       },
       "good": {
         "enabled": true,
-        "price": 0,
-        "stock": 0,
+        "price": 560,
+        "stock": 100,
         "moq": 5,
         "topCover": "Repainted",
         "cPanel": "Repainted",
@@ -115,7 +115,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-27T16:19:03.666Z",
-    "updatedAt": "2026-12-27T16:19:03.666Z"
+    "updatedAt": "2026-12-27T16:32:49.072Z"
   },
   {
     "id": "ae9da9166c1b",
