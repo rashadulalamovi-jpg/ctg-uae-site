@@ -77,7 +77,9 @@
       "https://drive.google.com/file/d/1uNWhYG1bman9wFbCg4OMGwWFf0UlgHcn/view",
       "https://drive.google.com/file/d/1mIQeOTpfYijH61t3N0LHKTAglJoww3Ev/view"
     ],
-    "videos": [],
+    "videos": [
+      "https://www.youtube.com/watch?v=BCcFAImTaUI"
+    ],
     "videoDate": "",
     "grades": {
       "excellent": {
@@ -115,7 +117,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-27T16:19:03.666Z",
-    "updatedAt": "2026-12-27T16:47:39.929Z"
+    "updatedAt": "2026-12-27T18:24:04.299Z"
   },
   {
     "id": "ae9da9166c1b",
