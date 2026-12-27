@@ -102,7 +102,7 @@
       },
       "good": {
         "enabled": true,
-        "price": 560,
+        "price": 520,
         "stock": 100,
         "moq": 5,
         "topCover": "Repainted",
@@ -115,7 +115,7 @@
     "active": true,
     "sample": false,
     "createdAt": "2026-12-27T16:19:03.666Z",
-    "updatedAt": "2026-12-27T16:32:49.072Z"
+    "updatedAt": "2026-12-27T16:47:39.929Z"
   },
   {
     "id": "ae9da9166c1b",
