@@ -20,6 +20,21 @@
   const track = (() => {
     const ID = 'G-P06ZB1GQ2Z', none = { view() {}, wa() {} }, ua = navigator.userAgent || '';
     if (location.hostname !== 'uae.ctgclickshop.com') return none;
+    // our own devices: open the site once with ?me=off and this browser is never counted again (?me=on counts it again). Opening Admin does the same.
+    let mine = false;
+    try {
+      const u = new URLSearchParams(location.search); const me = u.get('me');
+      if (me === 'off') localStorage.setItem('ctg_no_count', '1'); else if (me === 'on') localStorage.removeItem('ctg_no_count');
+      mine = localStorage.getItem('ctg_no_count') === '1';
+      if (me === 'off' || me === 'on') {
+        u.delete('me'); history.replaceState(null, '', location.pathname + (u.toString() ? `?${u}` : ''));
+        const n = document.createElement('div'); n.setAttribute('role', 'status');
+        n.style.cssText = 'position:fixed;left:16px;right:16px;top:84px;z-index:9999;max-width:420px;margin:0 auto;padding:14px 18px;border-radius:12px;background:#11151c;color:#fff;font-weight:600;text-align:center';
+        n.textContent = mine ? '✓ Your visits on this browser are not counted' : 'Your visits on this browser are counted again';
+        document.body.appendChild(n); setTimeout(() => n.remove(), 7000);
+      }
+    } catch (e) { /* storage blocked: count as normal */ }
+    if (mine) return none;
     if (navigator.webdriver || /headless|crawl|spider|slurp|lighthouse|pagespeed|phantom|puppeteer|playwright|selenium|facebookexternalhit|python|curl|wget|gtmetrix|pingdom|monitor/i.test(ua) || (/bot/i.test(ua) && !/cubot/i.test(ua))) return none;
     const q = new URLSearchParams(location.search);
     let src = (q.get('from') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30), med = '';
