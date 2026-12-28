@@ -1194,7 +1194,9 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
         if (STATIC) {
           if (!href) throw new Error('WhatsApp number not set yet');
           window.open(href, '_blank', 'noopener');
-          box.innerHTML = `<div class="ok-msg">WhatsApp opened with your request. Press send there to reach us. <a href="${esc(href)}" target="_blank" rel="noopener" style="text-decoration:underline">Open again →</a></div>`;
+          box.innerHTML = `<div class="ok-msg">WhatsApp opened with your request. Press send there to reach us. <button type="button" style="border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer">Open again →</button></div>`;
+          // a button, not a link: Analytics records outbound link addresses and this one holds the buyer's name and notes
+          box.querySelector('button').onclick = () => window.open(href, '_blank', 'noopener');
           btn.disabled = false; return;
         }
         box.innerHTML = `<div class="ok-msg">Request received. We will contact you on ${esc(d.contact)}.${href ? ` <a href="${esc(href)}" target="_blank" rel="noopener" style="text-decoration:underline">Also send it on WhatsApp →</a>` : ''}</div>`;
