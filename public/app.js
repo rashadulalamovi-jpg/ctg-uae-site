@@ -17,8 +17,10 @@
   // People only: known robots and automated browsers never load it; everyone else is counted from the first
   // touch, mouse move, wheel or key press. Page views are sent from here, so GA's own "browser history" page views are off.
   // Links shared with ?from=whatsapp (or facebook, card, ...) show that name as the source.
+  // an email address or phone number typed by mistake never goes to Analytics
+  const privateText = (t) => /@/.test(t) || t.replace(/[^0-9]/g, '').length > 8;
   const track = (() => {
-    const ID = 'G-P06ZB1GQ2Z', none = { view() {}, wa() {} }, ua = navigator.userAgent || '';
+    const ID = 'G-P06ZB1GQ2Z', none = { view() {}, wa() {}, search() {} }, ua = navigator.userAgent || '';
     if (location.hostname !== 'uae.ctgclickshop.com') return none;
     // our own devices: open the site once with ?me=off and this browser is never counted again (?me=on counts it again). Opening Admin does the same.
     let mine = false;
@@ -56,9 +58,12 @@
     on.forEach((n) => window.addEventListener(n, human, { capture: true, passive: true }));
     let last = '', sent = document.referrer;
     const view = () => {
-      const u = location.origin + location.pathname + location.search;
+      const qs = new URLSearchParams(location.search);
+      if (privateText(qs.get('q') || '')) qs.delete('q');
+      if (qs.has('model')) qs.delete('model');
+      const u = location.origin + location.pathname + (qs.toString() ? `?${qs}` : '');
       if (u === last) return;
-      const loc = !last && src && !q.has('utm_source') ? `${u}${location.search ? '&' : '?'}utm_source=${src}&utm_medium=${med}` : u;
+      const loc = !last && src && !q.has('utm_source') ? `${u}${u.includes('?') ? '&' : '?'}utm_source=${src}&utm_medium=${med}` : u;
       gtag('set', { page_location: loc, page_title: document.title, page_referrer: sent }); gtag('event', 'page_view');
       last = u; sent = u;
     };
@@ -77,7 +82,15 @@
       const a = e.target.closest && e.target.closest('a[href^="https://wa.me/"]'); if (!a) return;
       wa(a.href, a.closest('#enqBar') ? 'Selected lots' : a.closest('.vm-b') ? 'Video' : a.closest('.card') ? 'Stock card' : a.closest('.tk') ? 'Home highlight' : a.matches('.js-wa') ? 'General button' : location.pathname.startsWith('/p/') ? 'Product page' : 'Other');
     }, true);
-    return { view, wa };
+    // what buyers look for: stock_search = we have it, search_not_found = we do not. Each term once per visit.
+    const asked = new Set();
+    const search = (q) => {
+      const term = q.toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (term.length < 2 || asked.has(term) || privateText(term)) return;
+      asked.add(term);
+      gtag('event', S.products.some((p) => matchQ(p, term)) ? 'stock_search' : 'search_not_found', { search_term: term });
+    };
+    return { view, wa, search };
   })();
   let S = { settings: {}, products: [] };
   const app = document.getElementById('app');
@@ -284,7 +297,7 @@
       </div>
     </div>`;
   }
-  const grid = (list) => (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : '<div class="empty">No stock matches yet. Send a <a href="/sourcing" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a> and we will find it.</div>');
+  const grid = (list, q) => (list.length ? `<div class="grid">${list.map(card).join('')}</div>` : `<div class="empty">No stock matches yet. Send a <a href="/sourcing${q ? `?model=${encodeURIComponent(q)}` : ''}" data-link style="color:var(--accent);font-weight:700">Sourcing Request</a> and we will find it.</div>`);
 
   function seriesList() {
     const counts = {};
@@ -464,16 +477,20 @@
     </div>`;
   }
 
+  // every word must match; "840g8" and "840-g8" also find "840 G8"
+  function matchQ(p, q) {
+    const hay = [p.brand, p.series, p.model, p.processor, p.ram, ssdText(p.ssd), p.screen, ...(isPart(p) ? [p.kind, p.part.condition, ...partChips(p)] : [])].join(' ').toLowerCase();
+    const tight = hay.replace(/[\s-]+/g, '');
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every((t) => hay.includes(t) || (t.length > 3 && tight.includes(t.replace(/-/g, ''))));
+  }
   function stock(params) {
     const q = params.get('q') || '';
     const series = params.get('series') || '';
     const grade = params.get('grade') || '';
     const sort = params.get('sort') || 'new';
     const vid = params.get('video') === '1';
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     let list = S.products.filter((p) => {
-      const hay = [p.brand, p.series, p.model, p.processor, p.ram, ssdText(p.ssd), p.screen, ...(isPart(p) ? [p.kind, p.part.condition, ...partChips(p)] : [])].join(' ').toLowerCase();
-      if (terms.some((t) => !hay.includes(t))) return false;
+      if (!matchQ(p, q)) return false;
       if (series && p.series !== series) return false;
       if (grade && !(p.grades[grade] && p.grades[grade].enabled)) return false;
       if (vid && !hasVideo(p)) return false;
@@ -499,7 +516,7 @@
       </form>
       <div class="cat-stick" id="catStick"><div class="cs-in"><button type="button" class="cs-arr l" data-cs="-1" aria-label="Previous categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="pills scroll" id="seriesPills"><a class="pill ${!series ? 'on' : ''}" href="${qs({ series: '' })}" data-link><span class="pill-ic">${catIcon('')}</span>All</a><a class="pill vidpill ${vid ? 'on' : ''}" href="${qs({ video: vid ? '' : '1' })}" data-link><span class="pill-ic">▶</span>With lot video</a>${slMain.map(pill).join('')}${slMore.length ? `<button type="button" class="pill more" data-more>More +${slMore.length}</button><span class="more-set">${slMore.map(pill).join('')}</span>` : ''}</div><button type="button" class="cs-arr r" data-cs="1" aria-label="Next categories"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
       ${active.length ? `<div class="afilters"><span>${list.length} result${list.length === 1 ? '' : 's'}</span>${active.map(([t, o]) => `<a class="af" href="${qs(o)}" data-link>${esc(t)}<b aria-label="Remove">×</b></a>`).join('')}<a class="af-clear" href="/stock" data-link>Clear all</a></div>` : ''}
-      ${grid(list)}
+      ${grid(list, q)}
       <div class="src-band"><div><b>Can't find your model?</b><span>Tell us the model, specs and quantity. We source it and send a quotation with a lot video.</span></div><a class="btn" href="/sourcing" data-link>Send sourcing request</a></div>
     </div>`;
   }
@@ -1144,7 +1161,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     catBar(); railsInit();
     setWaLinks(); enqBar(path === '/' || path === '/stock'); if (typeof onScroll === 'function') onScroll();
     const nc = document.getElementById('navCount'); if (nc) { const n = S.products.length; nc.hidden = !n; nc.innerHTML = `<i></i>${n}`; nc.title = `${n} lot${n === 1 ? '' : 's'} in stock`; }
-    track.view();
+    track.view(); if (path === '/stock') track.search(url.searchParams.get('q') || '');
   }
   // category bar: left/right arrows + edge fade when more categories are hidden; mouse wheel scrolls it sideways
   function catArrows() {
