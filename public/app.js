@@ -153,7 +153,31 @@
   const condCase = (t) => (t || '').trim().split(/(\s+)/).map((w, i) => (/^\s+$/.test(w) || /[A-Z]/.test(w.slice(1)) || (i > 0 && /^(and|or|of|the|with|to|in|on|for|a)$/i.test(w))) ? (i > 0 && /^(and|or|of|the|with|to|in|on|for|a)$/i.test(w) ? w.toLowerCase() : w) : w.charAt(0).toUpperCase() + w.slice(1)).join('').replace(/\b(ram|ssd|hdd|nvme|lcd|fhd|oem)\b/gi, (m) => ({ nvme: 'NVMe' }[m.toLowerCase()] || m.toUpperCase()));
   const specLine = (p) => [p.processor, [p.ram, ssdText(p.ssd)].filter(Boolean).join(' / '), p.screen].filter(Boolean).join(' · ');
   const title = (p) => [p.brand, p.model].filter(Boolean).join(' ').replace(/^(\w+)\s+\1\s/i, '$1 ');
-  const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}` : '');
+  // Where this buyer came from, as a short code for the WhatsApp message ("Ref: FB-5530"), so an order can be traced to its source.
+  // Remembered for 30 days: someone who found us on Facebook and comes back directly is still FB. WEB = came directly / unknown.
+  const srcCode = (() => {
+    const CODE = { whatsapp: 'WA', wa: 'WA', facebook: 'FB', fb: 'FB', instagram: 'IG', ig: 'IG', google: 'GG', youtube: 'YT', tiktok: 'TT', linkedin: 'LI', telegram: 'TG' };
+    const q = new URLSearchParams(location.search);
+    const name = (q.get('from') || q.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10);
+    let code = name ? CODE[name] || name.toUpperCase() : q.has('gclid') ? 'GG' : q.has('fbclid') ? 'FB' : '';
+    if (!code && document.referrer) {
+      let h = ''; try { h = new URL(document.referrer).hostname; } catch (e) { /* unreadable */ }
+      if (h && h !== location.hostname) code = /(^|\.)ctgclickshop\.com$/.test(h) ? 'BD' : (/(^|\.)(facebook|instagram|google|youtube|tiktok|linkedin|whatsapp)\./.exec(h) || [])[2] || 'SITE';
+      code = CODE[code] || code;
+    }
+    try {
+      if (code) localStorage.setItem('ctg_src', JSON.stringify({ c: code, t: Date.now() }));
+      else { const o = JSON.parse(localStorage.getItem('ctg_src') || 'null'); if (o && Date.now() - o.t < 30 * 864e5 && /^[A-Z0-9]{1,10}$/.test(o.c)) code = o.c; }
+    } catch (e) { /* storage blocked */ }
+    return code || 'WEB';
+  })();
+  const refLine = (text) => {
+    const m = [...new Set([...text.matchAll(/\/p\/([\w-]+)/g)].map((x) => x[1]))];
+    const p = m.length === 1 && (S.products || []).find((x) => x.slug === m[0]);
+    const n = p ? /(?:\b([A-Z]+)\s+(?=\d{1,2}\b))?\b([A-Z]*\d+[A-Z]*)\b(?:\s+(G\d+|Gen\s*\d+|DDR\d)\b)?/i.exec(p.model || '') : null; // Firefly 14 G9 -> FIREFLY14G9
+    return `Ref: ${srcCode}${m.length > 1 ? `-${m.length}LOTS` : n ? `-${((n[1] || '') + n[2] + (n[3] || '').replace(/^Gen\s*/i, 'G')).toUpperCase()}` : ''}`;
+  };
+  const waLink = (text) => (S.settings.whatsapp ? `https://wa.me/${S.settings.whatsapp}${text ? `?text=${encodeURIComponent(`${text}\n\n${refLine(text)}`)}` : ''}` : '');
   // WhatsApp enquiry text (WhatsApp shows *text* as bold). qty empty -> "___" for the buyer to fill in
   const enqText = (p, cond, price, qty, adds) => {
     if (isPart(p)) return partMsg(p, null);
