@@ -54,6 +54,9 @@ def build():
     (DOCS / ".nojekyll").write_text("")
     # custom domain for GitHub Pages (DNS: CNAME uae -> rashadulalamovi-jpg.github.io at Namecheap)
     (DOCS / "CNAME").write_text("uae.ctgclickshop.com\n")
+    # proves to Google Search Console that the site is ours; must stay online
+    gv = "google1f6cf14f52f1b9db.html"
+    (DOCS / gv).write_text(f"google-site-verification: {gv}", encoding="utf-8")
     # ---- index.html ----
     h = (PUB / "index.html").read_text(encoding="utf-8")
     h = sub_once(h, 'href="/style.css"', 'href="style.css"', "index.html")
@@ -102,6 +105,16 @@ def build():
             name = re.sub(r"^(\w+)\s+\1\s", r"\1 ", name, flags=re.I)
             (DOCS / "p" / f'{p["slug"]}.html').write_text(page_for(light, f'p/{p["slug"]}', f"{name} | {SITE}"), encoding="utf-8")
             pages.append(f'p/{p["slug"]}.html')
+    # ---- for Google: every page and every active product; Admin and the data files are left out ----
+    base = "https://uae.ctgclickshop.com/"
+    when = {f'p/{p["slug"]}': str(p.get("updatedAt") or "")[:10] for p in (snap["products"] if js else []) if p.get("slug")}
+    urls = [""] + list(ROUTES) + [x[:-5] for x in pages if x.startswith("p/")]
+    rows = []
+    for u in urls:
+        d = when.get(u, "")
+        rows.append(f"  <url><loc>{base}{u}</loc>" + (f"<lastmod>{d}</lastmod>" if re.fullmatch(r"\d{4}-\d\d-\d\d", d) else "") + "</url>")
+    (DOCS / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n", encoding="utf-8")
+    (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n", encoding="utf-8")
     # products added in Admin after this build have no file yet: GitHub serves 404.html, which is the same site
     (DOCS / "404.html").write_text(light, encoding="utf-8")
 
