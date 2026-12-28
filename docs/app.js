@@ -46,6 +46,8 @@
     else if (/^https?:\/\/(www\.)?ctgclickshop\.com(\/|$)/.test(document.referrer)) { src = 'ctgclickshop.com'; med = 'referral'; } // GA would call our own Bangladesh site "direct"
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
+    // Europe: no analytics or advertising cookies and no remarketing (needs the visitor's consent there, and we do not ask for it)
+    gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', region: 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ') });
     // must come before 'js': the tag sends its own page view on load and ignores send_page_view in the config line
     gtag('set', { send_page_view: false });
     gtag('js', new Date()); gtag('config', ID, { send_page_view: false });
@@ -975,6 +977,23 @@
     </div>`;
   }
 
+  function privacy() {
+    let off = false; try { off = localStorage.getItem('ctg_no_count') === '1'; } catch (e) { /* storage blocked */ }
+    const wa = '<a class="js-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>';
+    const row = (h, p) => `<section class="pv-r"><h2>${h}</h2><div>${p}</div></section>`;
+    return `
+    <div class="page-head"><div class="wrap"><h1>Privacy Policy</h1><p>What this website collects, why, and how to switch it off. Last updated 28 December 2026.</p></div></div>
+    <div class="wrap pv">
+      ${row('Who we are', '<p>CTG Click Shop UAE, Industrial Area 5, Sharjah, UAE. This policy covers uae.ctgclickshop.com.</p>')}
+      ${row('What we collect', `<ul><li><b>Your visit:</b> pages opened, models searched, WhatsApp buttons pressed, device type, approximate country and city, and the site or link that brought you here.</li><li><b>Your enquiry:</b> what you write to us on WhatsApp, such as your name, number, model and quantity.</li></ul><p>There is no account, checkout or online payment on this site. The Sourcing Request form opens in WhatsApp. Nothing reaches us until you press send there.</p>`)}
+      ${row('Why we use it', '<ul><li>To answer your enquiry and arrange your order.</li><li>To see which models buyers want and improve our stock.</li><li>To show our ads to people who visited this site before.</li></ul><p>We do not sell your information.</p>')}
+      ${row('Google Analytics &amp; ads', '<p>We use Google Analytics, which sets cookies to count visits. Google may use these visits to show our ads to you on Google, YouTube and other sites. What you type in the Sourcing Request form is not sent to Google Analytics.</p><p>See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses this data</a>, or change your choices in <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">Google My Ad Center</a>.</p>')}
+      ${row('Europe', '<p>If you visit from the EU, EEA, UK or Switzerland, Google Analytics and advertising cookies are off, and we do not use your visit for ads.</p>')}
+      ${row('Saved in your browser', '<p>We keep a few small notes in your own browser: the lots you selected, and the link that brought you here (used for 30 days). A short “Ref” code in your WhatsApp message tells us that source. You can delete the code before sending.</p>')}
+      ${row('Other services', '<p>WhatsApp, YouTube videos, Google Maps and Facebook links are run by those companies under their own privacy policies.</p>')}
+      ${row('Your choice', `<p>Switch off visit counting on this browser at any time. The site works the same.</p><button type="button" class="btn ${off ? 'ghost' : 'accent'}" data-optout="${off ? 'on' : 'off'}">${off ? 'Counting is off. Turn it on' : 'Do not count my visits'}</button><p>To see, correct or delete the details you sent us, message us on ${wa}.</p>`)}
+    </div>`;
+  }
   function how() {
     return `
     <div class="page-head"><div class="wrap"><h1>How It Works</h1><p>No checkout and no online payment. You choose a lot, see the real stock on video, confirm on WhatsApp, approve a QC video of every laptop, and we hand over at your cargo office in Dubai.</p></div></div>
@@ -1148,6 +1167,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     else if (path === '/about') { nav = 'about'; html = about(); document.title = 'About Us — Muhammed Rashadul Alam, Founder & CEO | ' + (S.settings.companyName || 'CTG Click Shop UAE'); }
     else if (path === '/quality') { nav = 'quality'; html = quality(); }
     else if (path === '/how-it-works') { nav = 'how'; html = how(); }
+    else if (path === '/privacy') { nav = ''; html = privacy(); document.title = 'Privacy Policy | ' + (S.settings.companyName || 'CTG Click Shop UAE'); }
     else html = `<div class="wrap"><div class="empty" style="margin-top:30px">Page not found. <a href="/" data-link style="color:var(--accent);font-weight:700">Go home</a></div></div>`;
     const tt = path.startsWith('/p/') ? title(S.products.find((x) => x.slug === decodeURIComponent(path.slice(3))) || {}) : { '/stock': 'Ready Stock', '/sourcing': 'Sourcing Request', '/quality': 'Quality & QC', '/how-it-works': 'How It Works', '/videos': 'Inside Dubai Warehouses' }[path];
     if (tt) document.title = `${tt} | ${S.settings.companyName || 'CTG Click Shop UAE'}`;
@@ -1237,6 +1257,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     if (PP && PP.pt && partClick(e)) return;
     const gb = e.target.closest('[data-grade]');
     if (gb && PP) { PP.grade = gb.dataset.grade; PP.qty = PP.p.grades[PP.grade].moq || 1; ppGrade(); return; }
+    const oo = e.target.closest('[data-optout]'); if (oo) { location.href = `/privacy?me=${oo.dataset.optout}`; return; }
     if (e.target.closest('[data-copyspec]') && PP) {
       const b = e.target.closest('[data-copyspec]'); const t = specText(PP.p);
       const done = () => { const s = b.querySelector('span'); s.textContent = 'Copied ✓'; setTimeout(() => { s.textContent = 'Copy specs'; }, 1800); };

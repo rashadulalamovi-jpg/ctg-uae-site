@@ -34,6 +34,7 @@ ROUTES = {
     "how-it-works": "How It Works | " + SITE,
     "about": "About Us — Muhammed Rashadul Alam, Founder & CEO | " + SITE,
     "videos": "Inside Dubai Warehouses | " + SITE,
+    "privacy": "Privacy Policy | " + SITE,
 }
 
 
