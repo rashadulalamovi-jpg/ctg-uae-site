@@ -12,6 +12,40 @@
   // links shared before 26 Dec 2026 look like /#/about: turn them into /about
   const oldLink = () => { if (/^#\//.test(location.hash)) history.replaceState(null, '', location.hash.slice(1)); };
   oldLink();
+
+  // ---------- visitors (Google Analytics property "Ctg Click Shop UAE Website") ----------
+  // People only: known robots and automated browsers never load it; everyone else is counted from the first
+  // touch, mouse move, wheel or key press. Page views are sent from here, so GA's own "browser history" page views are off.
+  // Links shared with ?from=whatsapp (or facebook, card, ...) show that name as the source.
+  const trackView = (() => {
+    const ID = 'G-P06ZB1GQ2Z', none = () => {}, ua = navigator.userAgent || '';
+    if (location.hostname !== 'uae.ctgclickshop.com') return none;
+    if (navigator.webdriver || /headless|crawl|spider|slurp|lighthouse|pagespeed|phantom|puppeteer|playwright|selenium|facebookexternalhit|python|curl|wget|gtmetrix|pingdom|monitor/i.test(ua) || (/bot/i.test(ua) && !/cubot/i.test(ua))) return none;
+    const q = new URLSearchParams(location.search);
+    let src = (q.get('from') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30), med = '';
+    if (q.has('from')) { q.delete('from'); history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : '')); }
+    src = { wa: 'whatsapp', fb: 'facebook', ig: 'instagram' }[src] || src;
+    if (src) med = /^(whatsapp|facebook|instagram|tiktok|youtube|linkedin|telegram)$/.test(src) ? 'social' : 'link';
+    else if (/^https?:\/\/(www\.)?ctgclickshop\.com(\/|$)/.test(document.referrer)) { src = 'ctgclickshop.com'; med = 'referral'; } // GA would call our own Bangladesh site "direct"
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', ID, { send_page_view: false });
+    const on = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'];
+    const human = (e) => {
+      if (!e.isTrusted) return;
+      on.forEach((n) => window.removeEventListener(n, human, true));
+      const t = document.createElement('script'); t.async = true; t.src = `https://www.googletagmanager.com/gtag/js?id=${ID}`; document.head.appendChild(t);
+    };
+    on.forEach((n) => window.addEventListener(n, human, { capture: true, passive: true }));
+    let last = '', sent = document.referrer;
+    return () => {
+      const u = location.origin + location.pathname + location.search;
+      if (u === last) return;
+      const loc = !last && src && !q.has('utm_source') ? `${u}${location.search ? '&' : '?'}utm_source=${src}&utm_medium=${med}` : u;
+      gtag('set', { page_location: loc, page_title: document.title, page_referrer: sent }); gtag('event', 'page_view');
+      last = u; sent = u;
+    };
+  })();
   let S = { settings: {}, products: [] };
   const app = document.getElementById('app');
 
@@ -1053,6 +1087,7 @@ box.querySelectorAll('.ab-ct').forEach((c, i) => c.classList.toggle('on', i < k 
     catBar(); railsInit();
     setWaLinks(); enqBar(path === '/' || path === '/stock'); if (typeof onScroll === 'function') onScroll();
     const nc = document.getElementById('navCount'); if (nc) { const n = S.products.length; nc.hidden = !n; nc.innerHTML = `<i></i>${n}`; nc.title = `${n} lot${n === 1 ? '' : 's'} in stock`; }
+    trackView();
   }
   // category bar: left/right arrows + edge fade when more categories are hidden; mouse wheel scrolls it sideways
   function catArrows() {
