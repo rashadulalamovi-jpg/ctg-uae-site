@@ -522,7 +522,8 @@
     // keep the product list where it was (scroll + search) when the page is redrawn
     const pl0 = document.getElementById('plist'); const keepTop = pl0 ? pl0.scrollTop : 0;
     const pf0 = document.getElementById('pFilter'); const keepQ = pf0 ? pf0.value : '';
-    root.innerHTML = tab === 'products' ? productsView() : tab === 'spotlight' ? spotlightView() : tab === 'videos' ? videosView() : tab === 'addons' ? addonsView() : tab === 'requests' ? requestsView() : settingsView();
+    root.innerHTML = tab === 'products' ? productsView() : tab === 'spotlight' ? spotlightView() : tab === 'videos' ? videosView() : tab === 'addons' ? addonsView() : tab === 'requests' ? requestsView() : tab === 'invoices' ? window.CTG_INVOICE.view(D) : settingsView();
+    if (tab === 'invoices') window.CTG_INVOICE.mount(root);
     const pl = document.getElementById('plist'); if (pl) pl.scrollTop = keepTop;
     const pf = document.getElementById('pFilter');
     if (pf && keepQ) { pf.value = keepQ; const q = keepQ.toLowerCase(); document.querySelectorAll('#plist .pitem').forEach((b) => b.classList.toggle('hidden', !b.dataset.search.includes(q))); }

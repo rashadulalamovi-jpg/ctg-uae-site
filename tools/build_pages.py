@@ -49,7 +49,7 @@ def page_for(html, path, title):
 
 def build():
     DOCS.mkdir(exist_ok=True)
-    for f in ("style.css", "favicon.svg", "grade-defaults.js", "admin.js", "founder_cut.webp", "site_bd.webp", "site_uae.webp"):
+    for f in ("style.css", "favicon.svg", "grade-defaults.js", "admin.js", "invoice.js", "founder_cut.webp", "site_bd.webp", "site_uae.webp"):
         shutil.copy2(PUB / f, DOCS / f)
     shutil.copy2(PAGES / "gh-backend.js", DOCS / "gh-backend.js")
     (DOCS / ".nojekyll").write_text("")
@@ -88,6 +88,7 @@ def build():
     a = sub_once(a, 'href="/style.css"', 'href="style.css"', "admin.html")
     a = sub_once(a, '<script src="/grade-defaults.js"></script>', '<script src="grade-defaults.js"></script>\n  <script src="gh-backend.js"></script>', "admin.html")
     a = sub_once(a, '<script src="/admin.js"></script>', '<script src="admin.js"></script>', "admin.html")
+    a = sub_once(a, '<script src="/invoice.js"></script>', '<script src="invoice.js"></script>', "admin.html")
     a = a.replace('href="/"', 'href="./"')
     (DOCS / "admin.html").write_text(a, encoding="utf-8")
 
@@ -123,7 +124,7 @@ def build():
     import hashlib
     for page in pages:
         t = (DOCS / page).read_text(encoding="utf-8")
-        for f in ("style.css", "app.js", "admin.js", "grade-defaults.js", "gh-backend.js", "snap.js"):
+        for f in ("style.css", "app.js", "admin.js", "invoice.js", "grade-defaults.js", "gh-backend.js", "snap.js"):
             v = hashlib.sha1((DOCS / f).read_bytes()).hexdigest()[:10]
             t = t.replace(f'="{f}"', f'="{f}?v={v}"')
         (DOCS / page).write_text(t, encoding="utf-8")
