@@ -156,12 +156,43 @@
     return { ok: true, url: `uploads/${name}`, kind: isVideo ? 'video' : 'image' };
   }
 
+  // ---- invoices: buyer and bank data, so only ever in a PRIVATE repo ----
+  const PRIV = { repo: `${CFG.repo.replace(/-site$/, '')}-private`, file: 'invoices.json' };
+  async function ghPriv(path, opts = {}) {
+    if (!token()) throw err('Login required', 401);
+    const r = await fetch(`https://api.github.com/repos/${CFG.owner}/${PRIV.repo}${path}`, { ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token()}`, 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw err(j.message || `GitHub error ${r.status}`, r.status);
+    return j;
+  }
+  const setup = (msg) => Object.assign(err(msg, 400), { setup: true });
+  async function checkPriv() {
+    const repo = await ghPriv('').catch((e) => { throw e.status === 404 || e.status === 403 ? setup('Private repo পাওয়া যায়নি, অথবা token-এ অনুমতি নেই।') : e; });
+    if (repo.private !== true) throw setup(`${PRIV.repo} repo-টা Public, তাই কিছু পাঠানো হয়নি। GitHub-এ ওটা Private করুন।`);
+    if (!repo.permissions || !repo.permissions.push) throw setup('Token-এ এই repo-র জন্য "Contents: Read and write" অনুমতি নেই।');
+  }
+  const priv = {
+    repo: PRIV.repo,
+    async load() {
+      await checkPriv();
+      const f = await ghPriv(`/contents/${PRIV.file}`).catch((e) => { if (e.status === 404) return null; throw e; });
+      if (!f) return { value: null, sha: undefined };
+      const b64 = f.content || (await ghPriv(`/git/blobs/${f.sha}`)).content; // files over 1 MB come without content
+      return { value: JSON.parse(b64ToText(b64)), sha: f.sha };
+    },
+    async save(value, sha) {
+      await checkPriv();
+      return ghPriv(`/contents/${PRIV.file}`, { method: 'PUT', body: JSON.stringify({ message: 'Save invoices', content: textToB64(`${JSON.stringify(value, null, 1)}\n`), sha }) }).catch((e) => { throw e.status === 403 ? setup('Token-এ এই repo-তে লেখার অনুমতি নেই।') : e; });
+    },
+  };
+
   window.CTG_BACKEND = {
+    priv,
     request,
     upload,
     loginHelp: `<p class="muted" style="margin-top:-6px;font-size:13.5px">এই সাইট GitHub-এ চলে। Save করলে পরিবর্তন সরাসরি আপনার repo-তে জমা হয়, সাইটে দেখাতে ১–২ মিনিট লাগে।<br>
       Login-এর জন্য একবার একটা GitHub token বানাতে হবে:
       <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">token বানান ↗</a>
-      → Repository access: <b>Only select repositories → ${CFG.repo}</b> → Permissions: <b>Contents → Read and write</b> → Generate। Token শুধু এই browser-এ থাকে।</p>`,
+      → Repository access: <b>Only select repositories → ${CFG.repo} আর ${PRIV.repo}</b> (invoice-এর জন্য) → Permissions: <b>Contents → Read and write</b> → Generate। Token শুধু এই browser-এ থাকে।</p>`,
   };
 })();

@@ -1,7 +1,8 @@
 // CTG Click Shop UAE - Admin > Invoices
 // Proforma Invoice, Commercial Invoice and Packing List from one order.
 // Every price here belongs to ONE buyer's invoice: nothing on this tab changes the website price.
-// Buyer names, prices and bank details stay in this browser (localStorage) and in the backup file. They are never sent to GitHub: that repo is public.
+// Buyer names, prices, bank details and the signature are kept in this browser (localStorage) and in the PRIVATE repo ctg-uae-private.
+// They must never go to the website repo: that one is public.
 (() => {
   const KEY = 'ctg_invoices';
   const GR = { excellent: 'Excellent', very_good: 'Very Good', good: 'Good' };
@@ -22,7 +23,75 @@
   // ---------- storage ----------
   let S = { seller: { ...SELLER }, list: [] };
   try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && Array.isArray(j.list)) S = { seller: { ...SELLER, ...j.seller }, list: j.list }; } catch (e) { /* start empty */ }
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('Browser-এ জায়গা নেই। Backup নামিয়ে সই-এর ছবি ছোট করুন।', true); return false; } };
+  if (!S.gone) S.gone = {};
+  // Every invoice carries the time of its last change (at). The newer copy wins, so two tabs or a phone and a PC never wipe each other's work.
+  const plain = (v) => JSON.stringify({ ...v, at: undefined });
+  let snap = new Map(); let snapSeller = '';
+  const mark = () => { snap = new Map(S.list.map((v) => [v.id, plain(v)])); snapSeller = plain(S.seller); };
+  try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.gone) S.gone = j.gone; } catch (e) { /* no deletions yet */ }
+  if (!S.seller.at) S.seller.at = plain(S.seller) === plain(SELLER) ? 0 : 1;
+  S.list.forEach((v) => { if (!v.at) v.at = 1; });
+  mark();
+  function touch() { // finds what changed since the last look
+    const now = (old) => Math.max(Date.now(), n(old) + 1); let c = false;
+    S.list.forEach((v) => { if (snap.get(v.id) !== plain(v)) { v.at = now(Math.max(n(v.at), n(S.gone[v.id]))); delete S.gone[v.id]; c = true; } });
+    const ids = new Set(S.list.map((v) => v.id));
+    for (const id of snap.keys()) if (!ids.has(id)) { S.gone[id] = now(S.gone[id]); c = true; }
+    if (snapSeller !== plain(S.seller)) { S.seller.at = now(S.seller.at); c = true; }
+    mark(); return c;
+  }
+  const fill = (o, v) => { Object.keys(o).forEach((k) => delete o[k]); Object.assign(o, v); };
+  function merge(j) { // takes what is newer in j; objects on screen keep their identity
+    if (!j || !Array.isArray(j.list)) return false; let c = false;
+    for (const [id, at] of Object.entries(j.gone || {})) if (n(at) > n(S.gone[id])) { S.gone[id] = n(at); c = true; }
+    const b = blank();
+    for (const v of j.list) {
+      if (!v || !v.id || !Array.isArray(v.items) || n(S.gone[v.id]) >= Math.max(1, n(v.at))) continue;
+      const mine = S.list.find((x) => x.id === v.id); const full = { ...b, ...v, buyer: { ...b.buyer, ...v.buyer }, ship: { ...b.ship, ...v.ship }, at: Math.max(1, n(v.at)) };
+      if (!mine) { S.list.push(full); c = true; } else if (n(v.at) > n(mine.at)) { fill(mine, full); c = true; }
+    }
+    S.list = S.list.filter((v) => !(n(S.gone[v.id]) >= n(v.at)));
+    if (j.seller && n(j.seller.at) > n(S.seller.at)) { fill(S.seller, { ...SELLER, ...j.seller }); c = true; }
+    if (cur && !S.list.includes(cur)) cur = null;
+    mark(); return c;
+  }
+  const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+  const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('Browser-এ জায়গা নেই। Backup নামিয়ে সই-এর ছবি ছোট করুন।', true); return false; } };
+  const store = () => { const c = touch(); merge(readLocal()); const ok = write(); if (c) later(); return ok; };
+
+  // ---------- private GitHub repo ----------
+  const PRIV = () => (window.CTG_BACKEND && window.CTG_BACKEND.priv) || null;
+  let sync = { state: 'idle', msg: '', at: 0 }; let busy = false; let again = false; let wait = 0;
+  const hhmm = (t) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  function later() { if (!PRIV()) return; again = true; if (sync.state !== 'setup') setSync('wait'); clearTimeout(wait); wait = setTimeout(syncNow, 3000); }
+  function setSync(state, msg = '') { sync = { state, msg, at: state === 'ok' ? Date.now() : sync.at }; const el = document.getElementById('ivSync'); if (el) el.innerHTML = syncLine(); }
+  function syncLine() {
+    const p = PRIV(); if (!p) return 'ক্রেতা আর bank-এর তথ্য শুধু এই browser-এ থাকে। তাই মাঝে মাঝে Backup নামিয়ে রাখুন।';
+    const btn = ' <button type="button" class="iv-link" data-ivact="sync">আবার চেষ্টা করুন</button>';
+    if (sync.state === 'ok') return `<b style="color:#08783C">✓ Private GitHub-এ সেভ আছে</b> (${hhmm(sync.at)})। ফোন আর PC, দুই জায়গা থেকেই দেখা যাবে।`;
+    if (sync.state === 'setup') return `<b style="color:#b42318">এখনো শুধু এই browser-এ সেভ আছে।</b> ${esc(sync.msg)}<br>একবার এই কাজ করুন: ১) <a href="https://github.com/new?name=${p.repo}&visibility=private" target="_blank" rel="noopener">নতুন repo খুলুন ↗</a>, নাম <b>${p.repo}</b>, আর অবশ্যই <b>Private</b> বাছুন। ২) <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">আপনার token খুলুন ↗</a> → Edit → Only select repositories-এ <b>${p.repo}</b> যোগ করুন (আগেরটাও থাকবে) → Update।${btn}`;
+    if (sync.state === 'err') return `<b style="color:#b42318">GitHub-এ সেভ হয়নি, এই browser-এ সেভ আছে।</b> ${esc(sync.msg)}${btn}`;
+    return 'এই browser-এ সেভ আছে, private GitHub-এ সেভ হচ্ছে…';
+  }
+  async function syncNow() {
+    const p = PRIV(); if (!p) return; if (busy) { again = true; return; }
+    busy = true; again = false; clearTimeout(wait); setSync('wait');
+    try {
+      for (let i = 0; ; i += 1) {
+        const got = await p.load(); touch();
+        const changed = [merge(readLocal()), merge(got.value)].some(Boolean); write();
+        if (changed && root && document.getElementById('ivRoot') && !(document.activeElement && inside(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) draw();
+        const text = JSON.stringify(S);
+        const same = got.value && S.list.length === got.value.list.length && Object.keys(S.gone).length === Object.keys(got.value.gone || {}).length && n(got.value.seller && got.value.seller.at) === n(S.seller.at) && S.list.every((v) => { const o = got.value.list.find((x) => x.id === v.id); return o && n(o.at) === n(v.at); });
+        if (same || (!got.value && !S.list.length && !S.seller.at)) break;
+        try { await p.save(JSON.parse(text), got.sha); break; } catch (e) { if (i >= 3 || ![409, 422].includes(e.status)) throw e; } // someone else saved first: read again and merge
+      }
+      setSync('ok');
+    } catch (e) { setSync(e.setup ? 'setup' : 'err', e.message === 'Failed to fetch' ? 'Internet নেই।' : e.message); }
+    busy = false; if (again && sync.state === 'ok') later();
+  }
+  window.addEventListener('storage', (e) => { if (e.key !== KEY || !e.newValue) return; touch(); if (merge(readLocal()) && document.getElementById('ivRoot') && document.hidden) draw(); });
+  document.addEventListener('visibilitychange', () => { if (!document.getElementById('ivRoot') || !PRIV()) return; if (document.hidden ? again : Date.now() - sync.at > 30000) syncNow(); });
   function toast(msg, err) { const t = document.createElement('div'); t.className = `toast ${err ? 'err' : ''}`; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
 
   let D = { products: [], settings: {} };
@@ -147,6 +216,7 @@ body.tight .a4{padding-top:6.5mm}body.tight .brand img{height:13mm}body.tight .d
     if (doc === 'ci' && x.due > 0) out.push(`<div class="warn">টাকা এখনো ${money(x.due)} AED বাকি। Commercial Invoice আর মাল পুরো টাকা পাওয়ার পরে দিন।</div>`);
     if (x.over > 0) out.push(`<div class="warn">মোটের চেয়ে ${money(x.over)} AED বেশি জমা লেখা আছে। টাকা bank-এ নিশ্চিত না হওয়া পর্যন্ত কাউকে ফেরত দেবেন না।</div>`);
     if (v.items.some((it) => n(it.base) && n(it.price) > n(it.base))) out.push('<div class="warn">কোনো পণ্যের দাম সাইটের চেয়ে বেশি। ক্রেতা সাইটে কম দাম দেখতে পাবেন, তাই কারণটা বলে রাখুন (যেমন RAM বা SSD upgrade)।</div>');
+    if (S.list.some((o) => o.id !== v.id && o.no === v.no)) out.push(`<div class="warn">${esc(v.no)} নম্বরে আরেকটা invoice আছে। একটার নম্বর বদলান।</div>`);
     if (m.length) out.push(`<div class="iv-miss">এখনো ফাঁকা: ${m.join(', ')}</div>`);
     return out.join('');
   }
@@ -178,11 +248,11 @@ body.tight .a4{padding-top:6.5mm}body.tight .brand img{height:13mm}body.tight .d
     const rows = [...S.list].sort((a, b) => (a.no < b.no ? 1 : -1));
     return `<div class="iv-list">${rows.length ? rows.map((v) => { const x = sums(v); return `<button type="button" data-ivopen="${v.id}"><span><b>${esc(v.buyer.company || v.buyer.person || 'নাম নেই')}</b><small>${esc(noOf(v, 'pi'))} · ${day(v.date)}${v.buyer.country ? ` · ${esc(v.buyer.country)}` : ''}</small></span><span class="st s-${v.status}">${STATUS[v.status] || ''}</span><span class="iv-amt"><b>${money(x.total)} AED</b><small>${x.due ? `বাকি ${money(x.due)}` : 'পুরো জমা'}</small></span></button>`; }).join('') : '<div class="sec">এখনো কোনো invoice নেই। “নতুন invoice” চাপুন।</div>'}</div>`;
   }
-  const STYLE = `<style>.iv-wrap{padding:16px 0 50px}.iv-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.iv-head h2{margin:0 auto 0 0;font-size:20px}.iv-note{font-size:13px;color:var(--muted);margin:-4px 0 12px}.iv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.iv-right{position:sticky;top:74px}.iv-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.iv-wrap .f{margin-bottom:10px;min-width:0}.iv-wrap .f input,.iv-wrap .f textarea,.iv-wrap select,.iv-bulk input{width:100%;min-width:0;font:inherit;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}.iv-wrap h3 select{width:auto;font-size:13.5px}.iv-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.iv-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}.iv-top b{font-size:15.5px}.iv-top button{margin-left:auto;border:0;background:none;width:32px;height:32px;cursor:pointer;color:#b42318;font-size:15px}.iv-g{font-size:12.5px;font-weight:700;color:#08783C}.iv-price{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:end}.iv-price .f{margin:0;font-weight:600;font-size:14px}.iv-step{display:grid;grid-template-columns:auto auto minmax(64px,1fr) auto auto;gap:4px;margin-top:5px}.iv-step button{border:1px solid var(--line);background:#f5f6f8;border-radius:9px;padding:0 9px;min-height:40px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.iv-step button:hover{border-color:var(--accent);color:var(--accent)}.iv-step input{text-align:center;font-weight:700!important;font-size:16px!important;padding:8px 4px!important}.iv-wrap input[type=number]{-moz-appearance:textfield}.iv-wrap input::-webkit-inner-spin-button{appearance:none}.iv-line{text-align:right;padding-bottom:7px;font-variant-numeric:tabular-nums}.iv-line small{display:block;color:var(--muted)}.iv-info{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:9px;font-size:13.5px;color:var(--ink-2)}.iv-info button{border:0;background:none;padding:4px 0;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer}.iv-d{font-weight:700}.iv-d.dn{color:#08783C}.iv-d.up{color:#a35200}.iv-item details{margin-top:8px;font-size:14px}.iv-item summary{cursor:pointer;color:var(--muted);padding:4px 0}.iv-bulk{display:grid;grid-template-columns:1fr auto 80px auto auto;gap:8px;align-items:center;background:#f5f6f8;border-radius:12px;padding:10px 12px;margin-top:12px}.iv-bulk select{width:auto}.iv-hint{font-size:12.5px;margin:6px 2px 0}.iv-check{display:flex;gap:9px;align-items:center;margin-top:12px;font-weight:600;cursor:pointer}.iv-check input{width:20px;height:20px;flex:none;accent-color:var(--accent)}.iv-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.iv-tabs{display:flex;background:#e7e9ee;border-radius:11px;padding:3px;margin-right:auto}.iv-tabs button{border:0;background:none;font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}.iv-tabs .on{background:#11151c;color:#fff}.iv-miss{font-size:13.5px;color:var(--muted);margin-bottom:8px}.iv-paper{background:#fff;box-shadow:var(--shadow);overflow:hidden;position:relative}.iv-paper iframe{border:0;width:794px;height:1123px;transform-origin:0 0;display:block}.iv-btns{display:flex;gap:8px}.iv-list{display:grid;gap:8px}.iv-list>button{display:grid;grid-template-columns:minmax(0,1fr) auto 150px;gap:14px;align-items:center;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}.iv-list>button:hover{border-color:var(--accent)}.iv-list small{display:block;color:var(--muted)}.iv-amt{text-align:right;font-variant-numeric:tabular-nums}.st.s-paid,.st.s-handed{background:#e3f3ea;color:#08783C}.st.s-draft,.st.s-cancelled{background:#eceef2;color:#4b5260}.iv-sign{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.iv-sign img{height:56px}@media(max-width:980px){.iv-grid{grid-template-columns:minmax(0,1fr)}.iv-right{position:static}}@media(max-width:560px){.iv-price{grid-template-columns:70px 1fr}.iv-price>div.f{grid-column:1/-1;grid-row:1}.iv-line{padding:0 0 4px}.iv-list>button{grid-template-columns:minmax(0,1fr) auto}.iv-amt{grid-column:1/-1;text-align:left}.iv-bulk{grid-template-columns:1fr 1fr 1fr}.iv-bulk b{grid-column:1/-1}.iv-bulk .btn{grid-column:1/-1}.iv-tabs{width:100%}.iv-tabs button{flex:1;padding:8px 4px}.iv-bar .btn{flex:1}.spadd{flex-direction:column}.iv-step button{padding:0 7px}}</style>`;
+  const STYLE = `<style>.iv-wrap{padding-top:16px;padding-bottom:50px}.iv-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.iv-head h2{margin:0 auto 0 0;font-size:20px}.iv-link{border:0;background:none;padding:2px 0;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer}.iv-note a{color:var(--accent);font-weight:700}.iv-note{font-size:13px;color:var(--muted);margin:-4px 0 12px}.iv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.iv-right{position:sticky;top:74px}.iv-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.iv-wrap .f{margin-bottom:10px;min-width:0}.iv-wrap .f input,.iv-wrap .f textarea,.iv-wrap select,.iv-bulk input{width:100%;min-width:0;font:inherit;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}.iv-wrap h3 select{width:auto;font-size:13.5px}.iv-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.iv-top{display:flex;gap:8px;align-items:center;margin-bottom:8px}.iv-top b{font-size:15.5px}.iv-top button{margin-left:auto;border:0;background:none;width:32px;height:32px;cursor:pointer;color:#b42318;font-size:15px}.iv-g{font-size:12.5px;font-weight:700;color:#08783C}.iv-price{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:end}.iv-price .f{margin:0;font-weight:600;font-size:14px}.iv-step{display:grid;grid-template-columns:auto auto minmax(64px,1fr) auto auto;gap:4px;margin-top:5px}.iv-step button{border:1px solid var(--line);background:#f5f6f8;border-radius:9px;padding:0 9px;min-height:40px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}.iv-step button:hover{border-color:var(--accent);color:var(--accent)}.iv-step input{text-align:center;font-weight:700!important;font-size:16px!important;padding:8px 4px!important}.iv-wrap input[type=number]{-moz-appearance:textfield}.iv-wrap input::-webkit-inner-spin-button{appearance:none}.iv-line{text-align:right;padding-bottom:7px;font-variant-numeric:tabular-nums}.iv-line small{display:block;color:var(--muted)}.iv-info{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:9px;font-size:13.5px;color:var(--ink-2)}.iv-info button{border:0;background:none;padding:4px 0;font:inherit;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer}.iv-d{font-weight:700}.iv-d.dn{color:#08783C}.iv-d.up{color:#a35200}.iv-item details{margin-top:8px;font-size:14px}.iv-item summary{cursor:pointer;color:var(--muted);padding:4px 0}.iv-bulk{display:grid;grid-template-columns:1fr auto 80px auto auto;gap:8px;align-items:center;background:#f5f6f8;border-radius:12px;padding:10px 12px;margin-top:12px}.iv-bulk select{width:auto}.iv-hint{font-size:12.5px;margin:6px 2px 0}.iv-check{display:flex;gap:9px;align-items:center;margin-top:12px;font-weight:600;cursor:pointer}.iv-check input{width:20px;height:20px;flex:none;accent-color:var(--accent)}.iv-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.iv-tabs{display:flex;background:#e7e9ee;border-radius:11px;padding:3px;margin-right:auto}.iv-tabs button{border:0;background:none;font:inherit;font-size:14px;font-weight:700;padding:7px 12px;border-radius:9px;cursor:pointer;white-space:nowrap}.iv-tabs .on{background:#11151c;color:#fff}.iv-miss{font-size:13.5px;color:var(--muted);margin-bottom:8px}.iv-paper{background:#fff;box-shadow:var(--shadow);overflow:hidden;position:relative}.iv-paper iframe{border:0;width:794px;height:1123px;transform-origin:0 0;display:block}.iv-btns{display:flex;gap:8px}.iv-list{display:grid;gap:8px}.iv-list>button{display:grid;grid-template-columns:minmax(0,1fr) auto 150px;gap:14px;align-items:center;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}.iv-list>button:hover{border-color:var(--accent)}.iv-list small{display:block;color:var(--muted)}.iv-amt{text-align:right;font-variant-numeric:tabular-nums}.st.s-paid,.st.s-handed{background:#e3f3ea;color:#08783C}.st.s-draft,.st.s-cancelled{background:#eceef2;color:#4b5260}.iv-sign{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.iv-sign img{height:56px}@media(max-width:980px){.iv-grid{grid-template-columns:minmax(0,1fr)}.iv-right{position:static}}@media(max-width:560px){.iv-price{grid-template-columns:70px 1fr}.iv-price>div.f{grid-column:1/-1;grid-row:1}.iv-line{padding:0 0 4px}.iv-list>button{grid-template-columns:minmax(0,1fr) auto}.iv-amt{grid-column:1/-1;text-align:left}.iv-bulk{grid-template-columns:1fr 1fr 1fr}.iv-bulk b{grid-column:1/-1}.iv-bulk .btn{grid-column:1/-1}.iv-tabs{width:100%}.iv-tabs button{flex:1;padding:8px 4px}.iv-bar .btn{flex:1}.spadd{flex-direction:column}.iv-step button{padding:0 7px}}</style>`;
   function view(data) {
     D = data;
     return `${STYLE}<div class="wrap iv-wrap" id="ivRoot"><div class="iv-head"><h2>Invoices</h2>${cur || page === 'seller' ? '<button type="button" class="btn ghost" data-ivact="list">← সব invoice</button>' : ''}<button type="button" class="btn ghost" data-ivact="seller">আমাদের তথ্য</button><button type="button" class="btn ghost" data-ivact="backup">Backup নামান</button><button type="button" class="btn ghost" data-ivact="restore">Backup তুলুন</button><button type="button" class="btn accent" data-ivact="new">+ নতুন invoice</button><input type="file" id="ivFile" accept=".json,application/json" hidden></div>
-      <p class="iv-note">ক্রেতা আর bank-এর তথ্য শুধু এই browser-এ থাকে, সাইটে বা GitHub-এ যায় না। তাই মাঝে মাঝে Backup নামিয়ে রাখুন।</p>${page === 'seller' ? sellerForm() : cur ? editor() : listView()}</div>`;
+      <p class="iv-note" id="ivSync">${syncLine()}</p>${page === 'seller' ? sellerForm() : cur ? editor() : listView()}</div>`;
   }
 
   // ---------- live preview ----------
@@ -201,7 +271,7 @@ body.tight .a4{padding-top:6.5mm}body.tight .brand img{height:13mm}body.tight .d
     clearTimeout(timer); timer = setTimeout(preview, 250);
   }
   function draw() { const y = window.scrollY; root.innerHTML = view(D); window.scrollTo(0, y); preview(); }
-  function mount(el) { root = el; preview(); }
+  function mount(el) { root = el; preview(); if (PRIV() && Date.now() - sync.at > 30000) syncNow(); }
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(preview, 200); });
 
   // ---------- actions ----------
@@ -227,6 +297,7 @@ body.tight .a4{padding-top:6.5mm}body.tight .brand img{height:13mm}body.tight .d
     bulk() { const b = n(bulk.val); if (!b) { toast('কত কমাবেন বা বাড়াবেন লিখুন', true); return false; } const s = bulk.dir === '-' ? -1 : 1; let c = 0; cur.items.forEach((it) => { const p = n(it.base); if (!p) return; setP(it, Math.round(bulk.unit === '%' ? p * (1 + s * b / 100) : p + s * b)); c += 1; }); toast(`${c}টা পণ্যের দাম বদলেছে`); return true; },
     copy() { const c = JSON.parse(JSON.stringify(cur)); Object.assign(c, blank(), { buyer: c.buyer, ship: c.ship, items: c.items, showCut: c.showCut }); S.list.push(c); cur = c; toast(`নতুন invoice: ${noOf(c, 'pi')}`); },
     del() { if (!confirm(`${noOf(cur, 'pi')} মুছে ফেলবেন? ফেরত আনা যাবে না।`)) return false; S.list = S.list.filter((x) => x.id !== cur.id); cur = null; return true; },
+    sync() { syncNow(); return false; },
     nosign() { S.seller.sign = ''; },
     backup() { save(`ctg-invoices-${iso(new Date())}.json`, JSON.stringify(S, null, 2)); return false; },
     restore() { document.getElementById('ivFile').click(); return false; },
